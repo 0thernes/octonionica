@@ -2,6 +2,10 @@
 
 All notable changes to **OCTONIONICA** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] - 2026-11-26
+### Changed
+- **Documentation corrected after the 2026-11-26 statement audit** ([audit log](https://github.com/0thernes/0thernes-research-archive/blob/main/docs/reviews/2026-11-26-statement-audit.md)): `README.md`, `CLAIMS.md`, `LIMITATIONS.md`, `CITATION.cff` and the claim pages under `docs/` now state that all results are classical; describe the E8 "240 roots", Leech/Moonshine and "Hurwitz barrier" items as closed-form counts or plain arithmetic; restrict the six-kernel claim to the 8 comparator targets and their dependency closure; add the hypotheses of the Nijenhuis positivity; and credit original sources and prior formalizations. Errors in the frozen preprint, in `lean/formalization.yaml` and in Lean names and docstrings are listed in `ERRATA.md`. No Lean, data or paper file was changed.
+
 ## [1.0.0] - 2026-11-26
 ### Added
 - **Zero-Mathlib Lean 4.35.0 Formal Proof Suite (`lean/`):** Complete machine-checked proofs across all 6 exceptional pillars (`OctonionsSedenions`, `G2AndS6Nijenhuis`, `AlbertJordan`, `E8GolayMoonshine`, `FibonacciAnyons`, `MarkovTree`), 7 non-vacuity witnesses (`NonVacuity`), 7 adversarial false-variant refutations (`AdversarialTests`), exhaustive `#print axioms` audit (`VerifyAxioms.lean`), and 8 Palomar comparator targets (`comparator.json`).

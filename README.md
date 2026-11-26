@@ -1,6 +1,6 @@
 # OCTONIONICA
 
-**Zero-Mathlib Lean 4.35.0 six-kernel formalization, safe Rust/Node/Python differential oracles, AMS-LaTeX preprint, and live 3D WebGL2 + 48 kHz AudioWorklet observatory uniting six exceptional algebraic, geometric, modular, anyonic, and Diophantine obstructions.**
+**A zero-Mathlib Lean 4.35.0 formalization, over the integers, of classical identities for octonions, $S^6$, the Albert algebra, $E_8$ and the Golay code, Ramanujan $\tau$, Fibonacci anyons and Markov triples, with Rust/Node/Python cross-checks, an AMS-LaTeX preprint and a WebGL2 + AudioWorklet visualization. No new theorems are claimed.**
 
 [![CI](https://github.com/0thernes/octonionica/actions/workflows/ci.yml/badge.svg)](https://github.com/0thernes/octonionica/actions/workflows/ci.yml)
 [![Pages](https://github.com/0thernes/octonionica/actions/workflows/pages.yml/badge.svg)](https://0thernes.github.io/octonionica/)
@@ -15,21 +15,31 @@
 - **Author:** Alexander Stephen Donahue (Independent Researcher, Spokane, WA, USA — ORCID [`0009-0006-8168-9648`](https://orcid.org/0009-0006-8168-9648))
 - **Live 3D Observatory:** [https://0thernes.github.io/octonionica/](https://0thernes.github.io/octonionica/)
 - **Interactive Lean 4 Proof Blueprint:** [https://0thernes.github.io/octonionica/blueprint/](https://0thernes.github.io/octonionica/blueprint/)
-- **Preprint PDF:** [`dist/Donahue_2026_Octonionica.pdf`](./dist/Donahue_2026_Octonionica.pdf) (13 pages, zero warnings, 29/29 live Crossref DOIs verified, zero retractions)
-- **Navigation:** [`INDEX.md`](./INDEX.md) · [`SUMMARY.md`](./SUMMARY.md) · [`CLAIMS.md`](./CLAIMS.md) · [`LIMITATIONS.md`](./LIMITATIONS.md) · [`REPLICATION.md`](./REPLICATION.md)
+- **Preprint PDF:** [`dist/Donahue_2026_Octonionica.pdf`](./dist/Donahue_2026_Octonionica.pdf) (13 pages, zero warnings; all 29 DOIs in `paper/refs.bib` resolve on Crossref, but two entries cite the wrong work, see [`ERRATA.md`](./ERRATA.md))
+- **Navigation:** [`INDEX.md`](./INDEX.md) · [`SUMMARY.md`](./SUMMARY.md) · [`CLAIMS.md`](./CLAIMS.md) · [`LIMITATIONS.md`](./LIMITATIONS.md) · [`ERRATA.md`](./ERRATA.md) · [`REPLICATION.md`](./REPLICATION.md)
 
 ---
 
-## Six Interlocking Exceptional Pillars (93 Audited Lean 4.35.0 Declarations)
+## What This Repository Is
 
-| Pillar | Open Frontier (Mega-Atlas ID) | Machine-Verified Kernel Results (`lean/OctonionicaProofs/`) | Extended Oracle Audit (`native/`, `scripts/`) |
+- **All mathematical statements are classical.** The contribution is a dependency-free Lean formalization with cross-checks in other languages, not new mathematics. Original sources include the Degen–Graves eight-square identity, Moufang's laws, the Cayley–Dickson construction, Jordan–von Neumann–Wigner, Albert and Freudenthal for $J_3(\mathbb{O})$, Eckmann–Frölicher and Ehresmann–Libermann (1951) for the non-integrability of the octonionic almost complex structure on $S^6$, Golay (1949) for the $[24,12,8]$ code, Conway (1969) for the Leech lattice, Freedman–Larsen–Wang (2002) for Fibonacci braid density, and Frobenius (1913) for the Markov congruences.
+- **Prior formalizations:** octonions and the 7D cross product are formalized in the Isabelle AFP entry *Octonions* (Koutsoukou-Argyraki, 2018); a Lean formalization of $E_8$ sphere-packing optimality exists in the Sphere-Packing-Lean project.
+- **Verification scope:** the 93 audited declarations are kernel-checked by Lean (`lake build`, `leanchecker --fresh`) using only `propext`, `Classical.choice` and `Quot.sound`. The 8 comparator targets in `lean/comparator.json` and their dependency closure (3,636 declarations) were also accepted by 6 independent kernels in `lake comparator --paranoid` (Ubuntu CI). Declarations outside that closure, for example `fib_mac_lane_pentagon_exact` and `markov_hurwitz_lagrange_barrier`, were checked by Lean and `leanchecker` only.
+- **Integer models:** statements are over $\mathbb{Z}$ (cleared denominators). The real octonions, the manifold $S^6$, the Leech lattice and the Monster group are not formalized.
+- **Corrected on 2026-11-26** after an independent statement audit; see [`ERRATA.md`](./ERRATA.md) and the [audit log](https://github.com/0thernes/0thernes-research-archive/blob/main/docs/reviews/2026-11-26-statement-audit.md).
+
+---
+
+## Six Topics (93 Audited Lean 4.35.0 Declarations)
+
+| Pillar | Topic (related open problem, not addressed) | What Lean proves (`lean/OctonionicaProofs/`) | Cross-checks outside Lean (`native/`, `scripts/`) |
 |---|---|---|---|
-| **I** | Octonions $\mathbb{O}(\mathbb{Z})$ & Sedenions $\mathbb{S}(\mathbb{Z})$ (`QM-020`) | Degen–Graves 8-square composition law, all three universal Moufang identities, strict non-associativity $[e_1,e_2,e_3]=-2e_6$, explicit sedenion zero divisor $(e_1+e_{10})(e_3+e_{14})=0$, infinite 2-parameter zero-divisor family, refutation of 16-square law | Exact BigInt/i128/Python cross-check + 2,400 property trials |
-| **II** | 7D Cross Product, $\mathfrak{g}_2$, & $S^6$ Nijenhuis (`XGEOM-031`, `GR-057`) | 7D Lagrange norm, calibrated $G_2$ 3-form $\varphi$, Malcev–Jacobi associator defect $2J(u,v,w)=-3\operatorname{Im}([u,v,w]_{\mathbb{O}})$, explicit non-commuting $\mathfrak{g}_2=\operatorname{Der}(\mathbb{O})$ derivations, strictly nearly Kähler $\nabla_X J(X)=0$, universal constant-norm Nijenhuis obstruction $\|N_J(p;X,Y)\|^2 = 16\|p\|^6(\|X\|^2\|Y\|^2-\langle X,Y\rangle^2)-16\|p\|^4\langle J_p X, Y\rangle^2 > 0$ | Exact integer + 3D WebGL2 tangent-frame probe & 48 kHz AudioWorklet sonification |
-| **III** | 27D Exceptional Albert Algebra $J_3(\mathbb{O})$ (`QM-020`) | Commutativity, Freudenthal quadratic adjoint $X\circ_2 X^\#=2\det(X)I_3$, universal 27-component Cubic Cayley–Hamilton theorem, universal 16D Cayley Projective Plane $\mathbb{OP}^2$ rank-1 idempotents, concrete non-associative Jordan witness | Safe Rust + Node + Python 27-coordinate exact verification |
-| **IV** | $E_8$, Golay $[24,12,8]$, Leech & Ramanujan $\tau$ (`ALG-058`, `NT-028`) | $2E_8$ additive closure & `normSq % 8 = 0`, $\det G_{E_8}=1$, 240 roots ($112+128$), exhaustive 4,096-codeword Golay weight enumerator $(1,759,2576,759,1,0)$, Leech kissing number $196{,}560$, Moonshine $196{,}884=1+196{,}883$, $1728\Delta=E_4^3-E_6^2$ `mod 691`, Hecke & Lehmer $1\le n\le 20$ | Rust exact $\tau(n)$ `mod 691` + Lehmer for $1\le n\le 120$ & Deligne primes $p\le 113$ |
-| **V** | Non-Abelian Fibonacci Anyons (`ALG-065`, `CM-011`) | Exact $\mathbb{Z}[\phi]\hookrightarrow\mathbb{Z}[\zeta_{10}]$ Galois embedding, $F^2=I$, 5-part Mac Lane pentagon, BOTH hexagon equations, Artin $B_3$ Yang–Baxter, universal Galois-conjugate infinite-order theorem proving $(\sigma_1\sigma_2^{-1})^k \neq I_2$ for EVERY $k \ge 1$ | Exact cyclotomic $O(k)$ matrix powers & Bloch/SU(2) density visualization |
-| **VI** | Markov Cubic Tree & Uniqueness Obstructions (`NT-083`) | Vieta strict positive descent, universal $3\nmid m$, full positive `mod 4` classification forbidding $m\equiv 0,3\pmod 4$, infinite Fibonacci & Pell branches, quadratic-residue uniqueness divisor $z\mid(x_1y_2-x_2y_1)(x_1y_2+x_2y_1)$, Hurwitz $\sqrt{5}$ barrier | Rust BFS verifying **231/231** unique triples with $z \le 10^{15}$ (max $998{,}123{,}312{,}425{,}769$) |
+| **I** | Octonions $\mathbb{O}(\mathbb{Z})$ & Sedenions $\mathbb{S}(\mathbb{Z})$ (`QM-020`) | Degen–Graves 8-square composition law, the three Moufang identities for all $x,y,z$, non-associativity $[e_1,e_2,e_3]=-2e_6$, explicit sedenion zero divisor $(e_1+e_{10})(e_3+e_{14})=0$ and its nonzero integer rescalings, refutation of the 16-square law | Exact BigInt/i128/Python cross-check + 2,400 property trials |
+| **II** | 7D Cross Product & $S^6$ (`XGEOM-031`, `GR-057`) | 7D Lagrange norm, totally skew 3-form $\varphi$, Malcev–Jacobi associator defect $2J(u,v,w)=-3\operatorname{Im}([u,v,w]_{\mathbb{O}})$, two explicit non-commuting derivations of $\mathbb{O}(\mathbb{Z})$, nearly Kähler identity $(\nabla_X J)X=0$, and the integer identity $\|N(p;X,Y)\|^2 = 16\|p\|^6(\|X\|^2\|Y\|^2-\langle X,Y\rangle^2)-16\|p\|^4\langle J_p X, Y\rangle^2$ for a cleared-denominator Nijenhuis expression over $\mathbb{Z}^7$; it is $>0$ for nonzero $X,Y$ with $\langle X,Y\rangle=\langle J_pX,Y\rangle=0$. The link to the real manifold $S^6$ is not formalized. | Exact integer + 3D WebGL2 tangent-frame probe & 48 kHz AudioWorklet sonification |
+| **III** | 27D Albert Algebra $J_3(\mathbb{O})$ (`QM-020`) | Commutativity, Freudenthal quadratic adjoint $X\circ_2 X^\#=2\det(X)I_3$, cubic Cayley–Hamilton identity for all $X$, rank-one elements $P(u,v)$ with $P^\#=0$, $\det P=0$ and $P^2=\operatorname{Tr}(P)P$ ($P/\operatorname{Tr}P$ is idempotent over $\mathbb{Q}$; the $\mathbb{OP}^2$ parametrization is not formalized), Jordan identity checked on one explicit pair | Safe Rust + Node + Python 27-coordinate exact verification |
+| **IV** | $E_8$, Golay $[24,12,8]$, Leech & Ramanujan $\tau$ (`ALG-058`, `NT-028`) | $2E_8$ additive closure & `normSq % 8 = 0`, $\det = 1$ for the stated Cartan matrix (not linked to $2E_8$ by a theorem), closed-form root count $4\binom{8}{2}+2^7=240$ (lattice enumeration not formalized), exhaustive 4,096-codeword Golay weight enumerator $(1,759,2576,759,1,0)$, arithmetic check $128\cdot 759+24\cdot 4096+4\cdot 276=196{,}560$ and $196{,}560+324=196{,}884$ using the kernel-computed octad count (Leech lattice and Monster not formalized), $1728\mid E_4^3-E_6^2$ up to $q^{20}$, $\tau(n)\equiv\sigma_{11}(n)$ `mod 691`, four Hecke instances, and $\tau(n)\neq 0$ for $1\le n\le 20$ | Rust exact $\tau(n)$ `mod 691` and $\tau(n)\neq 0$ for $1\le n\le 120$, Deligne bound for primes $p\le 113$ (sanity checks; published verification of Lehmer's conjecture goes far beyond) |
+| **V** | Fibonacci Anyons (`ALG-065`, `CM-011`) | Exact $\mathbb{Z}[\phi]\hookrightarrow\mathbb{Z}[\zeta_{10}]$ embedding, $F^2=I$, five hand-reduced pentagon component equations checked as scalar identities in $\mathbb{Z}[\phi]$ ($F$ does not occur in that statement), both hexagon equations in the chosen gauge, braid relation $\sigma_1\sigma_2\sigma_1=\sigma_2\sigma_1\sigma_2$, and $(\sigma_1\sigma_2^{-1})^k \neq I_2$ for every $k \ge 1$ | Exact cyclotomic $O(k)$ matrix powers & Bloch/SU(2) density visualization |
+| **VI** | Markov Triples (`NT-083`) | Vieta strict positive descent, $3\nmid m$, positive `mod 4` classification (residues $(1,1,1)$ or a permutation of $(2,1,1)$), Fibonacci & Pell branches for all $k$, shared-maximum divisor relation $z\mid(x_1y_2-x_2y_1)(x_1y_2+x_2y_1)$ (a necessary condition that does not imply uniqueness), and the elementary inequality $0<9m^2-4<9m^2$ (named `markov_hurwitz_lagrange_barrier`; Hurwitz's $\sqrt{5}$ theorem and the Lagrange spectrum are not formalized) | Rust BFS: 231 triples with maximum $\le 10^{15}$, all maxima distinct (bounded check, far below published verification ranges) |
 
 ---
 
@@ -49,7 +59,7 @@ python3 scripts/verify_exact.py --check-checksums
 python3 scripts/check_readme_axioms.py
 python3 scripts/stamp_timestamps.py --verify
 
-# 4. Zero-Mathlib Lean 4.35.0 build, 93-declaration axiom audit, and 6-kernel Palomar comparator
+# 4. Zero-Mathlib Lean 4.35.0 build, 93-declaration axiom audit, and 6-kernel comparator on the 8 Palomar targets
 cd lean && lake build && lake env lean VerifyAxioms.lean && lake comparator --config comparator.json --paranoid && cd ..
 
 # 5. Launch the local hardened 3D WebGL2 + 48 kHz AudioWorklet Observatory
@@ -122,9 +132,9 @@ Audited automatically by [`lean/VerifyAxioms.lean`](./lean/VerifyAxioms.lean) (`
 Full epistemic boundaries are documented in [`LIMITATIONS.md`](./LIMITATIONS.md), [`CLAIMS.md`](./CLAIMS.md), [`docs/statement-fidelity.md`](./docs/statement-fidelity.md), and [`docs/MEGA_ATLAS_CROSSCHECK.md`](./docs/MEGA_ATLAS_CROSSCHECK.md):
 
 1. **Zero overarching open conjectures claimed solved (`0 / 1,900` in `0thernes/unsolved-problems-mega-atlas`):**
-   - Pillar II proves the **canonical $G_2$-invariant** nearly Kähler almost-complex structure on $S^6$ is strictly non-integrable everywhere; the global Hopf/Chern question of whether *any* non-standard integrable complex structure exists on $S^6$ (`XGEOM-031`) remains **OPEN**.
-   - Pillar IV proves Lehmer non-vanishing $\tau(n) \neq 0$ for $1 \le n \le 20$ in Lean and $1 \le n \le 120$ in Rust; Lehmer's full conjecture for all $n \ge 1$ (`NT-028`) remains **OPEN**.
-   - Pillar VI proves exact Vieta descent, residue obstructions ($3\nmid m$, $m\not\equiv 0,3\pmod 4$), quadratic-residue uniqueness divisors, and verifies uniqueness across all 231 triples $\le 10^{15}$ in Rust; the full Markov Uniqueness Conjecture for all $z$ (`NT-083`) remains **OPEN**.
+   - Pillar II proves an integer polynomial identity for a cleared-denominator expression of the Nijenhuis tensor. Its identification with the Nijenhuis tensor of the octonionic almost complex structure on the real $S^6$ is an informal step outside Lean. Non-integrability of that structure is classical (Eckmann–Frölicher; Ehresmann–Libermann, 1951). Whether $S^6$ admits *any* integrable complex structure (`XGEOM-031`) remains **OPEN** and is not addressed.
+   - Pillar IV checks $\tau(n) \neq 0$ for $1 \le n \le 20$ in Lean and $1 \le n \le 120$ in Rust. These are sanity checks far below published computational verification; Lehmer's conjecture for all $n \ge 1$ (`NT-028`) remains **OPEN**.
+   - Pillar VI proves Vieta descent, the congruences $3\nmid m$ and the positive `mod 4` classification, and a shared-maximum divisor relation, and checks uniqueness for the 231 triples with maximum $\le 10^{15}$ in Rust (far below published ranges). The Markov uniqueness conjecture (`NT-083`) remains **OPEN**.
    - Physical M-theory / $G_2$-holonomy compactifications (`GR-057`), exceptional quantum mechanics (`QM-020`), Monstrous Moonshine vertex-operator representations (`ALG-058`), and physical fractional quantum Hall / anyon hardware realizations (`CM-011`) are outside the formal scope.
 2. **Preprint status & AI disclosure:** This repository and manuscript are an independent research preprint (not externally peer reviewed; no external DOI or arXiv ID is claimed prior to confirmation), produced with transparent AI assistance under human architectural direction and verified by independent formal proof kernels and exact computational oracles.
 

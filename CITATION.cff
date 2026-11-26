@@ -1,5 +1,6 @@
 cff-version: 1.2.0
-title: "OCTONIONICA: Six Machine-Verified Algebraic, Geometric, Lattice, Modular, Anyonic, and Diophantine Obstructions in Zero-Mathlib Lean 4.35"
+title: "OCTONIONICA: A Zero-Mathlib Lean 4.35 Formalization of Classical Identities for Integer Octonions, S6, the Albert Algebra, E8/Golay, Ramanujan Tau, Fibonacci Anyons and Markov Triples"
+abstract: "Zero-Mathlib Lean 4.35 formalization over the integers of classical identities: the integer octonion composition law and Moufang identities, a sedenion zero divisor, 7-dimensional cross-product identities and a cleared-denominator Nijenhuis norm identity for S6, Albert-algebra identities, evenness of 2E8 and the E8 Cartan determinant, the Golay weight enumerator, Ramanujan tau congruences for n <= 20, Fibonacci anyon coherence identities and infinite order of a braid word, and Markov-equation descent and congruences. The E8 root count, the Leech and Moonshine numbers and the 'Hurwitz barrier' item are closed-form counts or plain arithmetic. No new mathematics is claimed; Lehmer's conjecture, Markov uniqueness and complex structures on S6 remain open."
 message: "If you use these formal proofs, differential oracles, or preprint, please cite this work."
 type: software
 version: "1.0.0"
