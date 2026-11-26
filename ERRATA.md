@@ -33,6 +33,8 @@ The released PDF `dist/Donahue_2026_Octonionica.pdf` and `dist/arxiv_submission.
 | `lean/formalization.yaml:68` (`type: "original-proof"`) | All statements are known results. | Formalization of known results; cite the original sources. |
 | `lean/formalization.yaml:76` (`related_formalizations: []`) | Prior formalizations exist. | List Isabelle AFP *Octonions* (2018) and Sphere-Packing-Lean. |
 
+Corrected later on 2026-11-26: `project.name`, `project.description`, `sources[0].type` and `note`, `related_formalizations` and `status.scope` now follow this table. `sources[0].title` keeps the released paper's title, because it names that document; the title itself is listed as an erratum above. `CHECKSUMS.sha256` and `MANIFEST.sha256` were regenerated with `scripts/make_manifest.py`, and `CHECKSUMS.sha256.tsr` and `.ots` were re-minted with `scripts/stamp_timestamps.py --mint`.
+
 ### Known issues in the formal code (not yet fixed)
 
 These do not make any Lean proof unsound; they concern names, docstrings and coverage. None was changed in this pass.

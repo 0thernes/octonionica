@@ -4,32 +4,30 @@ version: "v0.4"
 release_version: "1.0.0"
 
 project:
-  name: "OCTONIONICA: Six Machine-Verified Exceptional Algebra, S6 Nijenhuis, 27D Albert Jordan, E8/Golay/Ramanujan Tau, Fibonacci Anyon, and Markov Cubic Obstructions"
+  name: "OCTONIONICA: A Zero-Mathlib Lean 4 Formalization of Classical Identities for Integer Octonions, S6, the Albert Algebra, E8/Golay/Ramanujan Tau, Fibonacci Anyons and Markov Triples"
   description: >-
-    Zero-Mathlib Lean 4.35.0 formalization of 93 audited declarations across six
-    interconnected exceptional algebraic, geometric, lattice, modular, topological, and
-    Diophantine frontiers (QM-020, XGEOM-031, GR-057, ALG-058, NT-028, ALG-065, CM-011,
-    NT-083): (I) Fano-plane integral octonions O(Z) (Degen-Graves 8-square composition,
-    universal left/right/middle Moufang laws, strict non-associativity [e1,e2,e3]=-2e6)
-    and 16D Cayley-Dickson sedenions S(Z) (explicit zero divisor (e1+e10)(e3+e14)=0,
-    infinite 2-parameter family, refutation of the 16-square law); (II) 7D cross product,
-    Lagrange norm, calibrated G2 3-form, Malcev-Jacobi associator defect 2J=-3Im[u,v,w],
-    explicit non-commuting g2 = Der(O) derivations, and universal strictly nearly Kahler
-    S6 constant-norm Nijenhuis non-integrability obstruction; (III) 27D exceptional Albert
-    Jordan algebra J3(O) commutativity, Freudenthal quadratic adjoint X o2 X# = 2det(X)I3,
-    27-component Cubic Cayley-Hamilton identity, universal 16D Cayley projective plane OP2
-    rank-1 primitive idempotents, and concrete non-associative Jordan witness; (IV) E8 even
-    unimodular lattice (2E8 additive closure, normSq % 8 = 0, det G_E8 = 1, 240 roots =
-    112 + 128), exhaustive 4,096-codeword Extended Binary Golay [24,12,8] weight enumerator
-    (1, 759, 2576, 759, 1, 0), Leech kissing number 196,560, Moonshine 196,884 = 1+196,883,
-    and Ramanujan discriminant 1728 Delta = E4^3 - E6^2 (mod 691 congruence, Hecke, and
-    Lehmer non-vanishing for 1 <= n <= 20); (V) non-abelian Fibonacci anyons over exact
-    Z[phi] -> Z[zeta_10] (F^2=I, 5-part Mac Lane pentagon, both hexagons, Artin B3
-    Yang-Baxter, and universal Galois-conjugate infinite-order theorem proving (s1*s2^-1)^k
-    != I2 for all k >= 1); and (VI) Markov cubic tree x^2+y^2+z^2=3xyz (Vieta strict
-    descent, 3 nmid m, complete positive mod-4 classification forbidding 0 and 3 mod 4,
-    infinite Fibonacci & Pell branches, quadratic-residue uniqueness divisor obstruction,
-    and Hurwitz sqrt(5) barrier).
+    Zero-Mathlib Lean 4.35.0 formalization over the integers of classical results
+    (93 audited declarations; atlas cross-references QM-020, XGEOM-031, GR-057,
+    ALG-058, NT-028, ALG-065, CM-011, NT-083). All formalized statements are
+    classical; the contribution is a dependency-free formalization with Rust,
+    Node.js and Python cross-checks, not new mathematics. (I) Integer octonions
+    O(Z): the 8-square composition law, the three Moufang identities,
+    non-associativity, and a sedenion zero divisor (e1+e10)(e3+e14)=0 with its
+    integer rescalings. (II) Over Z^7: cross product identities, a totally skew
+    3-form, two non-commuting derivations of O(Z), and an integer norm identity for
+    a cleared-denominator Nijenhuis expression (its identification with the tensor
+    of the real S6 is not formalized). (III) Albert algebra over integer octonions:
+    commutativity, the Freudenthal adjoint identity and the cubic Cayley-Hamilton
+    identity in cleared form; the Jordan identity is checked for one pair. (IV)
+    Evenness of 2E8, the E8 Cartan determinant and the Golay weight enumerator (1,
+    759, 2576, 759, 1); the counts 240, 196,560 and 196,884 are closed-form or
+    arithmetic checks, not formalizations of the lattices or the Monster; Ramanujan
+    tau for n <= 20 (integrality, mod-691 congruence, non-vanishing). (V) Fibonacci
+    anyon F and R matrices over Z[zeta_10]: F^2 = I, both hexagons, the braid
+    relation and infinite order of s1*s2^-1; the pentagon is checked as five
+    hand-reduced scalar identities. (VI) Markov triples: Vieta descent, congruences
+    mod 3 and mod 4, Fibonacci and Pell branches and a shared-maximum divisibility
+    relation; the item named after Hurwitz is the inequality 0 < 9m^2-4 < 9m^2.
   authors:
     - name: "Alexander S. Donahue"
       orcid: "0009-0006-8168-9648"
@@ -65,27 +63,34 @@ sources:
     authors:
       - "Alexander S. Donahue"
     id: "https://github.com/0thernes/octonionica"
-    type: "original-proof"
+    type: "preprint"
     relationship: "other"
     note: >-
-      Original zero-Mathlib Lean 4.35.0 formalization, safe native Rust + Node.js + Python
-      exact differential verification oracles, interactive 3D WebGL2 + 48 kHz AudioWorklet
-      observatory, and zero-warning AMS-LaTeX preprint. No external peer review, arXiv ID,
-      or external DOI is claimed prior to confirmation.
+      The author's preprint (not peer reviewed; no arXiv identifier or DOI). Every
+      formalized statement is a classical result; the contribution is a
+      dependency-free Lean formalization with Rust, Node.js and Python cross-checks,
+      interactive 3D and audio demonstrations and an AMS-LaTeX write-up.
 
-related_formalizations: []
+related_formalizations:
+  - id: "https://isa-afp.org/entries/Octonions.html"
+    relationship: "independent"
+    note: "Isabelle/HOL formalization of the octonions (Archive of Formal Proofs, 2018)."
+  - id: "https://github.com/thefundamentaltheor3m/Sphere-Packing-Lean"
+    relationship: "independent"
+    note: "Lean formalization of Viazovska's sphere-packing theorem in dimension 8, including the E8 lattice."
 
 status:
   scope: >-
-    Complete zero-Mathlib Lean 4.35.0 formalization of all 6 exceptional theorem pillars
-    (71 pillar theorems), 7 concrete non-vacuity witnesses, 7 adversarial false-variant
-    refutations, and 8 Palomar comparator targets (93 audited declarations total). Not
-    formalized inside Lean: extended numerical audits (Markov BFS to 10^15 and Ramanujan
-    tau to n=120 verified in Rust/Python), floating-point WebGL2/AudioWorklet synthesis,
-    20-seed confirmatory permutation statistics, and overarching open conjectures (existence
-    of ANY non-standard complex structure on S6, full Lehmer conjecture tau(n)!=0 for all
-    n>=1, full Markov uniqueness conjecture for all z, and non-associative M-theory/quantum
-    gravity classifications).
+    Zero-Mathlib Lean 4.35.0 formalization over the integers: 71 pillar theorems, 7
+    non-vacuity witnesses, 7 adversarial false-variant refutations and 8 Palomar
+    comparator targets (93 audited declarations), checked by the Lean kernel. The
+    six-kernel comparator run covers the 8 Palomar targets and their
+    3,636-declaration dependency closure. Not formalized in Lean: the real octonions
+    and the manifold S6, the Leech lattice and the Monster, the Hurwitz-Lagrange
+    spectrum, the categorical pentagon, the numerical audits (Markov search to 10^15
+    and Ramanujan tau to n = 120, in Rust/Python), the WebGL2/AudioWorklet
+    synthesis, the 20-seed permutation statistics, and the open conjectures (complex
+    structures on S6, Lehmer's conjecture, Markov uniqueness).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
