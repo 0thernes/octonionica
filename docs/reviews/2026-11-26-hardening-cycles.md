@@ -35,3 +35,7 @@ This review documents all findings identified and resolved across **three comple
 - Executed full Rust clippy (`-D warnings`), release tests (7/7), audit (231/231 Markov uniqueness $\le 10^{15}$, Ramanujan $\tau(1..120)$), 512/512 fuzz, Node `verify:all` (11 unit, 2,400 property, 8/8 mutants, golden, 7/7 server), 3 executable examples, 20-seed stats (4/4 confirmed, $p_{\mathrm{Holm}}=3.815\times 10^{-6}$), 5/5 benchmarks, exact Python falsifier, 29/29 live Crossref citations, and clean-room Tectonic PDF + arXiv tarball rebuild.
 - Generated LF-normalized `CHECKSUMS.sha256` & `MANIFEST.sha256`, minted and verified DigiCert RFC 3161 `CHECKSUMS.sha256.tsr` + 3-calendar Bitcoin OpenTimestamps `CHECKSUMS.sha256.ots`.
 - Verified **100.0% (80/80, 33/33 core, 0 fail, 0 partial, 0 unknown, 0 placeholder warnings)** compliance on `scripts/audit-repo.sh` with zero forbidden attribution strings.
+
+## Correction Note (added 2026-11-26, after the independent statement audit)
+
+The citation results above (`C1-05` and "29/29 live Crossref citations" in Cycle 3) record what `scripts/check_citations.py` checked: all 29 DOIs in `paper/refs.bib` resolve on Crossref (HTTP 200, 0 retractions). Titles were not compared with what each entry is cited for, and two entries (`golay1958`, `serre1973`) cite the wrong work. See [`ERRATA.md`](../../ERRATA.md).
