@@ -95,14 +95,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Run Node verification, examples, stats, benchmarks, and pages build
-        run: |
-          npm run verify:all
-          npm run examples
-          npm run stats
-          npm run bench
-          npm run build:pages
-      - name: Run exact Python falsifier & SHA-256 checksums
+      - name: Run exact Python falsifier, SHA-256 checksums, timestamps & README axiom guard
         run: |
           PY="$(command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1 && echo python3 || echo python)"
           "$PY" scripts/verify_exact.py --check-checksums
@@ -110,7 +103,16 @@ jobs:
           "$PY" scripts/check_readme_axioms.py
       - name: Verify Linux sha256sum compatibility
         if: runner.os == 'Linux'
-        run: sha256sum -c CHECKSUMS.sha256
+        run: |
+          (cd data && sha256sum -c MANIFEST.sha256)
+          sha256sum -c CHECKSUMS.sha256
+      - name: Run Node verification, examples, stats, benchmarks, and pages build
+        run: |
+          npm run verify:all
+          npm run examples
+          npm run stats
+          npm run bench
+          npm run build:pages
 
   paper-tectonic:
     name: Tectonic Zero-Warning PDF & arXiv Tarball Clean-Room Build
