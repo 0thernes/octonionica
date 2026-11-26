@@ -1,0 +1,11 @@
+name: Feature or Pillar Extension
+description: Propose a new formal theorem, differential oracle check, or observatory mode.
+labels: ["gap"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Mathematical statement or engineering enhancement.
+    validations:
+      required: true

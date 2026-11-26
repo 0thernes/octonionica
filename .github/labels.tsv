@@ -1,0 +1,10 @@
+bug	d73a4a	Reproducible defect in code, proof, or output
+error	b60205	Failure, crash, build breakage, or assertion violation
+issue	e99695	Operational, usability, or documentation problem
+problem	d93f0b	Structural mathematical or architectural obstacle
+concern	fbca04	Risk, fragility, or epistemic boundary question
+dilemma	f9d0c4	Trade-off requiring an explicit design or ADR decision
+conflict	c2e0c6	Contradiction between claims, code, docs, or proofs
+gap	0075ca	Missing test, proof coverage, citation, or artifact
+hole	5319e7	Security, integrity, or verification loophole
+blindspot	0e8a16	Unexamined assumption, edge case, or hidden dependency

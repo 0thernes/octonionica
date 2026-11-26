@@ -1,0 +1,85 @@
+{
+  "schema": "octonionica-stats-v1",
+  "n_seeds": 20,
+  "alpha_fwer": 0.01,
+  "permutation_method": "Exact 2^20 = 1,048,576 paired sign-flip permutation + Holm-Bonferroni",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "name": "Sedenion 16D norm-collapse defect > Octonion 8D exact preservation",
+      "n_pairs": 20,
+      "treat_mean": 0.150837,
+      "treat_sd": 0.008266,
+      "ctrl_mean": 0,
+      "ctrl_sd": 0,
+      "diff_mean": 0.150837,
+      "diff_ci95": [
+        0.14684,
+        0.154229
+      ],
+      "cliffs_delta": 1,
+      "hedges_g": 25.2927,
+      "p_exact_raw": 9.5367431640625e-7,
+      "p_holm": 0.000003814697265625,
+      "reject_alpha_0_01": true
+    },
+    {
+      "id": "H2",
+      "name": "S^6 Nijenhuis normalized torsion > complex-collinear zero control",
+      "n_pairs": 20,
+      "treat_mean": 10.758656,
+      "treat_sd": 0.581967,
+      "ctrl_mean": 0,
+      "ctrl_sd": 0,
+      "diff_mean": 10.758656,
+      "diff_ci95": [
+        10.51553,
+        11.010571
+      ],
+      "cliffs_delta": 1,
+      "hedges_g": 25.6247,
+      "p_exact_raw": 9.5367431640625e-7,
+      "p_holm": 0.000003814697265625,
+      "reject_alpha_0_01": true
+    },
+    {
+      "id": "H3",
+      "name": "Fibonacci anyon Bloch voxel coverage > finite Ising/Clifford control",
+      "n_pairs": 20,
+      "treat_mean": 151.1,
+      "treat_sd": 8.50325,
+      "ctrl_mean": 6,
+      "ctrl_sd": 0,
+      "diff_mean": 145.1,
+      "diff_ci95": [
+        141.4,
+        148.6
+      ],
+      "cliffs_delta": 1,
+      "hedges_g": 23.6528,
+      "p_exact_raw": 9.5367431640625e-7,
+      "p_holm": 0.000003814697265625,
+      "reject_alpha_0_01": true
+    },
+    {
+      "id": "H4",
+      "name": "Ramanujan tau(p) Deligne-Weil safety margin > 0 across first 20 primes",
+      "n_pairs": 20,
+      "treat_mean": 0.624057,
+      "treat_sd": 0.207493,
+      "ctrl_mean": 0,
+      "ctrl_sd": 0,
+      "diff_mean": 0.624057,
+      "diff_ci95": [
+        0.533554,
+        0.712088
+      ],
+      "cliffs_delta": 1,
+      "hedges_g": 4.1689,
+      "p_exact_raw": 9.5367431640625e-7,
+      "p_holm": 0.000003814697265625,
+      "reject_alpha_0_01": true
+    }
+  ],
+  "all_confirmed": true
+}

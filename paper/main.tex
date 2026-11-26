@@ -1,0 +1,338 @@
+% SPDX-License-Identifier: CC-BY-4.0
+% Copyright (c) 2026 Alexander Stephen Donahue
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+\emergencystretch=1.5em
+\hbadness=4500
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\OO}{\mathbb{O}}
+\newcommand{\SSed}{\mathbb{S}}
+\newcommand{\OP}{\mathbb{OP}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\leanid}[1]{{\small\nolinkurl{#1}}}
+
+\title{\textbf{OCTONIONICA: Six Machine-Verified Algebraic, Geometric, Lattice, Modular, Anyonic, and Diophantine Obstructions in Zero-Mathlib Lean~4.35}}
+
+\author{Alexander Stephen Donahue\thanks{Independent Researcher, Spokane, WA, USA. Email: \texttt{0\_0@0thernes.art}. ORCID: \href{https://orcid.org/0009-0006-8168-9648}{\texttt{0009-0006-8168-9648}}. Repository: \url{https://github.com/0thernes/octonionica}.}}
+
+\date{November 26, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present \textsc{OCTONIONICA}, a self-contained, zero-Mathlib Lean~4.35.0 formalization and multi-language differential verification suite establishing exact algebraic, geometric, coding-theoretic, modular, topological-quantum, and Diophantine obstruction theorems across six rare exceptional structures:
+(I)~Fano-plane integer octonions $\OO(\ZZ)$ (Degen--Graves eight-square composition, all three universal Moufang identities proved purely from alternativity and Teichm{\"u}ller's identity, and strict non-associativity $[e_1,e_2,e_3]=-2e_6$) together with the Cayley--Dickson sedenion zero-divisor collapse at dimension~16;
+(II)~the seven-dimensional octonionic cross product, calibrated $G_2$ 3-form $\varphi$, exact Malcev--Jacobi associator defect $2J(u,v,w)=-3\im([u,v,w]_\OO)$, explicit non-commuting $\mathfrak{g}_2=\operatorname{Der}(\OO)$ derivations, and an exact universal constant-norm Nijenhuis non-integrability theorem on $S^6$ proving
+$\|N_J(p;X,Y)\|^2 = 16\|p\|^6(\|X\|^2\|Y\|^2 - \langle X,Y\rangle^2) - 16\|p\|^4\langle J_p X,Y\rangle^2 > 0$
+on every complex-orthogonal tangent pair;
+(III)~the 27-dimensional exceptional Albert Jordan algebra $J_3(\OO)$, including Freudenthal's quadratic adjoint identity $X\circ_2 X^\#=2\det(X)I_3$, the 27-component Cubic Cayley--Hamilton theorem, and universal rank-1 primitive idempotents parameterizing the 16-dimensional Cayley projective plane $\OP^2$;
+(IV)~the even unimodular $E_8$ lattice ($\det G_{E_8}=1$, 240 roots), the complete 4,096-codeword weight enumerator of the Extended Binary Golay code $[24,12,8]$, the Leech kissing number $196{,}560$ and Moonshine identity $196{,}884=1+196{,}883$, and Ramanujan's discriminant $1728\Delta(q)=E_4(q)^3-E_6(q)^2$ ($\tau(n)\equiv\sigma_{11}(n)\pmod{691}$ and Lehmer non-vanishing for $1\le n\le 20$ in Lean, extended to $1\le n\le 120$ in safe Rust);
+(V)~non-abelian Fibonacci anyons over exact $\ZZ[\phi]\hookrightarrow\ZZ[\zeta_{10}]$ satisfying $F^2=I$, Mac~Lane's pentagon, both hexagon equations, Artin $B_3$ Yang--Baxter braiding, and an exact Galois-conjugate infinite-order theorem proving $(\sigma_1\sigma_2^{-1})^k\neq I_2$ for every $k\ge 1$; and
+(VI)~the Markov cubic tree $x^2+y^2+z^2=3xyz$, establishing Vieta descent, universal $\bmod\,3$ and $\bmod\,4$ obstructions, infinite Fibonacci and Pell branches, a quadratic-residue uniqueness divisor obstruction, and exact uniqueness across all 231 triples up to $10^{15}$ in Rust.
+All formal proofs compile with zero \leanid{sorry}, zero \leanid{native_decide}, zero custom axioms (strictly within \leanid{[propext, Classical.choice, Quot.sound]}), and independent cross-checking across Lean~4.35 proof kernels, safe Rust, Node.js, and exact Python. We state explicit epistemic boundaries throughout: none of the global open conjectures in these domains (exotic complex structures on $S^6$, global Lehmer non-vanishing, or global Markov uniqueness) are claimed closed.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction and Epistemic Scope}
+
+Exceptional algebraic objects sit at sharp structural boundaries where classical algebraic laws fail in precisely quantifiable ways \citep{baez2002,freudenthal1985}. Doubling the quaternions produces the eight-dimensional octonions $\OO$, the largest normed division algebra over $\RR$, which retain norm multiplicativity and alternativity \citep{moufang1935} at the cost of associativity. A single further Cayley--Dickson doubling into the 16-dimensional sedenions $\SSed$ destroys norm multiplicativity via explicit zero divisors \citep{schafer1954}. From $\OO$ emanate an astonishing web of rigid exceptional structures: the 14-dimensional exceptional Lie group $G_2=\operatorname{Aut}(\OO)$ governing calibrated 7-manifold holonomy \citep{bryant1987} and the canonical strictly nearly K{\"a}hler almost-complex structure on $S^6$ \citep{gray1970}; the 27-dimensional exceptional Jordan algebra $J_3(\OO)$ \citep{jordan1934,albert1934,furey2018,todorov2020}; the optimal sphere packings $E_8$ and $\Lambda_{24}$ \citep{viazovska2017,cohn2017,conway1969,conway1988} linked through the Extended Binary Golay code \citep{golay1958}, Monstrous Moonshine \citep{borcherds1992}, and Ramanujan's modular discriminant $\Delta(q)$ \citep{lehmer1947,deligne1974,serre1973}; golden-ratio topological quantum computation with Fibonacci anyons \citep{freedman2002,kitaev2006,nayak2008}; and the Diophantine geometry of the Markov cubic surface \citep{markoff1880,hurwitz1891,zagier1982,aigner2013}.
+
+Formalizing these structures directly inside a theorem prover without importing large external libraries provides two decisive advantages. First, every definition is transparent and auditable in a single pure specification module (\leanid{OctonionicaProofs/Spec.lean}) checked by Lean~4.35.0 \citep{moura2021} and independent external kernels. Second, exact integer and cyclotomic-ring formulations eliminate all floating-point roundoff and real-analytic approximation gaps, enabling pure algebraic proofs of strong universal obstructions—such as the cleared-denominator $S^6$ Nijenhuis norm identity, the 27-component Albert Cubic Cayley--Hamilton law, and the Galois-conjugate proof that Fibonacci anyon braiding has strictly infinite order.
+
+\subsection{Honest Epistemic Boundaries}
+To preserve strict scientific defensibility, we separate four evidentiary tiers throughout this paper:
+\begin{enumerate}
+  \item \textbf{Universal Kernel-Checked Theorems:} Proved for all elements of the stated algebraic structures in Lean~4.35.0 (\leanid{OctonionicaProofs.*}) with zero \leanid{sorry}, zero \leanid{native_decide}, and axioms strictly inside \leanid{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Bounded Exact Verifications:} Finite-domain exact integer checks proved inside the Lean kernel (all 4,096 Golay codewords, $\tau(1..20)$) and extended via exact arbitrary-precision or 128-bit oracles in safe Rust and Python ($\tau(1..120)$ and all 231 Markov triples with $z \le 10^{15}$).
+  \item \textbf{Pre-Registered Statistical Evaluations:} Four directional empirical hypotheses ($H_1$--$H_4$) tested across 20 deterministic paired seeds via exact $2^{20}=1{,}048{,}576$ paired sign-flip permutations with Holm--Bonferroni family-wise error control ($\alpha=0.01$).
+  \item \textbf{Open Frontier Problems (Explicitly Unsolved):} This work closes \textbf{0 of 1,900} global conjectures in the Unsolved Problems Mega-Atlas. Specifically, the existence of an \emph{exotic} (non-octonionic) integrable complex structure on $S^6$, Lehmer's conjecture $\tau(n)\neq 0$ for all $n\ge 1$, the global Markov Uniqueness Conjecture for all $m\in\NN$, and octonionic unification of the Standard Model remain open.
+\end{enumerate}
+
+\section{Pillar I: Fano-Plane Octonions \texorpdfstring{$\OO(\ZZ)$}{O(Z)} and Sedenion Collapse \texorpdfstring{$\SSed(\ZZ)$}{S(Z)}}
+
+\subsection{Exact Fano-Plane Specification}
+We represent integer octonions $\OO(\ZZ)$ as 8-tuples $x = (x_0,x_1,\dots,x_7)\in\ZZ^8$ equipped with conjugate $\bar{x}=(x_0,-x_1,\dots,-x_7)$, squared Euclidean norm $N(x)=\sum_{i=0}^7 x_i^2$, and the oriented Fano-plane multiplication table determined by the seven cyclic triples
+\begin{equation}
+  \mathcal{F} = \{(1,2,4),\,(2,3,5),\,(3,4,6),\,(4,5,7),\,(5,6,1),\,(6,7,2),\,(7,1,3)\},
+\end{equation}
+where $e_a e_b = +e_c$ for every cyclic permutation $(a,b,c)$ of a triple in $\mathcal{F}$ and $e_i^2=-1$ for $1\le i\le 7$. The associator is $[x,y,z]=(xy)z-x(yz)$. Cayley--Dickson doubling produces the 16-dimensional sedenions $\SSed(\ZZ)=\OO(\ZZ)\oplus\OO(\ZZ)\ell$ with product
+\begin{equation}
+  (a,b)\cdot(c,d) = (ac - \bar{d}b,\; da + b\bar{c}), \qquad N(a,b) = N(a) + N(b).
+\end{equation}
+
+\begin{theorem}[Degen--Graves Composition, Moufang Identities, and Non-Associativity]\label{thm:oct}
+For all $x,y,z\in\OO(\ZZ)$ (\leanid{Octonionica.OctonionsSedenions}):
+\begin{enumerate}
+  \item $N(xy) = N(x)\,N(y)$ (\leanid{oct_degen_graves_eight_square}) and $\overline{xy}=\bar{y}\bar{x}$ (\leanid{oct_conj_mul}).
+  \item $x(xy)=(xx)y$, $(xy)y=x(yy)$, $(xy)x=x(yx)$, and $\re((xy)z)=\re(x(yz))$.
+  \item All three universal Moufang identities hold (\leanid{oct_left_moufang}, \leanid{oct_right_moufang}, \leanid{oct_middle_moufang}):
+  \begin{align}
+    z(x(zy)) &= ((zx)z)y, & ((xz)y)z &= x(z(yz)), & (zx)(yz) &= z((xy)z).
+  \end{align}
+  \item Multiplication is strictly non-associative, witnessed by $[e_1,e_2,e_3] = -2e_6 \neq 0$ (\leanid{oct_strictly_non_associative}).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Zero-Expansion Proof Strategy for the Moufang Identities]
+Directly expanding degree-4 octonion products across 24 integer variables causes severe tactic blowup. Instead, we formalize a pure conceptual derivation: (i)~$z^2 = 2z_0 z - N(z)\cdot 1$; (ii)~total skew-symmetry of $[x,y,z]$ by polarizing alternativity; (iii)~the Teichm{\"u}ller identity $[wx,y,z]-[w,xy,z]+[w,x,yz]=w[x,y,z]+[w,x,y]z$; and (iv)~the anticommutation identity $z[z,x,y]+[z,x,y]z=2z_0[z,x,y]$ proved from $\re(\bar{z}[z,x,y])=0$. Substituting $(x,y,z,z)$ into Teichm{\"u}ller immediately yields $[z,x,yz]=z[z,x,y]$, from which middle, left, and (by conjugation) right Moufang follow without expanding any degree-4 polynomial.
+\end{remark}
+
+\begin{theorem}[Sedenion Zero-Divisor Catastrophe at Dimension~16]\label{thm:sed}
+Define $u = (e_1, e_2) = e_1 + e_{10}\in\SSed(\ZZ)$ and $v = (e_3, e_6) = e_3 + e_{14}\in\SSed(\ZZ)$. Then $u\neq 0$, $v\neq 0$, $N(u)=N(v)=2$, yet $u\cdot v = 0$, refuting the 16-square composition law (\leanid{sedenion_zero_divisor_collapse}, \leanid{refute_sedenion_16_square_law}). More generally, for all nonzero $c,d\in\ZZ$, $(cu)\cdot(dv)=0$ forms an infinite two-parameter zero-divisor family (\leanid{sedenion_infinite_zero_divisor_family}).
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_fano_sedenion.pdf}
+  \caption{Pillar~I geometric and empirical summary. (a)~The oriented Fano plane $\mathrm{PG}(2,\mathbb{F}_2)$ encoding our exact $\OO(\ZZ)$ multiplication table (including inscribed circle $(4,5,7)$ and non-associative witness $[e_1,e_2,e_3]=-2e_6$). (b)~Mean multiplicative norm defect $|N(uv)-N(u)N(v)|$ across 20 paired seeds comparing random unit octonions ($0.0000$), random unit sedenions ($0.1508$), and the exact zero-divisor pair $(e_1+e_{10})(e_3+e_{14})=0$ ($1.0000$).}
+  \label{fig:fano}
+\end{figure}
+
+\section{Pillar II: 7D Cross Product, \texorpdfstring{$\mathfrak{g}_2$}{g2}, and Universal \texorpdfstring{$S^6$}{S6} Nijenhuis Obstruction}
+
+Restricting $\OO(\ZZ)$ to purely imaginary vectors $\ZZ^7\cong\im\OO(\ZZ)$ defines the seven-dimensional cross product $u\times_7 v = \im(u\cdot v)$, the calibrated associative 3-form $\varphi(u,v,w)=\langle u\times_7 v,w\rangle$, and the Jacobiator $J(u,v,w)=u\times_7(v\times_7 w)+v\times_7(w\times_7 u)+w\times_7(u\times_7 v)$ \citep{sagle1962,bryant1987}.
+
+\begin{theorem}[7D Malcev--Jacobi Defect and Non-Abelian $\mathfrak{g}_2$ Derivations]\label{thm:g2}
+For all $u,v,w\in\ZZ^7$ and $x,y\in\OO(\ZZ)$ (\leanid{Octonionica.G2AndS6Nijenhuis}):
+\begin{enumerate}
+  \item $u\times_7 v = -(v\times_7 u)$, $\langle u\times_7 v, u\rangle = \langle u\times_7 v, v\rangle = 0$, $\|u\times_7 v\|^2 = \|u\|^2\|v\|^2-\langle u,v\rangle^2$ (\leanid{cross7_lagrange_norm}), and $\varphi(u,v,w)$ is totally skew-symmetric (\leanid{phi3_totally_skew}).
+  \item The Jacobiator is proportional to the octonionic associator (\leanid{malcev_jacobi_associator_defect}):
+  \begin{equation}
+    2\,J(u,v,w) = -3\,\im([u,v,w]_\OO),
+  \end{equation}
+  and strictly violates the Lie Jacobi identity on $(e_1,e_2,e_3)$ (\leanid{cross7_violates_jacobi}).
+  \item The explicit linear maps
+  \begin{align}
+    D_A(x) &= (0,\,x_6,\,x_3,\,-x_2,\,0,\,0,\,-x_1,\,0), &
+    D_B(x) &= (0,\,-x_7,\,x_5,\,0,\,0,\,-x_2,\,0,\,x_1)
+  \end{align}
+  satisfy the Leibniz rule $D(xy)=D(x)y+xD(y)$ universally (\leanid{g2_derivA_leibniz}, \leanid{g2_derivB_leibniz}) and do not commute: $[D_A,D_B](e_3)\neq 0$ (\leanid{g2_derivs_noncommuting}).
+\end{enumerate}
+\end{theorem}
+
+On the round six-sphere $S^6\subset\im\OO$, the canonical $G_2$-invariant almost-complex structure is $J_p(v)=p\times_7 v$ for $v\perp p$ \citep{gray1970}. Clearing denominators by $\|p\|^2$ to work over exact integers yields the ambient-projected covariant derivative
+\begin{equation}
+  (\widetilde{\nabla}_A J)B := \|p\|^2(A\times_7 B) - \langle A\times_7 B,\,p\rangle p,
+\end{equation}
+and the full covariant Nijenhuis tensor
+\begin{equation}
+  \widetilde{N}_J(p;X,Y) := (\widetilde{\nabla}_{p\times_7 X} J)Y - (\widetilde{\nabla}_{p\times_7 Y} J)X + p\times_7\bigl((\widetilde{\nabla}_Y J)X - (\widetilde{\nabla}_X J)Y\bigr).
+\end{equation}
+
+\begin{theorem}[Strictly Nearly K{\"a}hler and Universal Constant-Norm $S^6$ Nijenhuis Obstruction]\label{thm:s6}
+For every $p\in\ZZ^7$ and all tangent vectors $X,Y\in\ZZ^7$ with $\langle p,X\rangle=\langle p,Y\rangle=0$:
+\begin{enumerate}
+  \item $J_p^2(X) = -\|p\|^2 X$ (\leanid{s6_almost_complex_sq}) and $(\widetilde{\nabla}_X J)X = 0$ identically (\leanid{s6_strictly_nearly_kahler}).
+  \item $\widetilde{N}_J(p;X,Y) = -4\,p\times_7((\widetilde{\nabla}_X J)Y)$ (\leanid{s6_nijenhuis_exact_formula}), proved cleanly via the degree-3 Gray identity $(p\times_7 X)\times_7 Y + \langle X,Y\rangle p = -p\times_7(X\times_7 Y)$.
+  \item The exact squared Nijenhuis norm satisfies (\leanid{s6_nijenhuis_universal_norm_obstruction}):
+  \begin{equation}
+    \|\widetilde{N}_J(p;X,Y)\|^2 = 16\|p\|^6\bigl(\|X\|^2\|Y\|^2 - \langle X,Y\rangle^2\bigr) - 16\|p\|^4\langle J_p X,\,Y\rangle^2.
+  \end{equation}
+  \item Consequently, whenever $\|p\|^2,\|X\|^2,\|Y\|^2>0$ and $\langle X,Y\rangle=\langle J_p X,Y\rangle=0$ (any complex-orthogonal tangent pair), $\|\widetilde{N}_J(p;X,Y)\|^2>0$ and $\widetilde{N}_J(p;X,Y)\neq 0$ (\leanid{s6_nijenhuis_nowhere_zero_on_complex_ortho}).
+\end{enumerate}
+\end{theorem}
+
+By the Newlander--Nirenberg theorem \citep{newlander1957}, Theorem~\ref{thm:s6} proves with machine-checked certainty that the canonical $G_2$-invariant octonionic almost-complex structure on $S^6$ is nowhere integrable, with unit-sphere torsion norm identically equal to $4$ ($\|N_J\|^2=16$) on every orthonormal complex-orthogonal pair. As emphasized in Section~1.1, the broader Hopf problem—whether $S^6$ admits any \emph{exotic}, non-octonionic integrable complex structure—remains open.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_s6_albert.pdf}
+  \caption{Pillars~II and~III quantitative invariants. (a)~Angular profile $\|\widetilde{N}_J(p;X,Y)\|^2=16\sin^2\theta$ on unit $S^6$ as $Y$ rotates away from $J_p X$, vanishing solely on complex-collinear pairs ($\theta\in\{0,\pi\}$) and peaking at $16$ on complex-orthogonal pairs. (b)~Real eigenvalue spectra of the Freudenthal characteristic cubic for a generic 27D Albert element $X\in J_3(\OO)$ versus a rank-1 Cayley projective plane point $P\in\OP^2$ with spectrum $\{0,0,\tr(P)\}$.}
+  \label{fig:s6albert}
+\end{figure}
+
+\section{Pillar III: 27D Exceptional Albert Jordan Algebra \texorpdfstring{$J_3(\OO)$}{J3(O)} and \texorpdfstring{$\OP^2$}{OP2}}
+
+Following Jordan, von~Neumann, Wigner, and Albert \citep{jordan1934,albert1934}, the 27-dimensional exceptional Jordan algebra $J_3(\OO)$ consists of $3\times 3$ Hermitian matrices over the octonions, parameterized by $(a_1,a_2,a_3)\in\ZZ^3$ and $(u_1,u_2,u_3)\in\OO(\ZZ)^3$:
+\begin{equation}
+  X = \begin{pmatrix} a_1 & u_3 & \bar{u}_2 \\ \bar{u}_3 & a_2 & u_1 \\ u_2 & \bar{u}_1 & a_3 \end{pmatrix}.
+\end{equation}
+To remain strictly over $\ZZ$, we define the cleared-denominator Jordan product $X\circ_2 Y = XY + YX$ (\leanid{Albert.mul2}), trace $\tr(X)=a_1+a_2+a_3$, quadratic invariant $S(X)=a_1 a_2+a_2 a_3+a_3 a_1 - \sum_{i=1}^3 N(u_i)$, Freudenthal cubic determinant
+\begin{equation}
+  \det(X) = a_1 a_2 a_3 + 2\re((u_1 u_2)u_3) - a_1 N(u_1) - a_2 N(u_2) - a_3 N(u_3),
+\end{equation}
+and Freudenthal quadratic adjoint $X^\#$ with diagonal entries $a_2 a_3 - N(u_1)$ (cyclically) and off-diagonal entries $\bar{u}_3\bar{u}_2 - a_1 u_1$ (cyclically).
+
+\begin{theorem}[Freudenthal Adjoint, 27D Cubic Cayley--Hamilton, and $\OP^2$]\label{thm:albert}
+For all $X,Y\in J_3(\OO(\ZZ))$ and all $u,v\in\OO(\ZZ)$ (\leanid{Octonionica.AlbertJordan}):
+\begin{enumerate}
+  \item $X\circ_2 Y = Y\circ_2 X$ (\leanid{albert_mul2_comm}) and $2 X^\# = (X\circ_2 X) - 2\tr(X)X + 2S(X)I_3$ (\leanid{albert_two_adjoint_eq_quad}).
+  \item \textbf{Freudenthal Adjoint Identity:} $X\circ_2 X^\# = 2\det(X)\,I_3$ identically across all 27 components (\leanid{albert_freudenthal_adjoint_identity}).
+  \item \textbf{27D Cubic Cayley--Hamilton Theorem:} Writing $X_2 = X\circ_2 X$ and $X_3 = X\circ_2 X_2$ (so $X_2=2X^2$ and $X_3=4X^3$),
+  \begin{equation}
+    X_3 - 2\tr(X)\,X_2 + 4S(X)\,X - 4\det(X)\,I_3 = 0
+  \end{equation}
+  identically across all 27 components (\leanid{albert_cubic_cayley_hamilton}).
+  \item \textbf{Cayley Projective Plane $\OP^2$:} For every $u,v\in\OO(\ZZ)$, the rank-1 element $P(u,v) = (1, N(u), N(v), \bar{u}v, \bar{v}, u)$ satisfies $P^\#=0$, $\det(P)=0$, and $P\circ_2 P = 2\tr(P)P$ (\leanid{albert_op2_primitive_idempotent}).
+  \item \textbf{Exceptional Jordan Witness:} Concrete non-associative triples satisfy the Jordan power identity $(X^2\circ Y)\circ X = X^2\circ(Y\circ X)$ while refuting associativity $(X\circ Y)\circ Z \neq X\circ(Y\circ Z)$ (\leanid{albert_exceptional_jordan_identity_witness}, \leanid{refute_albert_associativity}).
+\end{enumerate}
+\end{theorem}
+
+\section{Pillar IV: \texorpdfstring{$E_8$}{E8}, Extended Golay \texorpdfstring{$[24,12,8]$}{[24,12,8]}, Leech 196,560, and Ramanujan \texorpdfstring{$\tau(n)$}{tau(n)}}
+
+The optimal eight-dimensional sphere packing lattice $E_8$ \citep{viazovska2017} scales integrally to $2E_8 \subset \ZZ^8$, characterized by all eight coordinates having identical parity modulo~2 and total coordinate sum divisible by~4 (\leanid{IsInTwoE8}). In dimension~24, the Extended Binary Golay code $\mathcal{G}_{24}=[24,12,8]$ \citep{golay1958} constructs the Leech lattice $\Lambda_{24}$ \citep{conway1969,cohn2017}, whose theta series connects to Ramanujan's cusp form $\Delta(q)=\sum_{n\ge 1}\tau(n)q^n$ and Monstrous Moonshine \citep{borcherds1992,deligne1974,lehmer1947,serre1973}.
+
+\begin{theorem}[{$E_8$, Golay $[24,12,8]$, Leech Kissing, and Ramanujan $\tau(n)$}]\label{thm:e8}
+Inside \leanid{Octonionica.E8GolayMoonshine}, the Lean~4.35 kernel verifies:
+\begin{enumerate}
+  \item $2E_8$ is closed under addition and negation, and every $x\in 2E_8$ satisfies $N(x)\equiv 0\pmod{8}$, proving $E_8$ is an even lattice (\leanid{two_e8_even_norm_mod8}).
+  \item The $8\times 8$ Bourbaki Cartan/Gram matrix of $E_8$ has exact determinant $\det G_{E_8}=1$ (\leanid{e8_cartan_det_one}), and its minimal shell contains exactly $112 + 128 = 240$ roots (\leanid{e8_kissing_number_240}).
+  \item The 12-row generator matrix $G_{24}=[I_{12}\mid B]$ of $\mathcal{G}_{24}$ is self-dual ($G G^\top = 0\pmod{2}$) and doubly-even, and an exhaustive single-pass binary-tree traversal over all $2^{12}=4{,}096$ codewords establishes the exact weight enumerator (\leanid{golay_exact_weight_enumerator}):
+  \begin{equation}
+    W_{\mathcal{G}_{24}}(x,y) = x^{24} + 759\,x^{16}y^8 + 2576\,x^{12}y^{12} + 759\,x^8 y^{16} + y^{24},
+  \end{equation}
+  with zero codewords of any other weight (in particular zero weight-4 codewords and exact minimum distance $d=8$).
+  \item From the 759 Golay octads, the Leech lattice kissing number is $128\cdot 759 + 24\cdot 4096 + 4\binom{24}{2} = 196{,}560$, and $196{,}560 + 324 = 196{,}884 = 1 + 196{,}883$ (\leanid{leech_kissing_number_and_moonshine}).
+  \item For $E_4(q)=1+240\sum_{n\ge 1}\sigma_3(n)q^n$ and $E_6(q)=1-504\sum_{n\ge 1}\sigma_5(n)q^n$, all coefficients of $E_4^3-E_6^2$ up to $q^{20}$ are divisible by $1728$, $\tau(n)\neq 0$ and $\tau(n)\equiv\sigma_{11}(n)\pmod{691}$ for all $1\le n\le 20$, and Hecke identities $\tau(6)=\tau(2)\tau(3)$, $\tau(10)=\tau(2)\tau(5)$, $\tau(4)=\tau(2)^2-2^{11}$, $\tau(9)=\tau(3)^2-3^{11}$ hold identically (\leanid{ramanujan_tau_exact_mod691_and_lehmer}).
+\end{enumerate}
+\end{theorem}
+
+Independently, our safe Rust oracle verifies $\tau(n)\neq 0$ and $\tau(n)\equiv\sigma_{11}(n)\pmod{691}$ for all $1\le n\le 120$, together with Deligne's Weil bound $|\tau(p)|\le 2p^{11/2}$ \citep{deligne1974} for every prime $p\le 113$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_e8_golay_ramanujan.pdf}
+  \caption{Pillar~IV exact lattice, code, and modular form spectra. (a)~Coxeter--Petrie projection of all 240 minimal roots of $E_8$ (112 integer roots in amber, 128 spinor roots in blue). (b)~Exact weight enumerator of the Extended Binary Golay code $[24,12,8]$ across all 4,096 codewords showing zero weight-4 codewords ($d=8$) and 759 octads generating the Leech kissing number $196{,}560$. (c)~Normalized Ramanujan prime coefficients $|\tau(p)|/(2p^{11/2})$ remaining strictly beneath Deligne's Weil bound ceiling $1.0$.}
+  \label{fig:e8}
+\end{figure}
+
+\section{Pillar V: Fibonacci Anyons over \texorpdfstring{$\ZZ[\phi]\hookrightarrow\ZZ[\zeta_{10}]$}{Z[phi] -> Z[zeta10]} and Infinite Order}
+
+Non-abelian Fibonacci anyons obey the fusion rule $\tau\otimes\tau = 1\oplus\tau$ with quantum dimension $\phi=(1+\sqrt{5})/2$ \citep{freedman2002,kitaev2006,nayak2008}. We eliminate all floating-point arithmetic by representing the golden ring $\ZZ[\phi]=\ZZ[t]/(t^2-t-1)$ (\leanid{Golden}) and the 10th cyclotomic integer ring $\ZZ[\zeta_{10}]=\ZZ[z]/(z^4-z^3+z^2-z+1)$ (\leanid{Cyc10}) directly in Lean, linked by the injective ring homomorphism $\iota(a+b\phi) = (a+b) + bz^2 - bz^3$ (matching $\phi = z + z^{-1}$). In the exact algebraic gauge $\tilde{F} = \bigl(\begin{smallmatrix}\phi^{-1}&\phi^{-1}\\ 1&-\phi^{-1}\end{smallmatrix}\bigr)$ (conjugate to the unitary $F$-matrix via $\operatorname{diag}(1,\phi^{1/4})$) and braiding matrix $R=\operatorname{diag}(\zeta_{10}^6,\zeta_{10}^3)$, define the Artin braid generators $\sigma_1=R$, $\sigma_2=\tilde{F}R\tilde{F}$, and the braid word $W = \sigma_1\sigma_2^{-1}$.
+
+\begin{theorem}[Fibonacci Coherence and Universal Galois-Conjugate Infinite Order]\label{thm:fib}
+Inside \leanid{Octonionica.FibonacciAnyons}:
+\begin{enumerate}
+  \item $\tilde{F}^2 = I_2$, all five Moore--Seiberg / Mac~Lane pentagon identities on $\operatorname{Hom}(\tau,\tau^{\otimes 4})$ hold over $\ZZ[\phi]$ (\leanid{fib_mac_lane_pentagon_exact}), both exact hexagon coherence equations hold ($R\tilde{F}R = \zeta_{10}^6 \tilde{F}R^{-1}\tilde{F}$ and $R^{-1}\tilde{F}R^{-1}=\zeta_{10}^4 \tilde{F}R\tilde{F}$), and Artin $B_3$ Yang--Baxter braiding $\sigma_1\sigma_2\sigma_1 = \sigma_2\sigma_1\sigma_2$ holds identically (\leanid{fib_coherence_hexagon_and_yang_baxter}).
+  \item The braid word $W=\sigma_1\sigma_2^{-1}$ satisfies $\det(W)=1$ and $\tr(W) = \iota(2-\phi)$ (\leanid{fib_wordW_det_and_trace}), and for every $k\in\NN$, $\tr(W^k)=\iota(t_k)$ obeys the exact recurrence $t_{k+2}=(2-\phi)t_{k+1}-t_k$ (\leanid{fib_wordW_pow_trace}).
+  \item Applying the Galois automorphism $\sigma:\ZZ[\phi]\to\ZZ[\phi]$ ($\phi\mapsto 1-\phi$) maps $\tr(W)=2-\phi$ to $\sigma(2-\phi)=1+\phi=\phi^2 > 2$, turning the elliptic unitary rotation into a hyperbolic dilation. By elementary positive-cone induction on $c_k=\sigma(t_k)=a_k+b_k\phi$, $a_k\ge 0$ and $b_k\ge 1$ grow strictly monotonically for all $k\ge 1$ (\leanid{fib_conj_trace_strict_growth}).
+  \item \textbf{Universal Infinite Order:} For every integer $k\ge 1$, $W^k \neq I_2$ (\leanid{fib_braid_word_infinite_order}, \leanid{refute_fibonacci_finite_order}).
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:fib} provides an elementary, zero-analysis algebraic separation between Fibonacci anyons (infinite-order dense $SU(2)$ braiding, universal for topological quantum computation) and Ising/Majorana Clifford braiding (whose projective braid group is finite).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_fibonacci_anyons.pdf}
+  \caption{Pillar~V exact algebraic growth and empirical Bloch-sphere density. (a)~Logarithmic growth $\log_{10}(b_k)$ of the Galois-conjugated trace $\sigma(\tr(W^k))=a_k+b_k\phi$, certifying $W^k\neq I_2$ for all $k\ge 1$. (b)~Distinct quantized Bloch-sphere voxel coverage across 20 paired seeds of 400-step random braid words: Fibonacci anyons visit $151.1\pm 8.5$ voxels versus the strictly finite $6.0\pm 0.0$ octahedral poles of Ising/Clifford braiding (Cliff's $\delta=1.00$, $p_{\mathrm{Holm}}=3.81\times 10^{-6}$).}
+  \label{fig:fib}
+\end{figure}
+
+\section{Pillar VI: The Markov Cubic Tree and Diophantine Obstructions}
+
+The Markov cubic equation $x^2 + y^2 + z^2 = 3xyz$ classifies all binary quadratic forms with minima below the accumulation threshold $3$ of the Lagrange spectrum, starting at Hurwitz's sharp barrier $\sqrt{5}$ \citep{markoff1880,hurwitz1891,zagier1982,aigner2013}.
+
+\begin{theorem}[Markov Descent, Modular Obstructions, Infinite Branches, and Uniqueness Divisor]\label{thm:markov}
+Inside \leanid{Octonionica.MarkovTree}:
+\begin{enumerate}
+  \item \textbf{Vieta Involution and Strict Descent:} If $(x,y,z)$ is a Markov triple, so is $(x,y,3xy-z)$ (\leanid{markov_vieta_preserves}), and whenever $0<x\le y<z$, its partner satisfies $0 < 3xy - z < z$ (\leanid{markov_strict_descent}).
+  \item \textbf{Universal Modular Obstructions:} No positive Markov triple contains a multiple of $3$ (\leanid{markov_no_multiple_of_three}), and by Vieta descent every positive Markov triple satisfies $(x,y,z)\bmod 4 \in \{(1,1,1),(2,1,1),(1,2,1),(1,1,2)\}$ (\leanid{markov_positive_mod4_classification}), hence no positive Markov number is congruent to $0$ or $3\pmod{4}$ (\leanid{markov_no_three_mod_four}; positivity is sharp because $(-1,-1,1)$ satisfies the signed cubic).
+  \item \textbf{Infinite Fibonacci and Pell Branches:} For every $k\in\NN$, both $(1, F_{2k+1}, F_{2k+3})$ and $(2, P_{2k+1}, P_{2k+3})$ satisfy the Markov cubic (\leanid{markov_fibonacci_branch}, \leanid{markov_pell_branch}).
+  \item \textbf{Quadratic-Residue Uniqueness Divisor Obstruction:} If two Markov triples $(x_1,y_1,z)$ and $(x_2,y_2,z)$ share a common entry $z$, then
+  \begin{equation}
+    z \;\big|\; (x_1 y_2 - x_2 y_1)(x_1 y_2 + x_2 y_1)
+  \end{equation}
+  (\leanid{markov_uniqueness_divisor_obstruction}), algebraically constraining any hypothetical counterexample to Frobenius's Uniqueness Conjecture.
+  \item \textbf{Hurwitz Barrier:} For all $m\ge 1$, $0 < 9m^2 - 4 < 9m^2$, anchoring $L(m)=\sqrt{9-4/m^2}\in[\sqrt{5},3)$ (\leanid{markov_hurwitz_lagrange_barrier}).
+\end{enumerate}
+\end{theorem}
+
+Our safe Rust BFS oracle exhaustively traverses all 231 Markov triples with maximum element $z \le 10^{15}$ (largest element $998{,}123{,}312{,}425{,}769$), confirming 231 distinct maxima (zero uniqueness collisions), zero multiples of 3, and zero residues congruent to $3\pmod{4}$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_markov_tree.pdf}
+  \caption{Pillar~VI Diophantine tree and spectrum. (a)~Explicit Vieta branching of the Markov cubic tree highlighting the infinite Fibonacci spine $(1,F_{2k+1},F_{2k+3})$ in amber and the infinite Pell spine $(2,P_{2k+1},P_{2k+3})$ in blue. (b)~Discrete Markov--Lagrange spectrum $L(m)=\sqrt{9-4/m^2}$ rising from Hurwitz's barrier $\sqrt{5}$ ($m=1$) toward the accumulation ceiling $3$.}
+  \label{fig:markov}
+\end{figure}
+
+\section{Formal Verification Architecture, Multi-Kernel Audit, and Statistics}
+
+\subsection{Six-Kernel Lean 4.35 Verification and Statement Fidelity}
+The Lean formalization comprises 14 source files with zero Mathlib dependencies (\leanid{lean-toolchain} pinned to \leanid{leanprover/lean4:v4.35.0}, strict options \leanid{autoImplicit = false}, \leanid{relaxedAutoImplicit = false}, \leanid{linter.unusedVariables = true}, \leanid{linter.deprecated = true}). Every theorem in all six pillars, plus 7 non-vacuity witnesses (\leanid{OctonionicaProofs.NonVacuity}) and 7 adversarial false-variant refutations (\leanid{OctonionicaProofs.AdversarialTests}), is audited by \leanid{VerifyAxioms.lean} and packaged into 8 comparator contracts in \leanid{PalomarChallenge.lean} / \leanid{PalomarSolution.lean} (\leanid{comparator.json}). Table~\ref{tab:verification} summarizes the multi-layer verification matrix.
+
+\begin{table}[t]
+  \centering
+  \caption{Multi-layer verification matrix for \textsc{OCTONIONICA} v1.0.0.}
+  \label{tab:verification}
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Layer} & \textbf{Command / Tool} & \textbf{Verified Outcome} \\
+    \midrule
+    Lean 4.35.0 Kernel & \texttt{lake build} & 0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_decide} \\
+    Axiom Audit & \texttt{lake env lean VerifyAxioms.lean} & Strictly $\subseteq\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$ \\
+    External Checkers & \texttt{lake comparator {-}{-}paranoid} & \texttt{leanchecker}, \texttt{lean4lean}, \texttt{con-leche}, \texttt{con-ron}, \texttt{nanoda\_bin} \\
+    Safe Rust Oracle & \texttt{cargo test {-}{-}release \&\& fuzz 512} & 7/7 tests, 512 fuzz trials, Markov $\le 10^{15}$, $\tau(1..120)$ \\
+    Node.js Suite & \texttt{npm run verify:all} & 11 unit, 2,400 prop, 8/8 mutants, golden, 7/7 server \\
+    Exact Python & \texttt{python scripts/verify\_exact.py} & Exact \texttt{int} oracle across 6 pillars + AST scan (0 hits) \\
+    Timestamps & \texttt{python scripts/stamp\_timestamps.py} & DigiCert RFC 3161 \texttt{.tsr} + 3-calendar Bitcoin \texttt{.ots} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Pre-Registered Statistical Evaluation (\texorpdfstring{$n=20$}{n=20} Paired Seeds)}
+To complement exact algebraic proofs with reproducible quantitative contrasts, we pre-registered four directional hypotheses ($H_1$--$H_4$) across 20 deterministic seeds evaluated via exact $2^{20}=1{,}048{,}576$ paired sign-flip permutations and Holm--Bonferroni family-wise error control ($\alpha=0.01$). Table~\ref{tab:stats} reports all summary statistics; every hypothesis is confirmed at the exact minimum attainable $p_{\mathrm{raw}} = 2^{-20} = 9.537\times 10^{-7}$ ($p_{\mathrm{Holm}}=3.815\times 10^{-6} < 0.01$) with maximal non-parametric effect size (Cliff's $\delta=1.000$).
+
+\begin{table}[t]
+  \centering
+  \caption{Pre-registered 20-seed paired permutation evaluation (\leanid{scripts/stats_eval.mjs}, Holm--Bonferroni $\alpha=0.01$).}
+  \label{tab:stats}
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    \textbf{ID} & \textbf{Contrast (Treatment vs.\ Control)} & \textbf{Treat Mean $\pm$ SD} & \textbf{Ctrl Mean} & \textbf{Cliff's $\delta$} & \textbf{Hedges' $g$} & \textbf{$p_{\mathrm{Holm}}$} \\
+    \midrule
+    $H_1$ & Sedenion 16D vs.\ Octonion 8D norm defect & $0.1508 \pm 0.0083$ & $0.0000$ & $1.000$ & $25.29$ & $3.81\times 10^{-6}$ \\
+    $H_2$ & $S^6$ Nijenhuis torsion vs.\ $J_p$-collinear & $10.759 \pm 0.582$ & $0.0000$ & $1.000$ & $25.62$ & $3.81\times 10^{-6}$ \\
+    $H_3$ & Fibonacci vs.\ Ising/Clifford Bloch voxels & $151.1 \pm 8.5$ & $6.0$ & $1.000$ & $23.65$ & $3.81\times 10^{-6}$ \\
+    $H_4$ & Ramanujan $\tau(p)$ Deligne safety margin & $0.6241 \pm 0.2075$ & $0.0000$ & $1.000$ & $4.17$ & $3.81\times 10^{-6}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Limitations, Governance, and Disclosures}
+
+\paragraph{Limitations.}
+Formal proofs in Pillars~I--III and VI are stated over exact integers $\ZZ$ (cleared denominators); lifting them to smooth real manifolds or topological $SU(2)$ density invokes standard algebraic and analytic bridges (Newlander--Nirenberg for $S^6$, Freedman--Larsen--Wang density for Fibonacci anyons) that are cited rather than formalized from scratch in zero-Mathlib Lean. Computational extensions for $\tau(1..120)$ and Markov triples $\le 10^{15}$ verify finite ranges only and do not resolve Lehmer's conjecture or the global Markov Uniqueness Conjecture.
+
+\paragraph{AI-Assistance Disclosure and CRediT Author Contributions.}
+Alexander Stephen Donahue (ORCID \texttt{0009-0006-8168-9648}) conceived the research direction, defined the formalization architecture and verification gates, directed all refinement cycles, and assumes full scholarly responsibility for the manuscript and software artifacts (Conceptualization, Methodology, Validation, Supervision, Writing). Large-language-model coding and proof-engineering assistance was used interactively to draft Lean~4 proof scripts, Rust/Node/Python differential oracles, figures, and manuscript text; every formal theorem was independently type-checked by the Lean~4.35.0 kernel and external proof checkers, every numerical invariant was cross-checked across three independent programming languages, and every bibliography DOI was verified live against the Crossref REST API.
+
+\paragraph{Conflict of Interest and Availability.}
+The author declares no competing financial or non-financial interests. All source code, Lean~4 proofs, Rust/Node/Python oracles, pre-registered statistics, live WebGL2 observatory, cryptographic SHA-256 manifests, and dual RFC~3161 / OpenTimestamps proofs are openly available under Apache-2.0 (code) and CC-BY-4.0 (documentation) at \url{https://github.com/0thernes/octonionica}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

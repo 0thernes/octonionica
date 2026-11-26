@@ -1,0 +1,18 @@
+# OCTONIONICA
+
+> Machine-verified Lean 4.35.0 formalization, safe Rust differential oracle, zero-dependency Node.js engine, live 3D WebGL2 + 48 kHz AudioWorklet Observatory, and AMS-LaTeX preprint covering six exceptional mathematical structures.
+
+- Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648), Independent Researcher
+- Repository: https://github.com/0thernes/octonionica
+- Live Observatory: https://0thernes.github.io/octonionica/
+- Lean 4 Blueprint: https://0thernes.github.io/octonionica/blueprint/
+
+## Core Entry Points
+- [README.md](./README.md): Overview, six pillars, verbatim `#print axioms` output, quickstart
+- [CLAIMS.md](./CLAIMS.md): Claim-to-theorem-to-artifact traceability table
+- [LIMITATIONS.md](./LIMITATIONS.md): Honest epistemic scope and open frontier boundaries
+- [VERIFICATION.md](./VERIFICATION.md): Multi-kernel and cross-language audit ledger
+- [REPLICATION.md](./REPLICATION.md): Step-by-step clean-room reproduction commands
+- [lean/OctonionicaProofs/Spec.lean](./lean/OctonionicaProofs/Spec.lean): Pure zero-Mathlib mathematical definitions
+- [paper/main.tex](./paper/main.tex): Publication-grade AMS-LaTeX preprint source
+- [dist/Donahue_2026_Octonionica.pdf](./dist/Donahue_2026_Octonionica.pdf): Frozen compiled preprint PDF

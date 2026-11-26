@@ -1,0 +1,20 @@
+* text=auto eol=lf
+*.lean text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.tex text eol=lf
+*.bib text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.sha256 text eol=lf
+*.ps1 text eol=lf
+*.pdf binary
+*.gz binary
+*.tsr binary
+*.ots binary

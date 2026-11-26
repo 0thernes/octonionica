@@ -1,0 +1,28 @@
+name: Audit Finding
+description: Report a finding under the 10-class taxonomy (bug, error, issue, problem, concern, dilemma, conflict, gap, hole, blindspot).
+labels: ["concern"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Finding Class
+      options:
+        - bug
+        - error
+        - issue
+        - problem
+        - concern
+        - dilemma
+        - conflict
+        - gap
+        - hole
+        - blindspot
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Evidence and Location
+      description: Exact file path, line range, and verification output.
+    validations:
+      required: true

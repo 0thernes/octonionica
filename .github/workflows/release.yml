@@ -1,0 +1,66 @@
+# Publishes frozen PDF, arXiv tarball, dual cryptographic timestamps, SHA256SUMS, and SLSA attestations on v* tags.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check version consistency
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          file="$(tr -d '[:space:]' < VERSION 2>/dev/null || true)"
+          [ "$file" = "$tag" ] || echo "::warning::VERSION ($file) does not match tag ($tag)"
+          grep -Eq "^## \[$tag\]" CHANGELOG.md || echo "::warning::CHANGELOG.md has no section for $tag"
+
+      - name: Stage release artifacts
+        run: |
+          mkdir -p dist
+          name="${GITHUB_REPOSITORY#*/}"
+          cp CHECKSUMS.sha256 dist/CHECKSUMS.sha256
+          [ -f CHECKSUMS.sha256.tsr ] && cp CHECKSUMS.sha256.tsr dist/CHECKSUMS.sha256.tsr || true
+          [ -f CHECKSUMS.sha256.ots ] && cp CHECKSUMS.sha256.ots dist/CHECKSUMS.sha256.ots || true
+          cp results/lean_axioms.txt dist/lean_axioms.txt
+          git archive --format=tar.gz --prefix="$name-$GITHUB_REF_NAME/" -o "dist/$name-$GITHUB_REF_NAME-source.tar.gz" "$GITHUB_REF_NAME"
+          git archive --format=zip --prefix="$name-$GITHUB_REF_NAME/" -o "dist/$name-$GITHUB_REF_NAME-source.zip" "$GITHUB_REF_NAME"
+
+      - name: Generate dist/SHA256SUMS
+        working-directory: dist
+        run: |
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | sort > ../artifact-list.txt
+          xargs sha256sum < ../artifact-list.txt > ../SHA256SUMS
+          mv ../SHA256SUMS SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        continue-on-error: true
+        with:
+          subject-path: "dist/*"
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          awk -v v="$tag" '$0 ~ "^## \\[" v "\\]" {f=1; next} f && /^## \[/ {exit} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $GITHUB_REF_NAME" > notes.md
+          {
+            echo
+            echo "Verify checksums with \`sha256sum -c SHA256SUMS\`, dual timestamps with \`python3 scripts/stamp_timestamps.py --verify\`, and provenance with \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
+          } >> notes.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "OCTONIONICA $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

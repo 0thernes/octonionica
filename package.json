@@ -1,0 +1,43 @@
+{
+  "name": "octonionica",
+  "version": "1.0.0",
+  "description": "Machine-Verified Exceptional Algebra Observatory: Fano Octonions, Sedenions, G2/S6 Nijenhuis Obstruction, 27D Albert Jordan Algebra, E8/Golay/Ramanujan tau, Fibonacci Anyons, and Markov Cubic Tree",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Alexander Stephen Donahue <0_0@0thernes.art>",
+  "homepage": "https://0thernes.github.io/octonionica/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0thernes/octonionica.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test/verify.mjs",
+    "test:properties": "node test/properties.mjs",
+    "test:mutants": "node test/mutants.mjs",
+    "test:golden": "node test/golden.mjs",
+    "test:server": "node test/server.mjs",
+    "bench": "node scripts/bench.mjs",
+    "stats": "node scripts/stats_eval.mjs",
+    "build:pages": "node scripts/build_pages.mjs",
+    "examples": "node examples/01_octonions_s6_and_albert.mjs && node examples/02_e8_golay_and_ramanujan.mjs && node examples/03_fibonacci_anyons_and_markov.mjs",
+    "verify:all": "npm test && npm run test:properties && npm run test:mutants && npm run test:golden && npm run test:server"
+  },
+  "keywords": [
+    "octonions",
+    "sedenions",
+    "g2-holonomy",
+    "s6-nijenhuis",
+    "albert-jordan-algebra",
+    "e8-lattice",
+    "golay-code",
+    "ramanujan-tau",
+    "fibonacci-anyons",
+    "markov-tree",
+    "lean4",
+    "formal-verification"
+  ]
+}

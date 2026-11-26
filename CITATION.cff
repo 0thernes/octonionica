@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "OCTONIONICA: Six Machine-Verified Algebraic, Geometric, Lattice, Modular, Anyonic, and Diophantine Obstructions in Zero-Mathlib Lean 4.35"
+message: "If you use these formal proofs, differential oracles, or preprint, please cite this work."
+type: software
+version: "1.0.0"
+date-released: "2026-11-26"
+license: Apache-2.0
+repository-code: "https://github.com/0thernes/octonionica"
+url: "https://0thernes.github.io/octonionica/"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+keywords:
+  - octonions
+  - sedenions
+  - g2-holonomy
+  - s6-nijenhuis
+  - albert-jordan-algebra
+  - e8-lattice
+  - golay-code
+  - ramanujan-tau
+  - fibonacci-anyons
+  - markov-tree
+  - lean4
+  - formal-verification

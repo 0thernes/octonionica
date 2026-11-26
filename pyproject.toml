@@ -1,0 +1,12 @@
+[project]
+name = "octonionica-scripts"
+version = "1.0.0"
+description = "Zero-dependency Python 3.13 exact falsification, figure generation, citation audit, packaging, and timestamping scripts for OCTONIONICA"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Alexander Stephen Donahue", email = "0_0@0thernes.art" }]
+dependencies = []
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"

@@ -1,0 +1,50 @@
+{
+  "schema": "octonionica-golden-v1",
+  "oct_assoc_e1_e2_e3": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-2",
+    "0"
+  ],
+  "sed_zero_div_prod_norm": "0",
+  "s6_unit_nijenhuis_norm_sq": "16",
+  "albert_sample_invariants": {
+    "trace": "2",
+    "quad_form_s": "-8",
+    "det": "-8"
+  },
+  "e8_root_count": 240,
+  "golay_weight_enumerator": {
+    "0": 1,
+    "8": 759,
+    "12": 2576,
+    "16": 759,
+    "24": 1
+  },
+  "ramanujan_tau_1_to_12": [
+    "1",
+    "-24",
+    "252",
+    "-1472",
+    "4830",
+    "-6048",
+    "-16744",
+    "84480",
+    "-113643",
+    "-115920",
+    "534612",
+    "-370944"
+  ],
+  "fib_wordW_trace_cyc10": [
+    "1",
+    "0",
+    "-1",
+    "1"
+  ],
+  "markov_count_le_50000": 27,
+  "markov_unique_le_50000": true
+}

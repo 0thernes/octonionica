@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# SPDX-License-Identifier: Apache-2.0
+version: "v0.4"
+release_version: "1.0.0"
+
+project:
+  name: "OCTONIONICA: Six Machine-Verified Exceptional Algebra, S6 Nijenhuis, 27D Albert Jordan, E8/Golay/Ramanujan Tau, Fibonacci Anyon, and Markov Cubic Obstructions"
+  description: >-
+    Zero-Mathlib Lean 4.35.0 formalization of 93 audited declarations across six
+    interconnected exceptional algebraic, geometric, lattice, modular, topological, and
+    Diophantine frontiers (QM-020, XGEOM-031, GR-057, ALG-058, NT-028, ALG-065, CM-011,
+    NT-083): (I) Fano-plane integral octonions O(Z) (Degen-Graves 8-square composition,
+    universal left/right/middle Moufang laws, strict non-associativity [e1,e2,e3]=-2e6)
+    and 16D Cayley-Dickson sedenions S(Z) (explicit zero divisor (e1+e10)(e3+e14)=0,
+    infinite 2-parameter family, refutation of the 16-square law); (II) 7D cross product,
+    Lagrange norm, calibrated G2 3-form, Malcev-Jacobi associator defect 2J=-3Im[u,v,w],
+    explicit non-commuting g2 = Der(O) derivations, and universal strictly nearly Kahler
+    S6 constant-norm Nijenhuis non-integrability obstruction; (III) 27D exceptional Albert
+    Jordan algebra J3(O) commutativity, Freudenthal quadratic adjoint X o2 X# = 2det(X)I3,
+    27-component Cubic Cayley-Hamilton identity, universal 16D Cayley projective plane OP2
+    rank-1 primitive idempotents, and concrete non-associative Jordan witness; (IV) E8 even
+    unimodular lattice (2E8 additive closure, normSq % 8 = 0, det G_E8 = 1, 240 roots =
+    112 + 128), exhaustive 4,096-codeword Extended Binary Golay [24,12,8] weight enumerator
+    (1, 759, 2576, 759, 1, 0), Leech kissing number 196,560, Moonshine 196,884 = 1+196,883,
+    and Ramanujan discriminant 1728 Delta = E4^3 - E6^2 (mod 691 congruence, Hecke, and
+    Lehmer non-vanishing for 1 <= n <= 20); (V) non-abelian Fibonacci anyons over exact
+    Z[phi] -> Z[zeta_10] (F^2=I, 5-part Mac Lane pentagon, both hexagons, Artin B3
+    Yang-Baxter, and universal Galois-conjugate infinite-order theorem proving (s1*s2^-1)^k
+    != I2 for all k >= 1); and (VI) Markov cubic tree x^2+y^2+z^2=3xyz (Vieta strict
+    descent, 3 nmid m, complete positive mod-4 classification forbidding 0 and 3 mod 4,
+    infinite Fibonacci & Pell branches, quadratic-residue uniqueness divisor obstruction,
+    and Hurwitz sqrt(5) barrier).
+  authors:
+    - name: "Alexander S. Donahue"
+      orcid: "0009-0006-8168-9648"
+      email: "0_0@0thernes.art"
+      affiliation: "Independent Researcher, Spokane, WA, USA"
+  responsible_maintainers:
+    - name: "Alexander S. Donahue"
+      github: "0thernes"
+      orcid: "0009-0006-8168-9648"
+      email: "0_0@0thernes.art"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.DG"
+    - "math.NT"
+    - "math.QA"
+    - "quant-ph"
+    - "cs.LO"
+  msc2020:
+    - "17A35"
+    - "17C40"
+    - "53C15"
+    - "11H31"
+    - "11F11"
+    - "18M20"
+    - "11D25"
+    - "03B35"
+
+sources:
+  - title: "OCTONIONICA: Six Machine-Verified Exceptional Obstructions from Fano Octonions and S6 Nijenhuis Curvature to 27D Albert Jordan Algebras, E8/Golay/Ramanujan Tau, Fibonacci Anyons, and the Markov Cubic Tree (v1.0.0)"
+    authors:
+      - "Alexander S. Donahue"
+    id: "https://github.com/0thernes/octonionica"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Original zero-Mathlib Lean 4.35.0 formalization, safe native Rust + Node.js + Python
+      exact differential verification oracles, interactive 3D WebGL2 + 48 kHz AudioWorklet
+      observatory, and zero-warning AMS-LaTeX preprint. No external peer review, arXiv ID,
+      or external DOI is claimed prior to confirmation.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete zero-Mathlib Lean 4.35.0 formalization of all 6 exceptional theorem pillars
+    (71 pillar theorems), 7 concrete non-vacuity witnesses, 7 adversarial false-variant
+    refutations, and 8 Palomar comparator targets (93 audited declarations total). Not
+    formalized inside Lean: extended numerical audits (Markov BFS to 10^15 and Ramanujan
+    tau to n=120 verified in Rust/Python), floating-point WebGL2/AudioWorklet synthesis,
+    20-seed confirmatory permutation statistics, and overarching open conjectures (existence
+    of ANY non-standard complex structure on S6, full Lehmer conjecture tau(n)!=0 for all
+    n>=1, full Markov uniqueness conjecture for all z, and non-associative M-theory/quantum
+    gravity classifications).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "Octonionica.Palomar.t1_octonions_moufang_and_sedenions"
+      file: "lean/PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "lean/comparator.json"
+    - declaration: "Octonionica.Palomar.t2_g2_cross_product_and_s6_nijenhuis"
+      file: "lean/PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "lean/comparator.json"
+    - declaration: "Octonionica.Palomar.t3_albert_jordan_and_freudenthal_cubic"
+      file: "lean/PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "lean/comparator.json"
+    - declaration: "Octonionica.Palomar.t4_e8_golay_leech_and_ramanujan_tau"
+      file: "lean/PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "lean/comparator.json"
+    - declaration: "Octonionica.Palomar.t5_fibonacci_anyons_coherence_and_infinite_order"
+      file: "lean/PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "lean/comparator.json"
+    - declaration: "Octonionica.Palomar.t6_markov_tree_and_uniqueness_obstructions"
+      file: "lean/PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "lean/comparator.json"
+    - declaration: "Octonionica.Palomar.t7_non_vacuity_sanity"
+      file: "lean/PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "lean/comparator.json"
+    - declaration: "Octonionica.Palomar.prove_all_octonionica_theorems"
+      file: "lean/PalomarSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "lean/comparator.json"
+
+tooling:
+  lean_toolchain: "leanprover/lean4:v4.35.0"
+  mathlib: false
+  independent_kernels:
+    - "lean (v4.35.0)"
+    - "leanchecker-paranoid"
+    - "lean4lean"
+    - "nanoda_bin"
+    - "con-leche --verified"
+    - "con-ron --verified"
+  audit_script: "lean/VerifyAxioms.lean"
+  axiom_report: "results/lean_axioms.txt"

@@ -1,0 +1,16 @@
+version = 1
+SPDX-PackageName = "OCTONIONICA"
+SPDX-PackageSupplier = "Alexander Stephen Donahue <0_0@0thernes.art>"
+SPDX-PackageDownloadLocation = "https://github.com/0thernes/octonionica"
+
+[[annotations]]
+path = ["lean/**", "native/**", "src/**", "test/**", "scripts/**", "examples/**", "server.mjs", "package.json", "justfile", "repo.yaml", "pyproject.toml", "jsconfig.json", "requirements.lock.txt", ".github/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Alexander Stephen Donahue"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["paper/**", "docs/**", "data/**", "results/**", "dist/**", "*.md", "CITATION.cff", "llms.txt", "llms-full.txt", "*.sha256", "*.tsr", "*.ots"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Alexander Stephen Donahue"
+SPDX-License-Identifier = "CC-BY-4.0"

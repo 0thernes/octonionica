@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: OCTONIONICA Live 3D Observatory
+    url: https://0thernes.github.io/octonionica/
+    about: Interactive 6-pillar WebGL2 + 48 kHz AudioWorklet Observatory and Lean 4 Blueprint

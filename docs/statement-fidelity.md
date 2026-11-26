@@ -1,0 +1,14 @@
+# Statement Fidelity Audit (`docs/statement-fidelity.md`)
+
+Every theorem stated in `paper/main.tex`, `README.md`, and `CLAIMS.md` has been checked line-by-line against `lean/OctonionicaProofs/Spec.lean` and `lean/Challenge.lean`.
+
+| Paper Theorem | Lean Identifier | Mathematical Formula Parity | Hypotheses Parity |
+|---|---|---|---|
+| Theorem 2.1 | `OctonionsSedenions.oct_degen_graves_eight_square`, `oct_*_moufang`, `oct_strictly_non_associative` | Exact: `N(xy)=N(x)N(y)`, all 3 Moufang laws, `[e1,e2,e3] = -2 e6` | Universal over `Oct` (`Int^8`) |
+| Theorem 2.3 | `OctonionsSedenions.sedenion_zero_divisor_collapse`, `sedenion_infinite_zero_divisor_family` | Exact: `(e1+e10)(e3+e14)=0`, `N(u)=N(v)=2`, `(cu)(dv)=0` | Exact `c != 0, d != 0` |
+| Theorem 3.1 | `G2AndS6Nijenhuis.cross7_lagrange_norm`, `malcev_jacobi_associator_defect`, `g2_deriv*_leibniz`, `g2_derivs_noncommuting` | Exact: `2 J(u,v,w) = -3 Im([u,v,w]_O)`, explicit `D_A`, `D_B` | Universal over `Vec7`, `Oct` |
+| Theorem 3.2 | `G2AndS6Nijenhuis.s6_strictly_nearly_kahler`, `s6_nijenhuis_exact_formula`, `s6_nijenhuis_universal_norm_obstruction`, `s6_nijenhuis_nowhere_zero_on_complex_ortho` | Exact: `||N_J||^2 = 16||p||^6(||X||^2||Y||^2-<X,Y>^2) - 16||p||^4<J_p X, Y>^2` | Explicit `dot p X = 0`, `dot p Y = 0` (+ positive norms & complex orthogonality for strict `> 0`) |
+| Theorem 4.1 | `AlbertJordan.albert_freudenthal_adjoint_identity`, `albert_cubic_cayley_hamilton`, `albert_op2_primitive_idempotent`, `albert_exceptional_jordan_identity_witness` | Exact: `X o2 X# = 2 det(X) I_3`, `X3 - 2Tr X2 + 4S X - 4det I_3 = 0`, `OP^2` rank-1 | Universal over `Albert` (`Int^3 x Oct^3`) |
+| Theorem 5.1 | `E8GolayMoonshine.two_e8_even_norm_mod8`, `e8_cartan_det_one`, `e8_kissing_number_240`, `golay_exact_weight_enumerator`, `leech_kissing_number_and_moonshine`, `ramanujan_tau_exact_mod691_and_lehmer` | Exact: `normSq % 8 = 0`, `det=1`, `240`, `(1,759,2576,759,1,0)`, `196560`, `196884`, `tau(1..20) mod 691` | Universal for `2E8`; exact finite ranges explicitly stated (`4096` Golay, `n=1..20` Lean) |
+| Theorem 6.1 | `FibonacciAnyons.fib_mac_lane_pentagon_exact`, `fib_coherence_hexagon_and_yang_baxter`, `fib_wordW_pow_trace`, `fib_conj_trace_strict_growth`, `fib_braid_word_infinite_order` | Exact: `F^2=I`, 5 Pentagon eqs, both Hexagons, Artin `B_3`, `W^k != I_2` | Universal over all `k : Nat`, `1 <= k` |
+| Theorem 7.1 | `MarkovTree.markov_strict_descent`, `markov_no_multiple_of_three`, `markov_positive_mod4_classification`, `markov_fibonacci_branch`, `markov_pell_branch`, `markov_uniqueness_divisor_obstruction`, `markov_hurwitz_lagrange_barrier` | Exact: `0 < 3xy-z < z`, `3 !| m`, `(x,y,z) mod 4 in {(1,1,1),(2,1,1),(1,2,1),(1,1,2)}`, Fib & Pell, `z | (x1 y2 - x2 y1)(x1 y2 + x2 y1)` | Explicit positivity `0 < x, 0 < y, 0 < z` matching `(-1,-1,1)` sharpness note |

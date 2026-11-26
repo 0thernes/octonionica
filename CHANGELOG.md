@@ -1,0 +1,11 @@
+# Changelog (`CHANGELOG.md`)
+
+All notable changes to **OCTONIONICA** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-11-26
+### Added
+- **Zero-Mathlib Lean 4.35.0 Formal Proof Suite (`lean/`):** Complete machine-checked proofs across all 6 exceptional pillars (`OctonionsSedenions`, `G2AndS6Nijenhuis`, `AlbertJordan`, `E8GolayMoonshine`, `FibonacciAnyons`, `MarkovTree`), 7 non-vacuity witnesses (`NonVacuity`), 7 adversarial false-variant refutations (`AdversarialTests`), exhaustive `#print axioms` audit (`VerifyAxioms.lean`), and 8 Palomar comparator targets (`comparator.json`).
+- **Safe Rust Differential Oracle & Fuzzer (`native/`):** `#![forbid(unsafe_code)]`, zero external crates, 7 unit tests, 512-trial deterministic SplitMix64 fuzzer, Ramanujan $\tau(1..120)$ + Deligne prime verification, and exhaustive Markov cubic tree uniqueness audit across all 231 triples $\le 10^{15}$.
+- **Zero-Dependency Node.js Engine & Live 3D WebGL2 + 48 kHz AudioWorklet Observatory (`src/`, `server.mjs`, `test/`, `examples/`):** All 6 pillars in exact `BigInt`, STRIDE-hardened loopback server, 6-mode interactive 3D WebGL2 observatory + Lean 4 dependency blueprint, 11 core tests, 2,400 property/metamorphic trials, 8/8 (`100%`) mutation score, golden snapshot, 7/7 server security & EIO tests, and 3 executable examples.
+- **Exact Python Falsifier, Pre-Registered Statistics, Benchmarks, Figures & Preprint (`scripts/`, `paper/`, `dist/`):** Independent exact Python verifier + AST token scanner, 20-seed paired permutation evaluation (`H1`–`H4`, $p_{\mathrm{Holm}} = 3.815 \times 10^{-6}$), 5 hardware-tagged kernel benchmarks, 5 vector PDF figures, 29 live Crossref-verified DOIs, zero-warning compiled preprint `dist/Donahue_2026_Octonionica.pdf`, and clean-room verified `dist/arxiv_submission.tar.gz`.
+- **Cryptographic Integrity & Dual Timestamping:** LF-normalized `CHECKSUMS.sha256` / `MANIFEST.sha256` bound by DigiCert RFC 3161 (`CHECKSUMS.sha256.tsr`) and 3-calendar Bitcoin OpenTimestamps (`CHECKSUMS.sha256.ots`), plus Build Standard v1.2.0 & Playbook v1.3 governance and informational GitHub Actions CI/Pages/Release workflows.

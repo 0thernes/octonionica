@@ -1,0 +1,20 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "Octonionica.Palomar.t1_octonions_moufang_and_sedenions",
+    "Octonionica.Palomar.t2_g2_cross_product_and_s6_nijenhuis",
+    "Octonionica.Palomar.t3_albert_jordan_and_freudenthal_cubic",
+    "Octonionica.Palomar.t4_e8_golay_leech_and_ramanujan_tau",
+    "Octonionica.Palomar.t5_fibonacci_anyons_coherence_and_infinite_order",
+    "Octonionica.Palomar.t6_markov_tree_and_uniqueness_obstructions",
+    "Octonionica.Palomar.t7_non_vacuity_sanity",
+    "Octonionica.Palomar.prove_all_octonionica_theorems"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

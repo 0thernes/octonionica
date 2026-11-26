@@ -1,0 +1,2 @@
+# OCTONIONICA Python scripts use the Python 3.13 standard library only (zero third-party PyPI dependencies).
+# No packages to install.

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OCTONIONICA — Machine-Verified Exceptional Algebra Observatory</title>
+  <meta name="description" content="Interactive 6-Pillar WebGL2 & 48 kHz AudioWorklet Observatory for Octonions, Sedenions, G2/S6 Nijenhuis Obstruction, 27D Albert Jordan Algebra, E8/Golay/Ramanujan tau, Fibonacci Anyons, and the Markov Cubic Tree.">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>OCTONIONICA <span class="badge">v1.0.0 · Lean 4.35.0</span></h1>
+      <p class="subtitle">Six Machine-Verified Exceptional Algebra, Non-Integrable Geometry, Lattice, Anyon &amp; Diophantine Obstructions</p>
+    </div>
+    <nav class="nav-links" aria-label="External links">
+      <a href="./blueprint/" class="pill">Lean 4 Blueprint</a>
+      <a href="https://github.com/0thernes/octonionica" class="pill" rel="noopener">GitHub Repo</a>
+      <button id="audio-toggle" type="button" class="pill accent">Audio: OFF (48 kHz)</button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Pillar controls">
+      <section class="panel">
+        <h2>Exceptional Pillars</h2>
+        <div class="mode-grid" role="tablist" aria-label="Select pillar">
+          <button class="mode-btn active" data-mode="octonions" role="tab" aria-selected="true">I. Octonions &amp; Sedenions</button>
+          <button class="mode-btn" data-mode="s6_nijenhuis" role="tab" aria-selected="false">II. G&#8322; &amp; S&#8310; Nijenhuis</button>
+          <button class="mode-btn" data-mode="albert" role="tab" aria-selected="false">III. 27D Albert J&#8323;(O)</button>
+          <button class="mode-btn" data-mode="e8_golay" role="tab" aria-selected="false">IV. E&#8328; · Golay · &#964;(n)</button>
+          <button class="mode-btn" data-mode="fibonacci" role="tab" aria-selected="false">V. Fibonacci Anyons</button>
+          <button class="mode-btn" data-mode="markov" role="tab" aria-selected="false">VI. Markov Cubic Tree</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Interactive Parameters</h2>
+        <label class="ctrl">
+          <span>Perturbation / Angle (<output id="paramA-val">0.50</output>)</span>
+          <input id="paramA" type="range" min="0" max="1" step="0.01" value="0.50">
+        </label>
+        <label class="ctrl">
+          <span>Depth / Order (<output id="paramB-val">16</output>)</span>
+          <input id="paramB" type="range" min="4" max="48" step="1" value="16">
+        </label>
+        <label class="ctrl">
+          <span>Orbit Speed (<output id="speed-val">0.35</output>)</span>
+          <input id="speed" type="range" min="0" max="1.5" step="0.05" value="0.35">
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Exact Algebraic Telemetry</h2>
+        <dl id="telemetry" class="telemetry"></dl>
+      </section>
+
+      <section class="panel">
+        <h2>Theorem Correspondence</h2>
+        <p id="theorem-note" class="note"></p>
+      </section>
+    </aside>
+
+    <section class="viewport-wrap">
+      <canvas id="gl-canvas" width="1200" height="800" aria-label="3D WebGL2 exceptional algebra visualization"></canvas>
+      <div class="hud-overlay">
+        <span id="hud-mode">Pillar I · Fano Plane &amp; 16D Sedenion Collapse</span>
+        <span id="hud-fps">-- FPS</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Alexander Stephen Donahue (ORCID 0009-0006-8168-9648) · Independent Researcher · Apache-2.0 / CC-BY-4.0</span>
+    <span>Zero-Mathlib Lean 4.35.0 Kernel Proofs · 6 Independent Proof Checkers</span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

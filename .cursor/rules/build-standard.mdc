@@ -1,0 +1,9 @@
+---
+description: OCTONIONICA Build Standard v1.2.0 & Lean 4.35 verification rules
+alwaysApply: true
+---
+
+Follow `AGENTS.md` at the repository root:
+1. Direct-to-`main`, unsigned commits/tags, zero git hooks, zero branch protection, zero PR templates.
+2. Zero `sorry`, `admit`, `axiom`, or `native_decide` in any proof module (only `lean/PalomarChallenge.lean` holds the statement-only comparator contract).
+3. Run `lake build`, `cargo test --release`, `npm run verify:all`, `python3 scripts/verify_exact.py --check-checksums`, and `python3 scripts/stamp_timestamps.py --verify` before any release tag.

@@ -1,0 +1,167 @@
+# Informational CI for OCTONIONICA (Build Standard v1.2.0 + Playbook v1.3).
+# Runs on every push to main and v* tags; reports transparently and gates nothing.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean-six-kernels:
+    name: Lean 4.35.0 Six-Kernel & Comparator Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install elan, Lean 4.35.0 & bubblewrap
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean/lean-toolchain)"
+      - name: Build Lean 4.35.0 formal proof suite
+        working-directory: lean
+        run: |
+          lake build
+          lake env lean VerifyAxioms.lean > ../ci_lean_axioms.txt
+          cat ../ci_lean_axioms.txt
+          diff -u ../results/lean_axioms.txt ../ci_lean_axioms.txt
+          lake env leanchecker --fresh OctonionicaProofs
+          lake env leanchecker --fresh PalomarSolution
+          lake env leanchecker-paranoid --fresh PalomarSolution
+      - name: Run 6-Kernel Palomar Comparator (--paranoid)
+        working-directory: lean
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          lake comparator --config comparator.json --paranoid
+      - name: Guard verbatim README axiom block
+        run: python3 scripts/check_readme_axioms.py
+      - name: Attest Lean axiom report provenance
+        uses: actions/attest-build-provenance@v4
+        continue-on-error: true
+        with:
+          subject-path: "results/lean_axioms.txt"
+
+  rust-oracle:
+    name: Safe Rust Differential Oracle & 512 Fuzz (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Clippy, release tests, audit, and 512 fuzz
+        working-directory: native
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test --release
+          cargo run --release -- audit
+          cargo run --release -- fuzz 512
+
+  node-python-matrix:
+    name: Node.js & Exact Python Matrix (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Run Node verification, examples, stats, benchmarks, and pages build
+        run: |
+          npm run verify:all
+          npm run examples
+          npm run stats
+          npm run bench
+          npm run build:pages
+      - name: Run exact Python falsifier & SHA-256 checksums
+        run: |
+          PY="$(command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1 && echo python3 || echo python)"
+          "$PY" scripts/verify_exact.py --check-checksums
+          "$PY" scripts/stamp_timestamps.py --verify
+          "$PY" scripts/check_readme_axioms.py
+      - name: Verify Linux sha256sum compatibility
+        if: runner.os == 'Linux'
+        run: sha256sum -c CHECKSUMS.sha256
+
+  paper-tectonic:
+    name: Tectonic Zero-Warning PDF & arXiv Tarball Clean-Room Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Tectonic & matplotlib
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements.lock.txt
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          mv tectonic /usr/local/bin/tectonic || sudo mv tectonic /usr/local/bin/tectonic
+      - name: Regenerate figures & compile PDF + clean-room arXiv tarball
+        run: |
+          python3 scripts/generate_figures.py
+          python3 scripts/package_dist.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: octonionica-preprint-pdf
+          path: |
+            dist/Donahue_2026_Octonionica.pdf
+            dist/arxiv_submission.tar.gz
+      - name: Attest PDF & arXiv tarball provenance
+        uses: actions/attest-build-provenance@v4
+        continue-on-error: true
+        with:
+          subject-path: "dist/*"
+
+  standard-and-security:
+    name: Build Standard v1.2.0 & Security Audit (report-only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Build Standard audit
+        run: bash scripts/audit-repo.sh --json audit.json --markdown "$GITHUB_STEP_SUMMARY" || true
+      - name: gitleaks (secrets in full history)
+        run: |
+          curl -sSfL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz" | sha256sum -c -
+          tar xzf gitleaks.tgz gitleaks
+          ./gitleaks detect --source . --redact --no-banner --exit-code 0 --report-format json --report-path gitleaks.json
+          echo "gitleaks findings: $(grep -c '"RuleID"' gitleaks.json || true)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: audit-and-security-reports
+          path: |
+            audit.json
+            gitleaks.json

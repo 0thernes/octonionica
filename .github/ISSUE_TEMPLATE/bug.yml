@@ -1,0 +1,18 @@
+name: Bug Report
+description: Report a reproducible defect in the Lean proofs, Rust oracle, Node engine, or web observatory.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Defect Summary
+      description: Clear description of expected vs. observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Exact command, commit SHA, OS, and toolchain version.
+    validations:
+      required: true

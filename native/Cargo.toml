@@ -1,0 +1,13 @@
+[package]
+name = "octonionica-native"
+version = "1.0.0"
+edition = "2021"
+description = "Safe zero-dependency Rust exact algebraic differential oracle and fuzzer for OCTONIONICA"
+license = "Apache-2.0"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
