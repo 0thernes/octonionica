@@ -4,7 +4,7 @@
 3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 540.00 225.00] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
 4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
 5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
-6 0 obj << /Length 5523 >>
+6 0 obj << /Length 5524 >>
 stream
 q
 1.000 1.000 1.000 rg
@@ -290,7 +290,7 @@ BT /F2 7.3 Tf 1 0 0 1 424.41 36.00 Tm (Ising/Clifford) Tj ET
 Q
 q
 0.060 0.560 0.490 rg
-BT /F1 7.3 Tf 1 0 0 1 330.65 24.00 Tm (Cliff's delta = 1.00, p_Holm = 3.81e-6) Tj ET
+BT /F1 7.3 Tf 1 0 0 1 328.82 24.00 Tm (Cliff's delta = 1.00, p_Holm = 3.81e-06) Tj ET
 Q
 endstream
 endobj
@@ -305,5 +305,5 @@ xref
 0000000402 00000 n 
 trailer << /Size 7 /Root 1 0 R >>
 startxref
-5977
+5978
 %%EOF

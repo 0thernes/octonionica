@@ -38,8 +38,8 @@ items:
   A04: { status: done, evidence: "README.md ## Usage Examples + 3 runnable examples/ scripts" }
   A05: { status: done, evidence: "docs/media/social-preview.svg embedded in README.md" }
   A06: { status: done, evidence: "LICENSE (Apache-2.0) + LICENSE-DOCS (CC-BY-4.0) + REUSE.toml + NOTICE" }
-  A07: { status: done, evidence: "CHANGELOG.md (Keep a Changelog with ## [1.2.0], ## [1.1.0], and ## [1.0.0])" }
-  A08: { status: done, evidence: "VERSION (1.2.0) synchronized across CHANGELOG.md, CITATION.cff, package.json, Cargo.toml, lean/lakefile.toml, lean/formalization.yaml, server.mjs" }
+  A07: { status: done, evidence: "CHANGELOG.md (Keep a Changelog with ## [1.3.0], ## [1.2.0], ## [1.1.0], and ## [1.0.0])" }
+  A08: { status: done, evidence: "VERSION (1.3.0) synchronized across CHANGELOG.md, CITATION.cff, package.json, Cargo.toml, lean/lakefile.toml, lean/formalization.yaml, paper/main.tex, src/web/index.html, server.mjs" }
   A09: { status: done, evidence: "test/{verify,properties,mutants,golden,server}.mjs + native Rust tests + Python exact oracle + negative kernel suite" }
   A10: { status: done, evidence: ".github/workflows/ci.yml informational CI on push to main and v* tags" }
   A11: { status: done, evidence: ".github/workflows/release.yml triggered on tags: ['v*'] with SHA256SUMS & SLSA" }
@@ -82,15 +82,15 @@ items:
   B02: { status: done, evidence: "native/Cargo.lock + requirements.lock.txt + lean/lake-manifest.json + lean/lean-toolchain pinned" }
   B03: { status: done, evidence: "Deterministic seeded PRNG in test/properties.mjs, scripts/stats_eval.mjs, and native/src/lib.rs" }
   B04: { status: done, evidence: "CLAIMS.md ledger mapping C1-C10 to Lean theorems, oracles, tiers, and falsification criteria" }
-  B05: { status: done, evidence: "test/verify.mjs (11 tests across all 6 pillars) + native Rust tests + Python exact falsifier" }
-  B06: { status: done, evidence: "Negative-input & adversarial tests in test/verify.mjs, test/server.mjs, lean/OctonionicaProofs/AdversarialTests.lean, and scripts/test_negative_kernel.py" }
+  B05: { status: done, evidence: "test/verify.mjs (12 tests across all 6 pillars + v1.3.0 closures & 8x30 E8 Coxeter-Petrie) + native Rust tests (8/8) + Python exact falsifier" }
+  B06: { status: done, evidence: "Negative-input & adversarial tests in test/verify.mjs, test/server.mjs, lean/OctonionicaProofs/AdversarialTests.lean (11 refutations incl. 4 perturbed definitions), and scripts/test_negative_kernel.py (4/4)" }
   B07: { status: done, evidence: "Regression test in test/verify.mjs for associator sign -2*e6 + Lean positivity theorem for Markov mod 4" }
   B08: { status: done, evidence: "test/golden.mjs locked bit-for-bit against test/golden/invariants.snapshot.json" }
   B09: { status: done, evidence: "test/server.mjs 8-test HTTP contract suite (/healthz, 200, 400, 403, 405, strict CSP without unsafe-inline, symlink-escape jail, EIO)" }
   B10: { status: done, evidence: "test/properties.mjs runs 7 prop_check suites totaling 2,400 deterministic property trials" }
   B11: { status: done, evidence: "REQUIRE_RUST_ORACLE=1 test/verify.mjs runs mandatory differential cross-check against compiled safe-Rust binary (native/)" }
   B12: { status: done, evidence: "scripts/verify_exact.py independent Python exact int oracle across all 6 pillars" }
-  B13: { status: done, evidence: "test/mutants.mjs kills 8/8 planted mathematical defects (100.0% kill rate)" }
+  B13: { status: done, evidence: "test/mutants.mjs kills 12/12 planted mathematical defects (100.0% kill rate)" }
   B14: { status: done, evidence: "test/properties.mjs metamorphic invariance checks (S^6 Nijenhuis scaling, Markov Vieta involution, Moufang)" }
   B15: { status: n/a, note: "Zero C/C++/asm or unsafe code (native: false); safe Rust still runs 512 deterministic fuzz trials in CI" }
   B16: { status: n/a, note: "Zero C/C++/asm or unsafe code (native: false; native/ enforces #![forbid(unsafe_code)])" }
@@ -99,7 +99,7 @@ items:
   B19: { status: n/a, note: "Single-threaded deterministic JS/Rust core with lock-free AudioWorklet ring (concurrent: false)" }
   B20: { status: done, evidence: "Exact BigInt/i128/Int arithmetic eliminates floating-point drift on all algebraic invariants; bounded IEEE-754 checks for Albert/Bloch" }
   B21: { status: done, evidence: "test/server.mjs injects disk EIO read failure -> verifies clean HTTP 500 and /healthz 200 survival" }
-  B22: { status: done, evidence: "lean/ zero-Mathlib Lean 4.35.0 suite (128 explicit + 875-decl sweep: rank-14 g2, universal 27D Albert Jordan & Peirce primitivity, 2E8 Z-basis, 24D Conway Leech, Ramanujan Euler product, 3x3 fibF pentagon) + 6-kernel lake comparator --paranoid & lake check --paranoid + 4/4 live negative kernel suite" }
+  B22: { status: done, evidence: "lean/ zero-Mathlib Lean 4.35.0 suite (147 explicit + 973-decl sweep: 4D sedenion annihilator, Harvey-Lawson G2 calibration + rank-14 g2 Jacobi/Cartan/neg-def trace, universal 27D Albert Jordan & Peirce primitivity, 2E8 Z-basis, 24D Conway Leech constructive 196,560 bijection, Ramanujan Euler product + full Hecke + integer Deligne, U(2) unitary Fibonacci braiding, Markov tree reachability/coprimality/singular/binary form + Hurwitz sqrt(5)) + 6-kernel lake comparator --paranoid & lake check --paranoid + 4/4 live negative kernel suite" }
   B23: { status: n/a, note: "Formal verification uses Lean 4.35.0 theorem proving (B22) rather than TLA+/SPIN model checking" }
   B24: { status: n/a, note: "Formal verification uses Lean 4.35.0 (B22) rather than Dafny/F*" }
   B25: { status: n/a, note: "Zero C/unsafe code; Lean 4 6-kernel comparator + Rust forbid(unsafe_code) provide formal & memory soundness" }
@@ -114,7 +114,7 @@ items:
   B34: { status: n/a, note: "Not an AI/LLM inference application (ai: false)" }
   B35: { status: done, evidence: "Report-only gitleaks secret scan in .github/workflows/ci.yml (continue-on-error: true)" }
   B36: { status: done, evidence: "docs/threat-model.md STRIDE matrix mapped 1-to-1 to test/server.mjs & CI" }
-  B37: { status: done, evidence: "76-file CHECKSUMS.sha256, MANIFEST.sha256, hard OpenSSL X.509-verified CHECKSUMS.sha256.{tsr,ots} + .github/workflows/release.yml SHA256SUMS" }
+  B37: { status: done, evidence: "82-file CHECKSUMS.sha256, MANIFEST.sha256, hard OpenSSL X.509-verified CHECKSUMS.sha256.{tsr,ots} + .github/workflows/release.yml SHA256SUMS" }
   B38: { status: done, evidence: ".github/workflows/ci.yml & release.yml actions/attest-build-provenance@v4 SLSA attestations" }
   B39: { status: done, evidence: "data/MANIFEST.sha256 covering data/e8_golay_ramanujan.json & data/markov_tree_table.json" }
   B40: { status: done, evidence: "docs/run-log.md chronological execution & verification audit trail" }

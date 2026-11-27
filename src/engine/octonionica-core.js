@@ -33,6 +33,9 @@ export function createRng(seed) {
       return this.nextU32() / 4294967296;
     },
     nextInt(lo, hi) {
+      if (!Number.isInteger(lo) || !Number.isInteger(hi) || lo > hi) {
+        throw new RangeError(`Invalid integer interval [${lo}, ${hi}]`);
+      }
       return lo + (this.nextU32() % (hi - lo + 1));
     },
   };
@@ -96,6 +99,16 @@ export const sedNormSq = (u) => octNormSq(u.lo) + octNormSq(u.hi);
 export const sedIsZero = (u) => octEq(u.lo, octZero()) && octEq(u.hi, octZero());
 export const SED_ZERO_DIV_U = Object.freeze({ lo: octBasis(1), hi: octBasis(2) });
 export const SED_ZERO_DIV_V = Object.freeze({ lo: octBasis(3), hi: octBasis(6) });
+
+/** Exact unimodular rank-4 Z-basis of ker(L_{e1+e10}) inside S(Z) (matches Spec.lean Sed.annBasis). */
+export function sedAnnihilatorBasis() {
+  return [
+    { lo: octSmul(-1, octBasis(6)), hi: octBasis(3) },
+    { lo: octBasis(7), hi: octBasis(5) },
+    { lo: octBasis(3), hi: octBasis(6) },
+    { lo: octSmul(-1, octBasis(5)), hi: octBasis(7) },
+  ];
+}
 
 /** Float64 fast octonion/sedenion norm defect helper for statistical & interactive sweeps. */
 export function octMulFloat(x, y) {
@@ -331,28 +344,82 @@ export function enumerateTwoE8Roots() {
   return roots;
 }
 
-/** 3D Coxeter-Petrie projection of the 240 roots of E8 (8 concentric rings of 30!). */
-export function e8PetrieProjection3D(phase = 0) {
-  const roots = enumerateTwoE8Roots();
-  // Coxeter plane basis (u, v) + orthogonal harmonic height w for 3D visualization
-  const u = [1, Math.cos(Math.PI / 5), Math.cos((2 * Math.PI) / 5), Math.cos((3 * Math.PI) / 5), -0.6180339887, 0.3090169944, 0.8090169944, -0.5];
-  const v = [0, Math.sin(Math.PI / 5), Math.sin((2 * Math.PI) / 5), Math.sin((3 * Math.PI) / 5), 0.7861513778, -0.9510565163, 0.5877852523, 0.8660254038];
-  const w = [0.5, -0.5, 0.5, -0.5, 0.5, -0.5, 0.5, -0.5];
+/** Exact 8 simple roots of 2*E8 matching Spec.lean twoE8Basis (Gram matrix = 4 * G_{E8}). */
+export const TWO_E8_BASIS = Object.freeze([
+  [1, -1, -1, -1, -1, -1, -1, 1],
+  [-2, 2, 0, 0, 0, 0, 0, 0],
+  [0, -2, 2, 0, 0, 0, 0, 0],
+  [0, 0, -2, 2, 0, 0, 0, 0],
+  [0, 0, 0, -2, 2, 0, 0, 0],
+  [0, 0, 0, 0, -2, 2, 0, 0],
+  [0, 0, 0, 0, 0, -2, 2, 0],
+  [2, 2, 0, 0, 0, 0, 0, 0],
+]);
+
+/** Compute the exact orthonormal Coxeter-Petrie eigenplane (bu, bv) + orthogonal 2nd eigenplane bw
+ *  of the bipartite E8 Coxeter element w = prod_{i in A} s_i * prod_{j in B} s_j (order h = 30). */
+export function computeE8CoxeterBasis() {
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+  const refl = (alpha) => {
+    const n2 = dot(alpha, alpha);
+    return Array.from({ length: 8 }, (_, i) =>
+      Array.from({ length: 8 }, (_, j) => (i === j ? 1 : 0) - (2 * alpha[i] * alpha[j]) / n2),
+    );
+  };
+  const mm = (M, N) =>
+    Array.from({ length: 8 }, (_, i) =>
+      Array.from({ length: 8 }, (_, j) => {
+        let s = 0;
+        for (let k = 0; k < 8; k++) s += M[i][k] * N[k][j];
+        return s;
+      }),
+    );
+  const mv = (M, v) => M.map((row) => dot(row, v));
+  let W = Array.from({ length: 8 }, (_, i) => Array.from({ length: 8 }, (_, j) => (i === j ? 1 : 0)));
+  for (const idx of [0, 2, 4, 6, 1, 3, 5, 7]) {
+    W = mm(W, refl(TWO_E8_BASIS[idx]));
+  }
+  const seed = [1.0, 0.2, -0.3, 0.5, 0.1, -0.4, 0.7, -0.2];
+  const projectEigen = (mFreq) => {
+    let wk = [...seed];
+    const re = new Array(8).fill(0);
+    const im = new Array(8).fill(0);
+    for (let k = 0; k < 30; k++) {
+      const th = (-2 * Math.PI * mFreq * k) / 30;
+      const c = Math.cos(th), s = Math.sin(th);
+      for (let i = 0; i < 8; i++) {
+        re[i] += c * wk[i];
+        im[i] += s * wk[i];
+      }
+      wk = mv(W, wk);
+    }
+    return [re, im];
+  };
   const norm = (a) => {
     const l = Math.hypot(...a);
     return a.map((x) => x / l);
   };
+  const [u, v] = projectEigen(1);
   const bu = norm(u);
+  const bv = norm(v.map((x, i) => x - dot(v, bu) * bu[i]));
+  const [w] = projectEigen(7);
+  const bw = norm(w.map((x, i) => x - dot(w, bu) * bu[i] - dot(w, bv) * bv[i]));
+  return { bu, bv, bw, W };
+}
+
+const _E8_COXETER_BASIS = computeE8CoxeterBasis();
+
+/** True 3D Coxeter-Petrie projection of all 240 roots of E8 (exact 8 concentric rings of 30!). */
+export function e8PetrieProjection3D(phase = 0) {
+  const roots = enumerateTwoE8Roots();
+  const { bu, bv, bw } = _E8_COXETER_BASIS;
   const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
-  const vOrt = v.map((x, i) => x - dot(v, bu) * bu[i]);
-  const bv = norm(vOrt);
-  const wOrt = w.map((x, i) => x - dot(w, bu) * bu[i] - dot(w, bv) * bv[i]);
-  const bw = norm(wOrt);
+  const invSqrt8 = 1 / Math.sqrt(8);
   const cp = Math.cos(phase), sp = Math.sin(phase);
   return roots.map((r, idx) => {
-    const x0 = dot(r, bu) / Math.sqrt(8);
-    const y0 = dot(r, bv) / Math.sqrt(8);
-    const z0 = dot(r, bw) / Math.sqrt(8);
+    const x0 = dot(r, bu) * invSqrt8;
+    const y0 = dot(r, bv) * invSqrt8;
+    const z0 = dot(r, bw) * invSqrt8;
     return {
       x: x0 * cp - y0 * sp,
       y: x0 * sp + y0 * cp,
@@ -437,12 +504,34 @@ export function ramanujanTauTable(nMax) {
 }
 
 export function sigmaPowBig(k, n) {
+  if (!Number.isInteger(k) || k < 0) throw new RangeError(`k must be a non-negative integer: ${k}`);
+  if (!Number.isInteger(n) || n < 1) throw new RangeError(`n must be a positive integer: ${n}`);
   const bk = BigInt(k);
   let sum = 0n;
   for (let d = 1; d <= n; d++) {
     if (n % d === 0) sum += BigInt(d) ** bk;
   }
   return sum;
+}
+
+/** Exact Conway 24D scaled Leech lattice sqrt(8)*Lambda_24 membership predicate matching Spec.lean. */
+export function isInLeech24(x) {
+  if (!Array.isArray(x) || x.length !== 24) throw new RangeError("Leech vector requires 24 integer coordinates");
+  const rows = golayRows();
+  const vals = x.map((v) => BigInt(v));
+  const mod2 = (v) => ((v % 2n) + 2n) % 2n;
+  const mod8 = (v) => ((v % 8n) + 8n) % 8n;
+  const m = mod2(vals[0]);
+  if (!vals.every((v) => mod2(v) === m)) return false;
+  const sum = vals.reduce((s, v) => s + v, 0n);
+  if (mod8(sum) !== 4n * m) return false;
+  let bits = 0;
+  for (let i = 0; i < 24; i++) {
+    const q = (vals[i] - m) / 2n;
+    if (mod2(q) === 1n) bits |= 1 << i;
+  }
+  bits >>>= 0;
+  return rows.every((r) => popcount24(bits & r) % 2 === 0);
 }
 
 // ============================================================================
@@ -474,10 +563,23 @@ export function cycMul(x, y) {
 }
 
 export function cycPow(x, n) {
+  if (!Number.isInteger(n) || n < 0) throw new RangeError(`cycPow exponent must be a non-negative integer: ${n}`);
   let acc = [1n, 0n, 0n, 0n];
   for (let i = 0; i < n; i++) acc = cycMul(acc, x);
   return acc;
 }
+
+/** Exact complex conjugation involution z |-> z^-1 = 1 - z + z^2 - z^3 on Z[zeta_10]. */
+export const cycConj = (x) => [x[0] + x[1], -x[1], x[1] - x[3], -x[1] - x[2]];
+
+export const mat2Dag = (A) => [cycConj(A[0]), cycConj(A[2]), cycConj(A[1]), cycConj(A[3])];
+
+export const FIB_METRIC_H = Object.freeze([
+  [1n, 0n, 0n, 0n],
+  [0n, 0n, 0n, 0n],
+  [0n, 0n, 0n, 0n],
+  cycOfGolden([-1n, 1n]),
+]);
 
 export const mat2Mul = (A, B) => [
   cycAdd(cycMul(A[0], B[0]), cycMul(A[1], B[2])),
@@ -570,12 +672,14 @@ export const isMarkovTriple = (x, y, z) => {
 };
 
 export function fibBig(n) {
+  if (!Number.isInteger(n) || n < 0) throw new RangeError(`fibBig index must be a non-negative integer: ${n}`);
   let a = 0n, b = 1n;
   for (let i = 0; i < n; i++) [a, b] = [b, a + b];
   return a;
 }
 
 export function pellBig(n) {
+  if (!Number.isInteger(n) || n < 0) throw new RangeError(`pellBig index must be a non-negative integer: ${n}`);
   let a = 0n, b = 1n;
   for (let i = 0; i < n; i++) [a, b] = [b, 2n * b + a];
   return a;

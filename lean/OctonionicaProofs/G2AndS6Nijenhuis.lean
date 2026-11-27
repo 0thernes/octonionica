@@ -3,6 +3,7 @@ module
 -- Copyright (c) 2026 Alexander Stephen Donahue
 
 public import OctonionicaProofs.Spec
+public import OctonionicaProofs.OctonionsSedenions
 
 /-!
 # Pillar II — 7D Octonionic Cross Product, Full 14D Lie Algebra `g_2 = Der(O(Z))`,
@@ -12,6 +13,7 @@ public import OctonionicaProofs.Spec
 namespace Octonionica.G2AndS6Nijenhuis
 
 open Octonionica.Spec
+open Octonionica.OctonionsSedenions
 
 @[expose] public section
 
@@ -707,6 +709,281 @@ theorem g2_deriv_preserves_phi3 (L : LinOct) (hL : IsOctDeriv L) (u v w : Vec7) 
       (hphi_add _ _ (hphi_add _ _ (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))
                                   (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w)))
                     (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))))
+
+-- ============================================================================
+-- HARVEY-LAWSON EXACT ALGEBRAIC G2 CALIBRATION IDENTITY & g2 SEMISIMPLICITY (v1.3.0)
+-- ============================================================================
+
+private theorem oct_im_sum_assoc_formula (u v w : Vec7) :
+    Vec7.add
+      (Vec7.ofOct (Oct.mul (Oct.mul (Vec7.toOct u) (Vec7.toOct v)) (Vec7.toOct w)))
+      (Vec7.ofOct (Oct.mul (Vec7.toOct u) (Oct.mul (Vec7.toOct v) (Vec7.toOct w)))) =
+    Vec7.smul 2 (Vec7.sub (Vec7.sub (Vec7.smul (Vec7.dot u w) v) (Vec7.smul (Vec7.dot v w) u))
+                          (Vec7.smul (Vec7.dot u v) w)) := by
+  cases u; cases v; cases w
+  simp only [Vec7.add, Vec7.sub, Vec7.smul, Vec7.dot, Vec7.ofOct, Vec7.toOct, Oct.mul, Vec7.mk.injEq]
+  refine ⟨by grind, by grind, by grind, by grind, by grind, by grind, by grind⟩
+
+private theorem oct_triple_real_eq_neg_phi3 (u v w : Vec7) :
+    (Oct.mul (Oct.mul (Vec7.toOct u) (Vec7.toOct v)) (Vec7.toOct w)).e0 = -Vec7.phi3 u v w ∧
+    (Oct.mul (Vec7.toOct u) (Oct.mul (Vec7.toOct v) (Vec7.toOct w))).e0 = -Vec7.phi3 u v w := by
+  cases u; cases v; cases w
+  simp only [Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.mul]
+  exact ⟨by grind, by grind⟩
+
+private theorem vec7_parallelogram (a b : Vec7) :
+    Vec7.normSq (Vec7.sub a b) + Vec7.normSq (Vec7.add a b) =
+      2 * Vec7.normSq a + 2 * Vec7.normSq b := by
+  cases a; cases b
+  simp only [Vec7.normSq, Vec7.dot, Vec7.sub, Vec7.add]
+  grind
+
+private theorem vec7_lincomb3_normSq (α β γ : Int) (u v w : Vec7) :
+    Vec7.normSq (Vec7.smul 2 (Vec7.sub (Vec7.sub (Vec7.smul α v) (Vec7.smul β u)) (Vec7.smul γ w))) =
+      4 * (α * α * Vec7.normSq v + β * β * Vec7.normSq u + γ * γ * Vec7.normSq w
+           - 2 * α * β * Vec7.dot u v - 2 * α * γ * Vec7.dot v w + 2 * β * γ * Vec7.dot u w) := by
+  cases u; cases v; cases w
+  simp only [Vec7.normSq, Vec7.dot, Vec7.sub, Vec7.smul]
+  grind
+
+private theorem oct_normSq_split (x : Oct) :
+    Oct.normSq x = x.e0 * x.e0 + Vec7.normSq (Vec7.ofOct x) := by
+  cases x
+  simp only [Oct.normSq, Vec7.normSq, Vec7.dot, Vec7.ofOct]
+  grind
+
+private theorem vec7_normSq_toOct (u : Vec7) :
+    Oct.normSq (Vec7.toOct u) = Vec7.normSq u := by
+  cases u
+  simp only [Oct.normSq, Vec7.normSq, Vec7.dot, Vec7.toOct]
+  grind
+
+private theorem vec7_normSq_nonneg_and_zero_iff (a : Vec7) :
+    0 ≤ Vec7.normSq a ∧ (Vec7.normSq a = 0 ↔ a = Vec7.zero) := by
+  cases a with | mk a1 a2 a3 a4 a5 a6 a7 =>
+  have h1 := int_sq_nonneg a1; have h2 := int_sq_nonneg a2; have h3 := int_sq_nonneg a3
+  have h4 := int_sq_nonneg a4; have h5 := int_sq_nonneg a5; have h6 := int_sq_nonneg a6
+  have h7 := int_sq_nonneg a7
+  have hsq0 : ∀ t : Int, t * t = 0 → t = 0 := fun t ht => by
+    by_cases h0 : t = 0
+    · exact h0
+    · exfalso
+      by_cases hp : 0 < t
+      · have := Int.mul_le_mul hp hp (by omega) (by omega); omega
+      · have hn : 1 ≤ -t := by omega
+        have := Int.mul_le_mul hn hn (by omega) (by omega)
+        have heq : (-t) * (-t) = t * t := by grind
+        omega
+  simp only [Vec7.normSq, Vec7.dot, Vec7.zero, Vec7.mk.injEq]
+  refine ⟨by omega, ⟨fun h => ?_, fun h => by rcases h with ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩; decide⟩⟩
+  exact ⟨hsq0 a1 (by omega), hsq0 a2 (by omega), hsq0 a3 (by omega), hsq0 a4 (by omega),
+         hsq0 a5 (by omega), hsq0 a6 (by omega), hsq0 a7 (by omega)⟩
+
+/-- **Harvey–Lawson Exact Algebraic `G_2` Calibration Identity (Theorem IV.1.6 over `Z^7`, `v1.3.0`):**
+    For ALL `u, v, w ∈ Z^7`,
+      `4 * det G(u, v, w) = 4 * phi(u, v, w)^2 + ‖Im([u, v, w]_O)‖^2`,
+    proved without degree-6 coordinate expansion via `oct_degen_graves_eight_square` and the
+    parallelogram law on `Im((uv)w)` and `Im(u(vw))`! -/
+theorem phi3_harvey_lawson_calibration_identity (u v w : Vec7) :
+    4 * Vec7.gramDet3 u v w =
+      4 * (Vec7.phi3 u v w * Vec7.phi3 u v w) +
+      Vec7.normSq (Vec7.ofOct (Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w))) := by
+  let pOct := Oct.mul (Oct.mul (Vec7.toOct u) (Vec7.toOct v)) (Vec7.toOct w)
+  let qOct := Oct.mul (Vec7.toOct u) (Oct.mul (Vec7.toOct v) (Vec7.toOct w))
+  have hp_norm : Oct.normSq pOct = Vec7.normSq u * Vec7.normSq v * Vec7.normSq w := by
+    dsimp only [pOct]
+    rw [oct_degen_graves_eight_square, oct_degen_graves_eight_square,
+        vec7_normSq_toOct, vec7_normSq_toOct, vec7_normSq_toOct]
+  have hq_norm : Oct.normSq qOct = Vec7.normSq u * Vec7.normSq v * Vec7.normSq w := by
+    dsimp only [qOct]
+    rw [oct_degen_graves_eight_square, oct_degen_graves_eight_square,
+        vec7_normSq_toOct, vec7_normSq_toOct, vec7_normSq_toOct]
+    exact (Int.mul_assoc _ _ _).symm
+  have hre := oct_triple_real_eq_neg_phi3 u v w
+  have hp_im : Vec7.normSq (Vec7.ofOct pOct) =
+      Vec7.normSq u * Vec7.normSq v * Vec7.normSq w - Vec7.phi3 u v w * Vec7.phi3 u v w := by
+    have hs := oct_normSq_split pOct
+    rw [hp_norm, hre.1] at hs
+    grind
+  have hq_im : Vec7.normSq (Vec7.ofOct qOct) =
+      Vec7.normSq u * Vec7.normSq v * Vec7.normSq w - Vec7.phi3 u v w * Vec7.phi3 u v w := by
+    have hs := oct_normSq_split qOct
+    rw [hq_norm, hre.2] at hs
+    grind
+  have hpar := vec7_parallelogram (Vec7.ofOct pOct) (Vec7.ofOct qOct)
+  have hsum := oct_im_sum_assoc_formula u v w
+  have hdw : Vec7.dot u w = Vec7.dot w u := by cases u; cases w; simp [Vec7.dot]; grind
+  have hsum_norm : Vec7.normSq (Vec7.add (Vec7.ofOct pOct) (Vec7.ofOct qOct)) =
+      4 * (Vec7.dot w u * Vec7.dot w u * Vec7.normSq v +
+           Vec7.dot v w * Vec7.dot v w * Vec7.normSq u +
+           Vec7.dot u v * Vec7.dot u v * Vec7.normSq w -
+           2 * Vec7.dot u v * Vec7.dot v w * Vec7.dot w u) := by
+    change Vec7.normSq (Vec7.add (Vec7.ofOct (Oct.mul (Oct.mul (Vec7.toOct u) (Vec7.toOct v)) (Vec7.toOct w)))
+                                 (Vec7.ofOct (Oct.mul (Vec7.toOct u) (Oct.mul (Vec7.toOct v) (Vec7.toOct w))))) = _
+    rw [hsum, vec7_lincomb3_normSq, hdw]; grind
+  have hassoc_sub : Vec7.ofOct (Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w)) =
+      Vec7.sub (Vec7.ofOct pOct) (Vec7.ofOct qOct) := by
+    unfold Oct.assoc; dsimp only [pOct, qOct]
+    generalize Oct.mul (Oct.mul (Vec7.toOct u) (Vec7.toOct v)) (Vec7.toOct w) = a
+    generalize Oct.mul (Vec7.toOct u) (Oct.mul (Vec7.toOct v) (Vec7.toOct w)) = b
+    cases a; cases b; rfl
+  rw [hassoc_sub]
+  unfold Vec7.gramDet3
+  rw [hp_im, hq_im, hsum_norm] at hpar
+  clear hp_norm hq_norm hre hp_im hq_im hsum hdw hsum_norm hassoc_sub
+  grind
+
+/-- **Algebraic Comass-1 Calibration Bound for `φ` (`v1.3.0`):**
+    For ALL `u, v, w ∈ Z^7`, `phi(u, v, w)^2 ≤ det G(u, v, w)`, with equality IF AND ONLY IF
+    `[u, v, w]_O = 0` (associative 3-plane condition), achieved with equality `1 = 1` on `(e1, e2, e4)`!
+    (Differential `dφ = 0` on smooth 7-manifolds remains outside Lean scope.) -/
+theorem phi3_comass_one_calibration (u v w : Vec7) :
+    Vec7.phi3 u v w * Vec7.phi3 u v w ≤ Vec7.gramDet3 u v w ∧
+    (Vec7.phi3 u v w * Vec7.phi3 u v w = Vec7.gramDet3 u v w ↔
+      Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w) = Oct.zero) := by
+  have hid := phi3_harvey_lawson_calibration_identity u v w
+  have hnn := vec7_normSq_nonneg_and_zero_iff (Vec7.ofOct (Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w)))
+  have hre := oct_triple_real_eq_neg_phi3 u v w
+  have hassoc_re : (Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w)).e0 = 0 := by
+    unfold Oct.assoc Oct.sub
+    simp only [hre.1, hre.2]; omega
+  refine ⟨by omega, ⟨fun heq => ?_, fun h0 => ?_⟩⟩
+  · have him0 : Vec7.ofOct (Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w)) = Vec7.zero :=
+      hnn.2.mp (by omega)
+    generalize Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w) = a at hassoc_re him0 ⊢
+    cases a
+    simp only [Vec7.ofOct, Vec7.zero, Vec7.mk.injEq] at him0
+    rcases him0 with ⟨h1, h2, h3, h4, h5, h6, h7⟩
+    simp only [Oct.zero, Oct.mk.injEq]
+    exact ⟨hassoc_re, h1, h2, h3, h4, h5, h6, h7⟩
+  · rw [h0] at hid
+    have hz : Vec7.normSq (Vec7.ofOct Oct.zero) = 0 := by decide
+    rw [hz] at hid; omega
+
+private theorem linOct_ext (A B : LinOct) (h : ∀ x : Oct, A.apply x = B.apply x) : A = B := by
+  have h0 := h (Oct.basis 0); have h1 := h (Oct.basis 1); have h2 := h (Oct.basis 2); have h3 := h (Oct.basis 3)
+  have h4 := h (Oct.basis 4); have h5 := h (Oct.basis 5); have h6 := h (Oct.basis 6); have h7 := h (Oct.basis 7)
+  cases A with | mk a0 a1 a2 a3 a4 a5 a6 a7 =>
+  cases B with | mk b0 b1 b2 b3 b4 b5 b6 b7 =>
+  cases a0; cases a1; cases a2; cases a3; cases a4; cases a5; cases a6; cases a7
+  cases b0; cases b1; cases b2; cases b3; cases b4; cases b5; cases b6; cases b7
+  simp only [LinOct.apply, Oct.basis, Oct.smul, Oct.add,
+             Int.zero_mul, Int.one_mul, Int.zero_add, Int.add_zero] at h0 h1 h2 h3 h4 h5 h6 h7
+  rw [h0, h1, h2, h3, h4, h5, h6, h7]
+
+/-- **Universal Lie Algebra Jacobi Identity on `End_Z(O(Z))` (hence on `g_2(Z)`):**
+    `[A, [B, C]] + [B, [C, A]] + [C, [A, B]] = 0` for all `A, B, C : LinOct`. -/
+theorem g2_deriv_bracket_jacobi (A B C : LinOct) :
+    LinOct.add (LinOct.add (LinOct.bracket A (LinOct.bracket B C))
+                           (LinOct.bracket B (LinOct.bracket C A)))
+               (LinOct.bracket C (LinOct.bracket A B)) = LinOct.zero := by
+  apply linOct_ext; intro x
+  have hsub : ∀ (M : LinOct) (p q : Oct), M.apply (Oct.sub p q) = Oct.sub (M.apply p) (M.apply q) := by
+    intro M p q; cases M with | mk m0 m1 m2 m3 m4 m5 m6 m7 =>
+    cases m0; cases m1; cases m2; cases m3; cases m4; cases m5; cases m6; cases m7; cases p; cases q
+    simp only [LinOct.apply, Oct.add, Oct.sub, Oct.smul, Oct.mk.injEq]
+    refine ⟨by grind, by grind, by grind, by grind, by grind, by grind, by grind, by grind⟩
+  have h0 : LinOct.zero.apply x = Oct.zero := by
+    cases x; simp [LinOct.zero, LinOct.apply, Oct.zero, Oct.smul, Oct.add]
+  rw [h0, linOct_apply_add, linOct_apply_add]
+  simp only [LinOct.bracket, linOct_apply_sub, linOct_apply_comp, hsub]
+  generalize A.apply (B.apply (C.apply x)) = abc
+  generalize A.apply (C.apply (B.apply x)) = acb
+  generalize B.apply (A.apply (C.apply x)) = bac
+  generalize B.apply (C.apply (A.apply x)) = bca
+  generalize C.apply (A.apply (B.apply x)) = cab
+  generalize C.apply (B.apply (A.apply x)) = cba
+  cases abc; cases acb; cases bac; cases bca; cases cab; cases cba
+  simp [Oct.add, Oct.sub, Oct.zero]; grind
+
+/-- **Rank-2 Cartan Subalgebra Witness inside `g_2(Z)`:**
+    `g2Basis 0` and `g2Basis 10` are distinct nonzero derivations whose Lie bracket vanishes identically. -/
+theorem g2_cartan_rank2_commuting :
+    LinOct.bracket (g2Basis ⟨0, by decide⟩) (g2Basis ⟨10, by decide⟩) = LinOct.zero ∧
+    g2Basis ⟨0, by decide⟩ ≠ LinOct.zero ∧
+    g2Basis ⟨10, by decide⟩ ≠ LinOct.zero ∧
+    g2Basis ⟨0, by decide⟩ ≠ g2Basis ⟨10, by decide⟩ := by
+  decide
+
+private theorem g2_trace_sq_formula (c : Fin 14 → Int) :
+    LinOct.trace (LinOct.comp (g2LinComb c) (g2LinComb c)) =
+      -4 * (c ⟨0, by decide⟩ * c ⟨0, by decide⟩ + c ⟨10, by decide⟩ * c ⟨10, by decide⟩ - c ⟨0, by decide⟩ * c ⟨10, by decide⟩)
+      -4 * (c ⟨1, by decide⟩ * c ⟨1, by decide⟩ + c ⟨9, by decide⟩ * c ⟨9, by decide⟩ - c ⟨1, by decide⟩ * c ⟨9, by decide⟩)
+      -4 * (c ⟨2, by decide⟩ * c ⟨2, by decide⟩ + c ⟨8, by decide⟩ * c ⟨8, by decide⟩ + c ⟨2, by decide⟩ * c ⟨8, by decide⟩)
+      -4 * (c ⟨3, by decide⟩ * c ⟨3, by decide⟩ + c ⟨4, by decide⟩ * c ⟨4, by decide⟩ - c ⟨3, by decide⟩ * c ⟨4, by decide⟩)
+      -4 * (c ⟨5, by decide⟩ * c ⟨5, by decide⟩ + c ⟨13, by decide⟩ * c ⟨13, by decide⟩ + c ⟨5, by decide⟩ * c ⟨13, by decide⟩)
+      -4 * (c ⟨6, by decide⟩ * c ⟨6, by decide⟩ + c ⟨12, by decide⟩ * c ⟨12, by decide⟩ - c ⟨6, by decide⟩ * c ⟨12, by decide⟩)
+      -4 * (c ⟨7, by decide⟩ * c ⟨7, by decide⟩ + c ⟨11, by decide⟩ * c ⟨11, by decide⟩ + c ⟨7, by decide⟩ * c ⟨11, by decide⟩) := by
+  rw [g2LinComb_eq_explicit c]
+  simp only [LinOct.trace, LinOct.comp, LinOct.apply, Oct.add, Oct.smul]
+  grind
+
+/-- **Strict Negative-Definiteness of the Invariant Trace Form on `g_2(Z)` (Semisimplicity / Compactness):**
+    For EVERY octonion derivation `L ∈ g_2(Z) = Der(O(Z))`, `Tr(L ∘ L) ≤ 0`, with `Tr(L ∘ L) = 0 ↔ L = 0`,
+    decomposing explicitly across the 7 orthogonal rank-2 `A_2` Cartan planes! -/
+theorem g2_trace_form_negative_definite (L : LinOct) (hL : IsOctDeriv L) :
+    LinOct.trace (LinOct.comp L L) ≤ 0 ∧
+    (LinOct.trace (LinOct.comp L L) = 0 ↔ L = LinOct.zero) := by
+  have ha2_nn : ∀ a b : Int, 0 ≤ a * a + b * b - a * b ∧ (a * a + b * b - a * b = 0 → a = 0 ∧ b = 0) := by
+    intro a b
+    have h1 := int_sq_nonneg a; have h2 := int_sq_nonneg b; have h3 := int_sq_nonneg (a - b)
+    have hid : 2 * (a * a + b * b - a * b) = (a - b) * (a - b) + a * a + b * b := by grind
+    have hsq0 : ∀ t : Int, t * t = 0 → t = 0 := fun t ht => by
+      by_cases h0 : t = 0
+      · exact h0
+      · exfalso
+        by_cases hp : 0 < t
+        · have := Int.mul_le_mul hp hp (by omega) (by omega); omega
+        · have hn : 1 ≤ -t := by omega
+          have := Int.mul_le_mul hn hn (by omega) (by omega)
+          have heq : (-t) * (-t) = t * t := by grind
+          omega
+    exact ⟨by omega, fun hz => ⟨hsq0 a (by omega), hsq0 b (by omega)⟩⟩
+  have ha2_p : ∀ a b : Int, 0 ≤ a * a + b * b + a * b ∧ (a * a + b * b + a * b = 0 → a = 0 ∧ b = 0) := by
+    intro a b
+    have h := ha2_nn a (-b)
+    have heq : a * a + (-b) * (-b) - a * (-b) = a * a + b * b + a * b := by grind
+    rw [heq] at h
+    exact ⟨h.1, fun hz => by have ⟨ha, hb⟩ := h.2 hz; omega⟩
+  rcases (g2_deriv_iff_unique_basis14_comb L).mp hL with ⟨c, rfl, _⟩
+  rw [g2_trace_sq_formula c]
+  have b0 := ha2_nn (c ⟨0, by decide⟩) (c ⟨10, by decide⟩)
+  have b1 := ha2_nn (c ⟨1, by decide⟩) (c ⟨9, by decide⟩)
+  have b2 := ha2_p  (c ⟨2, by decide⟩) (c ⟨8, by decide⟩)
+  have b3 := ha2_nn (c ⟨3, by decide⟩) (c ⟨4, by decide⟩)
+  have b5 := ha2_p  (c ⟨5, by decide⟩) (c ⟨13, by decide⟩)
+  have b6 := ha2_nn (c ⟨6, by decide⟩) (c ⟨12, by decide⟩)
+  have b7 := ha2_p  (c ⟨7, by decide⟩) (c ⟨11, by decide⟩)
+  refine ⟨by omega, ⟨fun h0 => ?_, fun h0 => ?_⟩⟩
+  · have ⟨z0, z10⟩ := b0.2 (by omega)
+    have ⟨z1, z9⟩ := b1.2 (by omega)
+    have ⟨z2, z8⟩ := b2.2 (by omega)
+    have ⟨z3, z4⟩ := b3.2 (by omega)
+    have ⟨z5, z13⟩ := b5.2 (by omega)
+    have ⟨z6, z12⟩ := b6.2 (by omega)
+    have ⟨z7, z11⟩ := b7.2 (by omega)
+    simp only [g2LinComb, z0, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10, z11, z12, z13]
+    decide
+  · have hc0 : ∀ k : Fin 14, c k = 0 := fun k => by
+      have hk := congrArg (fun M => g2Coords M k) h0
+      rw [g2_coords_linComb c k] at hk
+      rw [hk]; rcases k with ⟨kv, hkv⟩
+      match kv, hkv with
+      | 0, _  => change g2Coords LinOct.zero ⟨0, by decide⟩ = 0; decide
+      | 1, _  => change g2Coords LinOct.zero ⟨1, by decide⟩ = 0; decide
+      | 2, _  => change g2Coords LinOct.zero ⟨2, by decide⟩ = 0; decide
+      | 3, _  => change g2Coords LinOct.zero ⟨3, by decide⟩ = 0; decide
+      | 4, _  => change g2Coords LinOct.zero ⟨4, by decide⟩ = 0; decide
+      | 5, _  => change g2Coords LinOct.zero ⟨5, by decide⟩ = 0; decide
+      | 6, _  => change g2Coords LinOct.zero ⟨6, by decide⟩ = 0; decide
+      | 7, _  => change g2Coords LinOct.zero ⟨7, by decide⟩ = 0; decide
+      | 8, _  => change g2Coords LinOct.zero ⟨8, by decide⟩ = 0; decide
+      | 9, _  => change g2Coords LinOct.zero ⟨9, by decide⟩ = 0; decide
+      | 10, _ => change g2Coords LinOct.zero ⟨10, by decide⟩ = 0; decide
+      | 11, _ => change g2Coords LinOct.zero ⟨11, by decide⟩ = 0; decide
+      | 12, _ => change g2Coords LinOct.zero ⟨12, by decide⟩ = 0; decide
+      | 13, _ => change g2Coords LinOct.zero ⟨13, by decide⟩ = 0; decide
+    simp only [hc0]; decide
 
 end
 

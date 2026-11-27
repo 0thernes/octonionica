@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Alexander Stephen Donahue
 """
 Guards verbatim parity between the #print axioms audit output in results/lean_axioms.txt
-and the quoted kernel axiom verification block in README.md, while verifying all 108
+and the quoted kernel axiom verification block in README.md, while verifying all 147
 explicitly audited declarations plus the exhaustive Lean.collectAxioms environment sweep
 strictly use only [propext, Classical.choice, Quot.sound] (or zero axioms).
 """
@@ -43,8 +43,8 @@ def main() -> int:
                 return 1
         elif "does not depend on any axioms" in s:
             audited += 1
-    if audited < 128:
-        print(f"FAIL: expected >= 128 audited declarations, got {audited}", file=sys.stderr)
+    if audited < 147:
+        print(f"FAIL: expected >= 147 audited declarations, got {audited}", file=sys.stderr)
         return 1
 
     if "EXHAUSTIVE_AXIOM_SWEEP_PASS:" not in axioms:

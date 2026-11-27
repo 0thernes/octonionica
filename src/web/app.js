@@ -47,28 +47,28 @@ const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
 
 const MODE_META = {
   octonions: {
-    label: "Pillar I · Fano Plane O(Z) & 16D Sedenion Collapse",
-    note: "Octonions satisfy Degen-Graves N(xy)=N(x)N(y) and all 3 Moufang laws while violating associativity ([e1,e2,e3]=-2e6). Doubling to 16D Sedenions triggers zero divisors (e1+e10)(e3+e14)=0.",
+    label: "Pillar I · Fano Plane O(Z) & 4D Sedenion Annihilator",
+    note: "Octonions satisfy Degen-Graves N(xy)=N(x)N(y) and all 3 Moufang laws while violating associativity ([e1,e2,e3]=-2e6). Doubling to 16D Sedenions yields ker(L_{e1+e10}) ≅ Z^4 with exact unimodular 4-basis.",
   },
   s6_nijenhuis: {
-    label: "Pillar II · 14D g₂ = Der(O) & Pointwise S⁶ Nijenhuis Torsion",
-    note: "Unimodular rank-14 g₂(Z)=Der(O(Z)) is closed under Lie bracket and preserves the 3-form φ universally. Pointwise J_p(v)=p×₇v satisfies (∇_X J)X=0 and ||N_J(p;X,Y)||² = 16||p||⁶(||X||²||Y||²-⟨X,Y⟩²) - 16||p||⁴⟨J_p X,Y⟩² > 0.",
+    label: "Pillar II · 14D g₂, Harvey-Lawson φ Calibration & S⁶ Nijenhuis",
+    note: "Rank-14 g₂(Z)=Der(O(Z)) has Lie Jacobi, rank-2 Cartan witness, negative-definite Tr(L²), and φ-invariance. 4·det G(u,v,w)=4φ²+‖Im[u,v,w]‖² gives comass-1 calibration; S⁶ Nijenhuis ‖N_J‖²=16sin²θ > 0.",
   },
   albert: {
     label: "Pillar III · 27D Albert Jordan Algebra J₃(O) & Peirce Primitivity",
     note: "Universal 27D Jordan identity ((X∘₂X)∘₂Y)∘₂X=(X∘₂X)∘₂(Y∘₂X), Freudenthal adjoint X∘₂X#=2det(X)I₃, Cubic Cayley-Hamilton, and universal Peirce primitivity of rank-1 idempotents P(u,v) (affine OP² chart).",
   },
   e8_golay: {
-    label: "Pillar IV · 2E₈ Z-Basis, Golay [24,12,8], 24D Leech √8·Λ₂₄ & τ(n)",
-    note: "Exact 2E₈ Z-basis (det=1, 240 roots), Extended Golay [24,12,8] (759 octads), 24D Conway Leech lattice √8·Λ₂₄ (additive closure, evenness, rootlessness, 3-shape minimal shell), and τ(n) Euler product & mod 691.",
+    label: "Pillar IV · E₈ 30-Fold Petrie, Golay, Leech 196,560 Bijection & τ(n)",
+    note: "Exact 2E₈ Z-basis (det=1, 240 roots in 8×30 Coxeter rings), Golay [24,12,8] (759 octads), constructive bijection Fin 196560 ≃ LeechMinVec on √8·Λ₂₄, and τ(1..20) Euler product, Hecke, mod 691 & integer Deligne.",
   },
   fibonacci: {
-    label: "Pillar V · Fibonacci Anyons Z[φ] ⊂ Z[ζ₁₀] Dense Braiding",
-    note: "Exact F²=I, Mac Lane Pentagon, both Hexagon equations, Artin B₃ Yang-Baxter, and the Galois-conjugate proof σ(Tr(W^k)) → ∞ proving W^k ≠ I₂ for every k ≥ 1.",
+    label: "Pillar V · Fibonacci Anyons Z[φ] ⊂ Z[ζ₁₀] U(2) Unitary Braiding",
+    note: "Exact F²=I, 3×3 Mac Lane Pentagon, both Hexagons, Artin B₃ Yang-Baxter, exact Hermitian U(2) unitarity M*HM=H for all generators and W^k, plus Galois proof σ(Tr(W^k)) → ∞ proving W^k ≠ I₂ for all k ≥ 1.",
   },
   markov: {
-    label: "Pillar VI · Markov Cubic Tree x²+y²+z²=3xyz",
-    note: "Vieta descent strictly contracts every triple to (1,1,1), forbidding 3|m and m≡3(mod 4), with infinite Fibonacci (1,F_{2k+1},F_{2k+3}) and Pell (2,P_{2k+1},P_{2k+3}) branches.",
+    label: "Pillar VI · Markov Cubic Tree, Coprimality & Hurwitz √5 Barrier",
+    note: "Every positive triple reaches (1,1,1) via Vieta descent, is pairwise coprime, forbids 3|m and m≡0,3(mod 4), has quadratic form discriminant 9z²-4, and satisfies the exact Hurwitz barrier |(2p-q)²-5q²| ≥ 4.",
   },
 };
 
@@ -177,6 +177,13 @@ if (gl) {
 }
 if (!gl) {
   ctx2d = canvas.getContext("2d");
+} else {
+  canvas.addEventListener("webglcontextlost", (ev) => {
+    ev.preventDefault();
+    gl = null;
+    prog = null;
+    ctx2d = canvas.getContext("2d");
+  });
 }
 
 function buildGeometry(mode, paramA, paramB) {
@@ -222,7 +229,7 @@ function buildGeometry(mode, paramA, paramB) {
       for (let j = 0; j < 24; j++) {
         const th = (2 * Math.PI * j) / 24;
         const p = [Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th)];
-        const mag = 0.35 * Math.sin(paramA * Math.PI * 0.5 + 0.3);
+        const mag = 0.35 * Math.sin(paramA * Math.PI * 0.5);
         const nj = [p[0] + mag * (-Math.sin(th)), p[1] + mag * Math.cos(phi) * 0.3, p[2] + mag * Math.cos(th)];
         pushPt(p[0], p[1], p[2], 0.22, 0.74, 0.97);
         pushEdge(p, nj, 0.98, 0.44, 0.52);
@@ -489,8 +496,11 @@ function render(ts) {
   }
   angle += dt * Number(speedEl.value);
 
-  const w = canvas.clientWidth || 960;
-  const h = canvas.clientHeight || 600;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const wCss = canvas.clientWidth || 960;
+  const hCss = canvas.clientHeight || 600;
+  const w = Math.max(1, Math.round(wCss * dpr));
+  const h = Math.max(1, Math.round(hCss * dpr));
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w;
     canvas.height = h;

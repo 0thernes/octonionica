@@ -400,6 +400,244 @@ theorem markov_hurwitz_lagrange_barrier (m : Int) (hm : 1 ≤ m) :
   have h9 : 9 * m * m = 9 * (m * m) := by grind
   omega
 
+/-- **Complete Rooted-Tree Connectivity of Positive Markov Triples (`v1.3.0`):**
+    EVERY positive integer solution `(x, y, z)` to `x² + y² + z² = 3 x y z` is reachable from
+    the unique root `(1, 1, 1)` by a finite sequence of coordinate swaps and Vieta involutions! -/
+theorem markov_reaches_root_111 (x y z : Int)
+    (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (hm : IsMarkov x y z) :
+    MarkovReach x y z := by
+  suffices h : ∀ (n : Nat) (a b c : Int), 0 < a → 0 < b → 0 < c →
+      a + b + c = n → IsMarkov a b c → MarkovReach a b c by
+    exact h (x + y + z).toNat x y z hx hy hz (by omega) hm
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro a b c ha hb hc hsum habc
+    by_cases hall : a = b ∧ b = c
+    · rcases hall with ⟨rfl, rfl⟩
+      have ha1 : a = 1 := by
+        unfold IsMarkov at habc
+        have hpos : 0 < a * a := Int.mul_pos ha ha
+        by_cases h1 : a = 1
+        · exact h1
+        · exfalso
+          have hge2 : 2 ≤ a := by omega
+          have hgt : 0 < (a * a) * (3 * a - 3) := Int.mul_pos hpos (by omega)
+          have h0 : (a * a) * (3 * a - 3) = 0 := by grind
+          omega
+      subst ha1
+      exact MarkovReach.root
+    · by_cases hc_max : a ≤ c ∧ b ≤ c ∧ (a < c ∨ b < c)
+      · have hac_lt : a < c := by
+          by_cases hlt : a < c
+          · exact hlt
+          · have heq : a = c := by omega
+            subst heq
+            exact False.elim (markov_no_two_equal_max a b ha hb (by omega) (by unfold IsMarkov at habc ⊢; grind))
+        have hbc_lt : b < c := by
+          by_cases hlt : b < c
+          · exact hlt
+          · have heq : b = c := by omega
+            subst heq
+            exact False.elim (markov_no_two_equal_max b a hb ha (by omega) (by unfold IsMarkov at habc ⊢; grind))
+        have hdesc : 0 < 3 * a * b - c ∧ 3 * a * b - c < c := by
+          by_cases hle : a ≤ b
+          · exact markov_strict_descent a b c ha hle hbc_lt habc
+          · have hm' : IsMarkov b a c := by unfold IsMarkov at habc ⊢; grind
+            have hd := markov_strict_descent b a c hb (by omega) hac_lt hm'
+            grind
+        have hm' := markov_vieta_preserves a b c habc
+        have hprev := ih (a + b + (3 * a * b - c)).toNat (by omega) a b (3 * a * b - c) ha hb hdesc.1 (by omega) hm'
+        have hback : 3 * a * b - (3 * a * b - c) = c := by omega
+        simpa [hback] using MarkovReach.vieta hprev
+      · by_cases hb_max : a ≤ b ∧ c ≤ b ∧ (a < b ∨ c < b)
+        · have hm_rot : IsMarkov a c b := by unfold IsMarkov at habc ⊢; grind
+          have hab_lt : a < b := by
+            by_cases hlt : a < b
+            · exact hlt
+            · have heq : a = b := by omega
+              subst heq
+              exact False.elim (markov_no_two_equal_max a c ha hc (by omega) (by unfold IsMarkov at habc ⊢; grind))
+          have hcb_lt : c < b := by
+            by_cases hlt : c < b
+            · exact hlt
+            · have heq : c = b := by omega
+              subst heq
+              exact False.elim (markov_no_two_equal_max c a hc ha (by omega) (by unfold IsMarkov at habc ⊢; grind))
+          have hdesc : 0 < 3 * a * c - b ∧ 3 * a * c - b < b := by
+            by_cases hle : a ≤ c
+            · exact markov_strict_descent a c b ha hle hcb_lt hm_rot
+            · have hm' : IsMarkov c a b := by unfold IsMarkov at hm_rot ⊢; grind
+              have hd := markov_strict_descent c a b hc (by omega) hab_lt hm'
+              grind
+          have hm' := markov_vieta_preserves a c b hm_rot
+          have hprev := ih (a + c + (3 * a * c - b)).toNat (by omega) a c (3 * a * c - b) ha hc hdesc.1 (by omega) hm'
+          have hback : 3 * a * c - (3 * a * c - b) = b := by omega
+          have hreach_acb : MarkovReach a c b := by simpa [hback] using MarkovReach.vieta hprev
+          exact MarkovReach.swap23 hreach_acb
+        · have ha_max : b ≤ a ∧ c ≤ a ∧ (b < a ∨ c < a) := by omega
+          have hm_rot : IsMarkov b c a := by unfold IsMarkov at habc ⊢; grind
+          have hba_lt : b < a := by
+            by_cases hlt : b < a
+            · exact hlt
+            · have heq : b = a := by omega
+              subst heq
+              exact False.elim (markov_no_two_equal_max b c hb hc (by omega) (by unfold IsMarkov at habc ⊢; grind))
+          have hca_lt : c < a := by
+            by_cases hlt : c < a
+            · exact hlt
+            · have heq : c = a := by omega
+              subst heq
+              exact False.elim (markov_no_two_equal_max c b hc hb (by omega) (by unfold IsMarkov at habc ⊢; grind))
+          have hdesc : 0 < 3 * b * c - a ∧ 3 * b * c - a < a := by
+            by_cases hle : b ≤ c
+            · exact markov_strict_descent b c a hb hle hca_lt hm_rot
+            · have hm' : IsMarkov c b a := by unfold IsMarkov at hm_rot ⊢; grind
+              have hd := markov_strict_descent c b a hc (by omega) hba_lt hm'
+              grind
+          have hm' := markov_vieta_preserves b c a hm_rot
+          have hprev := ih (b + c + (3 * b * c - a)).toNat (by omega) b c (3 * b * c - a) hb hc hdesc.1 (by omega) hm'
+          have hback : 3 * b * c - (3 * b * c - a) = a := by omega
+          have hreach_bca : MarkovReach b c a := by simpa [hback] using MarkovReach.vieta hprev
+          exact MarkovReach.swap12 (MarkovReach.swap23 hreach_bca)
+
+private theorem markovReach_pairwise_coprime {x y z : Int} (hreach : MarkovReach x y z) :
+    (∀ d : Int, d ∣ x → d ∣ y → d = 1 ∨ d = -1) ∧
+    (∀ d : Int, d ∣ y → d ∣ z → d = 1 ∨ d = -1) ∧
+    (∀ d : Int, d ∣ x → d ∣ z → d = 1 ∨ d = -1) := by
+  induction hreach with
+  | root =>
+    have h1 : ∀ d : Int, d ∣ (1 : Int) → d = 1 ∨ d = -1 := fun d ⟨k, hk⟩ => by
+      by_cases hp : 0 ≤ d
+      · have : d = 1 := by
+          by_cases h0 : d = 0
+          · simp [h0] at hk
+          · by_cases h2 : 2 ≤ d
+            · by_cases hk0 : k ≤ 0
+              · have := Int.mul_nonpos_of_nonneg_of_nonpos hp hk0; omega
+              · have := Int.mul_le_mul h2 (by omega : 1 ≤ k) (by omega) (by omega); omega
+            · omega
+        exact Or.inl this
+      · have hnd : 1 ≤ -d := by omega
+        have hnk : (-d) * (-k) = 1 := by grind
+        have : -d = 1 := by
+          by_cases h2 : 2 ≤ -d
+          · by_cases hk0 : -k ≤ 0
+            · have := Int.mul_nonpos_of_nonneg_of_nonpos (by omega : 0 ≤ -d) hk0; omega
+            · have := Int.mul_le_mul h2 (by omega : 1 ≤ -k) (by omega) (by omega); omega
+          · omega
+        exact Or.inr (by omega)
+    exact ⟨fun d hd _ => h1 d hd, fun d hd _ => h1 d hd, fun d hd _ => h1 d hd⟩
+  | swap12 _ ih =>
+    exact ⟨fun d h1 h2 => ih.1 d h2 h1, ih.2.2, ih.2.1⟩
+  | swap23 _ ih =>
+    exact ⟨ih.2.2, fun d h1 h2 => ih.2.1 d h2 h1, ih.1⟩
+  | @vieta a b c _ ih =>
+    refine ⟨ih.1, ?_, ?_⟩
+    · intro d hdb hdv
+      rcases hdb with ⟨kb, rfl⟩
+      rcases hdv with ⟨kv, hkv⟩
+      have hdc : d ∣ c := ⟨3 * a * kb - kv, by grind⟩
+      exact ih.2.1 d ⟨kb, rfl⟩ hdc
+    · intro d hda hdv
+      rcases hda with ⟨ka, rfl⟩
+      rcases hdv with ⟨kv, hkv⟩
+      have hdc : d ∣ c := ⟨3 * ka * b - kv, by grind⟩
+      exact ih.2.2 d ⟨ka, rfl⟩ hdc
+
+/-- **Pairwise Coprimality of Every Positive Markov Triple (`v1.3.0`):**
+    If `(x, y, z)` is a positive Markov triple, no integer `d > 1` divides any two of `x, y, z`. -/
+theorem markov_pairwise_coprime (x y z : Int)
+    (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (hm : IsMarkov x y z) :
+    (∀ d : Int, d ∣ x → d ∣ y → d = 1 ∨ d = -1) ∧
+    (∀ d : Int, d ∣ y → d ∣ z → d = 1 ∨ d = -1) ∧
+    (∀ d : Int, d ∣ x → d ∣ z → d = 1 ∨ d = -1) :=
+  markovReach_pairwise_coprime (markov_reaches_root_111 x y z hx hy hz hm)
+
+/-- **Complete Classification of Singular Positive Markov Triples (`v1.3.0`):**
+    The ONLY ordered positive Markov triples (`0 < x ≤ y ≤ z`) with a repeated entry
+    are `(1, 1, 1)` and `(1, 1, 2)`! -/
+theorem markov_singular_triples (x y z : Int)
+    (hx : 0 < x) (hxy : x ≤ y) (hyz : y ≤ z) (hm : IsMarkov x y z) (hsing : x = y ∨ y = z) :
+    (x = 1 ∧ y = 1 ∧ z = 1) ∨ (x = 1 ∧ y = 1 ∧ z = 2) := by
+  have hcop := markov_pairwise_coprime x y z hx (by omega) (by omega) hm
+  rcases hsing with rfl | rfl
+  · have hx1 : x = 1 := by
+      rcases hcop.1 x ⟨1, by omega⟩ ⟨1, by omega⟩ with h | h <;> omega
+    subst hx1
+    unfold IsMarkov at hm
+    have hfac : (z - 1) * (z - 2) = 0 := by grind
+    rcases Int.mul_eq_zero.mp hfac with h1 | h2
+    · left; omega
+    · right; omega
+  · have hy1 : y = 1 := by
+      rcases hcop.2.1 y ⟨1, by omega⟩ ⟨1, by omega⟩ with h | h <;> omega
+    omega
+
+/-- **Exact Markoff Binary Quadratic Form Discriminant (`v1.3.0`):**
+    For any Markov number `z` and integers `k, l` with `k² + 1 = l z`, the associated Markoff
+    indefinite binary quadratic form `Q(u, v) = z u² + (3z - 2k) u v + (l - 3k) v²` has exact
+    discriminant `9 z² - 4` and represents `z = Q(1, 0)`. -/
+theorem markov_binary_form_discriminant (z k l : Int) (hk : k * k + 1 = l * z) :
+    binQuadDisc z (3 * z - 2 * k) (l - 3 * k) = 9 * z * z - 4 ∧
+    binQuadForm z (3 * z - 2 * k) (l - 3 * k) 1 0 = z := by
+  unfold binQuadDisc binQuadForm
+  exact ⟨by grind, by grind⟩
+
+/-- **Exact Integer Hurwitz `√5` Norm Barrier for the Golden Ratio (`v1.3.0`):**
+    For EVERY nonzero integer pair `(p, q) ∈ Z² \ {(0, 0)}`,
+      `|(2 p - q)² - 5 q²| ≥ 4` (equivalently `|p² - p q - q²| ≥ 1`),
+    establishing via elementary 2-adic infinite descent that `√5` is irrational and that the
+    root Markoff form `Q_1(p, q) = p² - p q - q²` of discriminant `9·1² - 4 = 5` never vanishes! -/
+theorem hurwitz_golden_norm_barrier (p q : Int) (hne : p ≠ 0 ∨ q ≠ 0) :
+    4 ≤ Int.natAbs ((2 * p - q) * (2 * p - q) - 5 * q * q) := by
+  have hnz : p * p - p * q - q * q ≠ 0 := by
+    suffices hall : ∀ (n : Nat) (a b : Int), a.natAbs + b.natAbs = n →
+        a * a - a * b - b * b = 0 → a = 0 ∧ b = 0 by
+      intro h0
+      have ⟨hp0, hq0⟩ := hall (p.natAbs + q.natAbs) p q rfl h0
+      rcases hne with h | h <;> contradiction
+    intro n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro a b hsum h0
+      by_cases hab : a = 0 ∧ b = 0
+      · exact hab
+      · exfalso
+        have hmod : (a * a - a * b - b * b) % 2 = 0 := by omega
+        have heven : a % 2 = 0 ∧ b % 2 = 0 := by
+          have ha2 : a % 2 = 0 ∨ a % 2 = 1 := by omega
+          have hb2 : b % 2 = 0 ∨ b % 2 = 1 := by omega
+          rcases ha2 with ha | ha <;> rcases hb2 with hb | hb
+          · exact ⟨ha, hb⟩
+          · have hq1 : a = 2 * (a / 2) := by omega
+            have hq2 : b = 2 * (b / 2) + 1 := by omega
+            have hodd : a * a - a * b - b * b = 2 * (2 * (a / 2) * (a / 2) - (a / 2) * (2 * (b / 2) + 1) - 2 * (b / 2) * (b / 2) - 2 * (b / 2) - 1) + 1 := by
+              rw [hq1, hq2]; grind
+            omega
+          · have hq1 : a = 2 * (a / 2) + 1 := by omega
+            have hq2 : b = 2 * (b / 2) := by omega
+            have hodd : a * a - a * b - b * b = 2 * (2 * (a / 2) * (a / 2) + 2 * (a / 2) - (2 * (a / 2) + 1) * (b / 2) - 2 * (b / 2) * (b / 2)) + 1 := by
+              rw [hq1, hq2]; grind
+            omega
+          · have hq1 : a = 2 * (a / 2) + 1 := by omega
+            have hq2 : b = 2 * (b / 2) + 1 := by omega
+            have hodd : a * a - a * b - b * b = 2 * (2 * (a / 2) * (a / 2) + 2 * (a / 2) - 2 * (a / 2) * (b / 2) - (a / 2) - (b / 2) - 2 * (b / 2) * (b / 2) - 2 * (b / 2) - 1) + 1 := by
+              rw [hq1, hq2]; grind
+            omega
+        let a' := a / 2
+        let b' := b / 2
+        have ha' : a = 2 * a' := by omega
+        have hb' : b = 2 * b' := by omega
+        have h0' : a' * a' - a' * b' - b' * b' = 0 := by
+          rw [ha', hb'] at h0; grind
+        have hlt : a'.natAbs + b'.natAbs < n := by omega
+        have ⟨ha0, hb0⟩ := ih (a'.natAbs + b'.natAbs) hlt a' b' rfl h0'
+        omega
+  have hid : (2 * p - q) * (2 * p - q) - 5 * q * q = 4 * (p * p - p * q - q * q) := by grind
+  rw [hid]
+  omega
+
 end
 
 end Octonionica.MarkovTree

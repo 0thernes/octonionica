@@ -542,6 +542,9 @@ pub fn golay_weight_histogram() -> BTreeMap<u32, usize> {
 
 /// Exact Ramanujan `tau(1..=n_max)` via `q * prod_{k>=1} (1 - q^k)^24` in exact `i128`.
 pub fn ramanujan_tau_table(n_max: usize) -> Vec<i128> {
+    if n_max == 0 {
+        return vec![0];
+    }
     // Compute f(q) = prod_{k=1}^{n_max} (1 - q^k)^24 mod q^{n_max}
     // Using Euler pentagonal numbers: prod (1 - q^k) = sum_{m in Z} (-1)^m q^{m(3m-1)/2}
     let mut euler = vec![0i128; n_max];
@@ -732,6 +735,42 @@ impl Cyc10 {
             c: [g.a + g.b, 0, g.b, -g.b],
         }
     }
+
+    pub fn conj(self) -> Self {
+        let [c0, c1, c2, c3] = self.c;
+        Self {
+            c: [c0 + c1, -c1, c1 - c3, -c1 - c2],
+        }
+    }
+}
+
+/// Exact 24D Conway scaled Leech lattice `sqrt(8) * Lambda_24` membership check.
+pub fn is_in_leech24(x: &[i128; 24]) -> bool {
+    let rows = golay_rows();
+    let m = x[0].rem_euclid(2);
+    if !x.iter().all(|&v| v.rem_euclid(2) == m) {
+        return false;
+    }
+    let sum: i128 = x.iter().sum();
+    if sum.rem_euclid(8) != 4 * m {
+        return false;
+    }
+    let mut bits = 0u32;
+    for (i, &v) in x.iter().enumerate() {
+        if ((v - m).div_euclid(2)).rem_euclid(2) == 1 {
+            bits |= 1u32 << i;
+        }
+    }
+    rows.iter().all(|&r| (bits & r).count_ones().is_multiple_of(2))
+}
+
+pub fn gcd_u128(mut a: u128, mut b: u128) -> u128 {
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    a
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -774,6 +813,15 @@ impl Mat2Cyc {
 
     pub fn tr(self) -> Cyc10 {
         self.a00.add(self.a11)
+    }
+
+    pub fn dag(self) -> Self {
+        Self {
+            a00: self.a00.conj(),
+            a01: self.a10.conj(),
+            a10: self.a01.conj(),
+            a11: self.a11.conj(),
+        }
     }
 }
 
@@ -840,6 +888,9 @@ pub fn audit_markov_tree(bound: u128) -> MarkovAudit {
 
     while let Some((x, y, z)) = queue.pop_front() {
         assert_eq!(x * x + y * y + z * z, 3 * x * y * z);
+        assert_eq!(gcd_u128(x, y), 1);
+        assert_eq!(gcd_u128(y, z), 1);
+        assert_eq!(gcd_u128(x, z), 1);
         if x % 3 == 0 || y % 3 == 0 || z % 3 == 0 {
             zero_mult_of_3 = false;
         }
@@ -956,7 +1007,11 @@ pub fn run_full_audit_json() -> String {
     let tau_lehmer_nonzero_120 = (1..=120).all(|n| tau[n] != 0);
     let deligne_primes_ok = (2..=120)
         .filter(|&n| is_prime(n))
-        .all(|p| (tau[p].abs() as f64) <= 2.0 * (p as f64).powf(5.5));
+        .all(|p| {
+            let tp = tau[p];
+            let p11 = (p as i128).pow(11);
+            tp.checked_mul(tp).is_some_and(|sq| sq <= 4 * p11)
+        });
 
     // Pillar V
     let (f, r, r_inv, s1, s2, w) = fib_matrices();
@@ -1271,6 +1326,72 @@ mod tests {
         assert!(m.zero_mult_of_3);
         assert!(m.zero_three_mod_4);
         assert!(m.triples_count >= 100);
+        assert_eq!(gcd_u128(5, 29), 1);
+        assert_eq!(gcd_u128(29, 433), 1);
+    }
+
+    #[test]
+    fn test_v130_closures_exact_arithmetic() {
+        // M5: 4D sedenion annihilator basis
+        let u = Sed { lo: Oct::basis(1), hi: Oct::basis(2) };
+        let ann = [
+            Sed { lo: Oct::basis(6).smul(-1), hi: Oct::basis(3) },
+            Sed { lo: Oct::basis(7), hi: Oct::basis(5) },
+            Sed { lo: Oct::basis(3), hi: Oct::basis(6) },
+            Sed { lo: Oct::basis(5).smul(-1), hi: Oct::basis(7) },
+        ];
+        for b in ann {
+            assert_eq!(u.mul(b), Sed::ZERO);
+        }
+        // M6: Harvey-Lawson G2 calibration identity on integer Vec7
+        let v1 = Vec7 { v: [1, -2, 3, 0, 1, -1, 2] };
+        let v2 = Vec7 { v: [2, 1, -1, 4, 0, 2, -1] };
+        let v3 = Vec7 { v: [-1, 3, 2, -2, 1, 1, 0] };
+        let gram = v1.norm_sq() * v2.norm_sq() * v3.norm_sq()
+            + 2 * v1.dot(v2) * v2.dot(v3) * v3.dot(v1)
+            - v1.norm_sq() * v2.dot(v3) * v2.dot(v3)
+            - v2.norm_sq() * v3.dot(v1) * v3.dot(v1)
+            - v3.norm_sq() * v1.dot(v2) * v1.dot(v2);
+        let phi = v1.cross(v2).dot(v3);
+        let assoc_im = Vec7::of_oct(Oct::assoc(v1.to_oct(), v2.to_oct(), v3.to_oct()));
+        assert_eq!(4 * gram, 4 * phi * phi + assoc_im.norm_sq());
+        // M7 & M8: Conway 24D Leech witnesses + ramanujan_tau_table(0) edge case + exact i128 Deligne
+        assert_eq!(ramanujan_tau_table(0), vec![0]);
+        let mut v42 = [0i128; 24];
+        v42[0] = 4; v42[1] = 4;
+        assert!(is_in_leech24(&v42));
+        let mut v31 = [1i128; 24];
+        v31[0] = -3;
+        assert!(is_in_leech24(&v31));
+        let rows = golay_rows();
+        let mut v28 = [0i128; 24];
+        for (i, slot) in v28.iter_mut().enumerate() {
+            if (rows[1] >> i) & 1 == 1 { *slot = 2; }
+        }
+        assert!(is_in_leech24(&v28));
+        let tau = ramanujan_tau_table(20);
+        for p in [2usize, 3, 5, 7, 11, 13, 17, 19] {
+            assert!(tau[p] * tau[p] <= 4 * (p as i128).pow(11));
+        }
+        // M9: Exact Hermitian U(2) unitarity M^* H M = H
+        let (f, r, _, s1, s2, w) = fib_matrices();
+        let h_metric = Mat2Cyc {
+            a00: Cyc10::ONE,
+            a01: Cyc10::ZERO,
+            a10: Cyc10::ZERO,
+            a11: Cyc10::of_golden(Golden::PHI_INV),
+        };
+        for m in [f, r, s1, s2, w] {
+            assert_eq!(m.dag().mul(h_metric).mul(m), h_metric);
+        }
+        // M10: Hurwitz golden norm barrier
+        for p in -15i128..=15 {
+            for q in -15i128..=15 {
+                if p != 0 || q != 0 {
+                    assert!(((2 * p - q) * (2 * p - q) - 5 * q * q).abs() >= 4);
+                }
+            }
+        }
     }
 
     #[test]

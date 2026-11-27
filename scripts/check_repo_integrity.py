@@ -67,6 +67,14 @@ def main() -> int:
     if f'release_version: "{version}"' not in fy_txt:
         errors.append(f"lean/formalization.yaml missing release_version: \"{version}\"")
 
+    tex_txt = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
+    if f"Preprint v{version}" not in tex_txt:
+        errors.append(f"paper/main.tex missing Preprint v{version}")
+
+    web_txt = (ROOT / "src" / "web" / "index.html").read_text(encoding="utf-8")
+    if f"v{version}" not in web_txt:
+        errors.append(f"src/web/index.html missing v{version}")
+
     # 2. Build Standard v1.2.0 agent entry points (A32) & R4 banned files check
     if "@AGENTS.md" not in (ROOT / "CLAUDE.md").read_text(encoding="utf-8"):
         errors.append("CLAUDE.md missing @AGENTS.md")

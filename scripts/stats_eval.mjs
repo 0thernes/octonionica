@@ -377,10 +377,25 @@ const report = {
   all_confirmed: results.every((r) => r.reject_alpha_0_01) && negativeControl.null_calibration_pass,
 };
 
-if (process.argv.includes("--write") || !fs.existsSync(path.join(ROOT, "results", "stats_eval.json"))) {
+const outPath = path.join(ROOT, "results", "stats_eval.json");
+const serialized = JSON.stringify(report, null, 2) + "\n";
+if (process.argv.includes("--check")) {
+  if (!fs.existsSync(outPath)) {
+    console.error("FAIL: results/stats_eval.json missing");
+    process.exit(1);
+  }
+  const onDisk = fs.readFileSync(outPath, "utf8").replace(/\r\n/g, "\n");
+  if (onDisk !== serialized) {
+    console.error("FAIL: results/stats_eval.json differs from live deterministic stats_eval.mjs output");
+    process.exit(1);
+  }
+  console.log("PASS: results/stats_eval.json matches deterministic stats_eval.mjs output identically.");
+  process.exit(report.all_confirmed ? 0 : 1);
+}
+if (process.argv.includes("--write") || !fs.existsSync(outPath)) {
   const outDir = path.join(ROOT, "results");
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, "stats_eval.json"), JSON.stringify(report, null, 2) + "\n", "utf8");
+  fs.writeFileSync(outPath, serialized, "utf8");
 }
 console.log(JSON.stringify(report, null, 2));
 if (!report.all_confirmed) process.exit(1);

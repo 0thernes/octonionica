@@ -54,11 +54,16 @@ def parse_bib_entries(text: str) -> list[dict]:
     return entries
 
 
+def app_version() -> str:
+    vp = ROOT / "VERSION"
+    return vp.read_text(encoding="utf-8").strip() if vp.exists() else "1.3.0"
+
+
 def check_doi_live(doi: str) -> dict:
     url = "https://api.crossref.org/works/" + urllib.parse.quote(doi, safe="/")
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "OCTONIONICA-CitationAuditor/1.1 (mailto:0_0@0thernes.art)"},
+        headers={"User-Agent": f"OCTONIONICA-CitationAuditor/{app_version()} (mailto:0_0@0thernes.art)"},
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         data = json.loads(resp.read().decode("utf-8"))["message"]
@@ -70,8 +75,14 @@ def check_doi_live(doi: str) -> dict:
         parts = data.get(k, {}).get("date-parts")
         if parts and parts[0] and parts[0][0]:
             years.append(int(parts[0][0]))
-    updates = data.get("update-to", [])
-    retracted = any("retract" in str(u.get("type", "")).lower() for u in updates)
+    updates_to = data.get("update-to", []) or []
+    updates_by = data.get("updated-by", []) or []
+    relations = data.get("relation", {}) or {}
+    retracted = (
+        any("retract" in str(u.get("type", "")).lower() for u in updates_to)
+        or any("retract" in str(u.get("type", "")).lower() for u in updates_by)
+        or bool(relations.get("is-retracted-by"))
+    )
     return {
         "doi": doi,
         "title": title,
@@ -82,16 +93,48 @@ def check_doi_live(doi: str) -> dict:
     }
 
 
+def check_url_live(url: str) -> int:
+    req = urllib.request.Request(
+        url,
+        method="HEAD",
+        headers={"User-Agent": f"OCTONIONICA-CitationAuditor/{app_version()} (mailto:0_0@0thernes.art)"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return int(resp.status)
+    except urllib.error.HTTPError as err:
+        if err.code == 405:
+            req_get = urllib.request.Request(
+                url,
+                headers={"User-Agent": f"OCTONIONICA-CitationAuditor/{app_version()} (mailto:0_0@0thernes.art)"},
+            )
+            with urllib.request.urlopen(req_get, timeout=20) as resp:
+                return int(resp.status)
+        raise
+
+
 def main() -> int:
     text = BIB_PATH.read_text(encoding="utf-8")
     entries = parse_bib_entries(text)
     verified = []
+    url_verified = []
     non_doi = []
     failures = []
     for e in entries:
         doi = e.get("doi")
         if not doi:
             non_doi.append(e["key"])
+            url_m = re.search(r"https?://[^\s}]+", e.get("note", "") + " " + e.get("howpublished", "") + " " + e.get("url", ""))
+            if url_m:
+                u = url_m.group(0).rstrip(".,)")
+                try:
+                    code = check_url_live(u)
+                    if 200 <= code < 400:
+                        url_verified.append({"key": e["key"], "url": u, "http_status": code})
+                    else:
+                        failures.append(f"{e['key']} ({u}): HTTP {code}")
+                except Exception as exc:
+                    failures.append(f"{e['key']} ({u}): {exc}")
             continue
         try:
             info = check_doi_live(doi)
@@ -124,16 +167,19 @@ def main() -> int:
     out = {
         "total_entries": len(entries),
         "doi_verified_count": len(verified),
+        "url_verified_count": len(url_verified),
         "non_doi_historical_or_url_entries": non_doi,
         "failures": failures,
         "verified": verified,
+        "url_verified": url_verified,
     }
     res_path = ROOT / "results" / "citations_audit.json"
     res_path.parent.mkdir(parents=True, exist_ok=True)
     res_path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(
         f"Citations audited: {len(entries)} entries, {len(verified)} live DOIs verified "
-        f"(year + title/container + retraction), {len(non_doi)} historical/URL entries without DOI, {len(failures)} failures."
+        f"(year + title/container + updated-by/is-retracted-by), {len(url_verified)} non-DOI URLs live-verified, "
+        f"{len(non_doi)} historical/URL entries without DOI, {len(failures)} failures."
     )
     if failures:
         for f in failures:

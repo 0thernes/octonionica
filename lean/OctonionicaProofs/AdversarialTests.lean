@@ -125,6 +125,21 @@ theorem refute_perturbed_fibF_involution_and_pentagon :
       mat3MulCyc (fibPentR3 fibFBad) (mat3MulCyc (fibPentM1 fibFBad) (fibPentM2 fibFBad)) := by
   decide
 
+/-- Perturbed-Definition Test 4 (v1.3.0): Dropping the `vec24Sum x % 8 = 4 * m` condition from
+    Conway's 24D Leech lattice `IsInLeech24` destroys rootlessness (`min normSq = 32`), witnessed by
+    `(4, 0, ..., 0)` which passes evenness and `golayParityCheck` yet has `vec24NormSq = 16` (a root)! -/
+theorem refute_perturbed_leech24_without_sum_mod8 :
+    ∃ x : Vec24,
+      (∀ i : Fin 24, x i % 2 = 0) ∧
+      golayParityCheck (vec24Bits 0 x) = true ∧
+      (∃ j : Fin 24, x j ≠ 0) ∧
+      vec24NormSq x = 16 := by
+  refine ⟨fun i => if i.val = 0 then 4 else 0, ?_, by decide, ⟨⟨0, by decide⟩, by decide⟩, by decide⟩
+  intro i
+  by_cases h : i.val = 0
+  · simp [h]
+  · simp [h]
+
 end
 
 end Octonionica.AdversarialTests

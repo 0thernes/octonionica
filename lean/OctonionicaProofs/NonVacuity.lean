@@ -93,6 +93,20 @@ theorem non_vacuity_master_conjunction :
   rcases witness_pillar4_e8_spinor_and_golay with ⟨v, hv1, hv2, _⟩
   exact ⟨v, hv1, hv2⟩
 
+/-- Concrete non-vacuity witness for the v1.3.0 closures:
+    associative calibrated 3-plane `(e1, e2, e4)` achieving `phi(u,v,w)^2 = det G = 1`,
+    concrete `MarkovReach 5 29 433` derivation, and a nonzero 4D sedenion annihilator combination. -/
+theorem witness_v130_closures :
+    (let u : Vec7 := ⟨1,0,0,0,0,0,0⟩
+     let v : Vec7 := ⟨0,1,0,0,0,0,0⟩
+     let w : Vec7 := ⟨0,0,0,1,0,0,0⟩
+     Vec7.phi3 u v w * Vec7.phi3 u v w = 1 ∧ Vec7.gramDet3 u v w = 1) ∧
+    MarkovReach 5 29 433 ∧
+    (let v := Sed.annLinComb (fun k => Int.ofNat k.val + 1)
+     v ≠ Sed.zero ∧ Sed.mul sedZeroDivU v = Sed.zero) := by
+  refine ⟨by decide, markov_reaches_root_111 5 29 433 (by omega) (by omega) (by omega) (by unfold IsMarkov; omega), ?_⟩
+  decide
+
 end
 
 end Octonionica.NonVacuity

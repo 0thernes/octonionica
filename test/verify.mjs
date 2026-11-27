@@ -24,6 +24,7 @@ import {
   sedIsZero,
   SED_ZERO_DIV_U,
   SED_ZERO_DIV_V,
+  sedAnnihilatorBasis,
   v7Of,
   v7Cross,
   v7Dot,
@@ -52,11 +53,15 @@ import {
   albertOp2Point,
   albertEigenvalues,
   enumerateTwoE8Roots,
+  e8PetrieProjection3D,
   golayWeightHistogram,
+  isInLeech24,
   ramanujanTauTable,
   sigmaPowBig,
   fibonacciAnyonMatrices,
   mat2Mul,
+  mat2Dag,
+  FIB_METRIC_H,
   mat2Eq,
   mat2Scale,
   mat2Tr,
@@ -69,6 +74,7 @@ import {
   fibBig,
   pellBig,
   generateMarkovTree,
+  createRng,
 } from "../src/engine/octonionica-core.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -216,6 +222,52 @@ test("Negative-input domain guards raise RangeError on malformed arguments", () 
   assert.throws(() => v7Of([1, 2]), RangeError);
   assert.throws(() => ramanujanTauTable(0), RangeError);
   assert.throws(() => generateMarkovTree(0n), RangeError);
+  assert.throws(() => createRng(1).nextInt(5, 2), RangeError);
+  assert.throws(() => cycPow([1n, 0n, 0n, 0n], -1), RangeError);
+  assert.throws(() => sigmaPowBig(-1, 5), RangeError);
+  assert.throws(() => sigmaPowBig(3, 0), RangeError);
+  assert.throws(() => fibBig(-1), RangeError);
+  assert.throws(() => pellBig(-1), RangeError);
+  assert.throws(() => isInLeech24([0, 0, 0]), RangeError);
+});
+
+test("v1.3.0 closures: 4D sedenion annihilator, exact 8x30 E8 Coxeter-Petrie, Leech 24D, U(2) unitarity & Hurwitz", () => {
+  // M5: 4D unimodular annihilator basis
+  for (const b of sedAnnihilatorBasis()) {
+    assert.ok(sedIsZero(sedMul(SED_ZERO_DIV_U, b)));
+  }
+  // True E8 Coxeter-Petrie projection: 240 roots form EXACTLY 8 concentric 30-gons (< 1e-11)!
+  const petrie = e8PetrieProjection3D(0);
+  assert.equal(petrie.length, 240);
+  const rings = new Map();
+  for (const pt of petrie) {
+    const r = Math.hypot(pt.x, pt.y);
+    let matched = null;
+    for (const key of rings.keys()) {
+      if (Math.abs(key - r) < 1e-11) {
+        matched = key;
+        break;
+      }
+    }
+    if (matched === null) rings.set(r, 1);
+    else rings.set(matched, rings.get(matched) + 1);
+  }
+  assert.equal(rings.size, 8, `Expected exactly 8 Coxeter-Petrie rings, got ${rings.size}`);
+  for (const cnt of rings.values()) {
+    assert.equal(cnt, 30, `Every Coxeter-Petrie orbit must have size 30, got ${cnt}`);
+  }
+  // M7: Conway 24D Leech witnesses
+  const v42 = new Array(24).fill(0); v42[0] = 4; v42[1] = 4;
+  const v31 = new Array(24).fill(1); v31[0] = -3;
+  assert.ok(isInLeech24(v42));
+  assert.ok(isInLeech24(v31));
+  const vBad = new Array(24).fill(0); vBad[0] = 4;
+  assert.equal(isInLeech24(vBad), false);
+  // M9: Exact Hermitian U(2) unitarity M^* H M = H
+  const { F, R, sigma1, sigma2, W } = fibonacciAnyonMatrices();
+  for (const M of [F, R, sigma1, sigma2, W]) {
+    assert.ok(mat2Eq(mat2Mul(mat2Mul(mat2Dag(M), FIB_METRIC_H), M), FIB_METRIC_H));
+  }
 });
 
 test("Regression: Octonion associator sign [e1,e2,e3] = -2*e6 and Sedenion conjugation order", () => {

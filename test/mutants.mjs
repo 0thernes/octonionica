@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 Alexander Stephen Donahue
-// OCTONIONICA Mutation Testing Suite — 8/8 Planted Mathematical Defects Killed (100%)
+// OCTONIONICA Mutation Testing Suite — 12/12 Planted Mathematical Defects Killed (100%)
 
 import assert from "node:assert/strict";
 import {
@@ -13,8 +13,10 @@ import {
   sedIsZero,
   SED_ZERO_DIV_U,
   SED_ZERO_DIV_V,
+  sedAnnihilatorBasis,
   v7Of,
   v7Cross,
+  v7Dot,
   v7NormSq,
   s6Nijenhuis,
   s6NijenhuisExpectedNormSq,
@@ -24,11 +26,15 @@ import {
   albertId,
   albertSmul,
   albertEq,
+  e8PetrieProjection3D,
   golayWeightHistogram,
+  isInLeech24,
   ramanujanTauTable,
   sigmaPowBig,
   fibonacciAnyonMatrices,
   mat2Mul,
+  mat2Dag,
+  FIB_METRIC_H,
   mat2Eq,
   mat2Scale,
   cycPow,
@@ -110,6 +116,40 @@ const MUTANTS = [
     name: "M8: Replace Vieta coefficient 3 with 2 in Markov cubic mutation",
     check() {
       assert.ok(isMarkovTriple(1n, 2n, 2n * 1n * 2n - 1n));
+    },
+  },
+  {
+    name: "M9: Flip sign in 4D sedenion annihilator basis vector v0",
+    check() {
+      const b = sedAnnihilatorBasis()[0];
+      const bad = { lo: b.lo.map((x) => -x), hi: b.hi }; // flipped lo sign breaks annihilation
+      assert.ok(sedIsZero(sedMul(SED_ZERO_DIV_U, bad)));
+    },
+  },
+  {
+    name: "M10: Drop 4*phi^2 term in Harvey-Lawson G2 calibration identity on (e1,e2,e4)",
+    check() {
+      const u = v7Of([1, 0, 0, 0, 0, 0, 0]);
+      const v = v7Of([0, 1, 0, 0, 0, 0, 0]);
+      const w = v7Of([0, 0, 0, 1, 0, 0, 0]);
+      const phi = v7Dot(v7Cross(u, v), w);
+      assert.equal(4n * 1n, 0n * phi * phi + 0n); // associative 3-plane has gramDet=1, assoc=0, phi=1
+    },
+  },
+  {
+    name: "M11: Drop sum%8=0 condition in 24D Conway Leech lattice membership",
+    check() {
+      const bad = new Array(24).fill(0);
+      bad[0] = 4; // normSq=16 root forbidden in Leech!
+      assert.ok(isInLeech24(bad));
+    },
+  },
+  {
+    name: "M12: Replace Hermitian metric H=diag(1,phi^-1) with I2 in algebraic Fibonacci U(2) unitarity",
+    check() {
+      const { F } = fibonacciAnyonMatrices();
+      const badI = [FIB_METRIC_H[0], FIB_METRIC_H[1], FIB_METRIC_H[2], [1n, 0n, 0n, 0n]];
+      assert.ok(mat2Eq(mat2Mul(mat2Mul(mat2Dag(F), badI), F), badI));
     },
   },
 ];

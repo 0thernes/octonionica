@@ -369,6 +369,65 @@ theorem sedenion_infinite_zero_divisor_family (c d : Int) (hc : c ≠ 0) (hd : d
   · simp [Sed.mul, Sed.zero, Oct.smul, Oct.basis, Oct.mul, Oct.conj, Oct.add, Oct.sub, Oct.zero]
     grind
 
+/-- Each of the 4 explicit basis vectors `Sed.annBasis k` lies in `ker(L_{e1 + e10})`. -/
+theorem sedenion_annihilator_basis_zero (k : Fin 4) :
+    Sed.mul sedZeroDivU (Sed.annBasis k) = Sed.zero := by
+  rcases k with ⟨kv, hkv⟩
+  match kv, hkv with
+  | 0, _ => change Sed.mul sedZeroDivU (Sed.annBasis ⟨0, by decide⟩) = Sed.zero; decide
+  | 1, _ => change Sed.mul sedZeroDivU (Sed.annBasis ⟨1, by decide⟩) = Sed.zero; decide
+  | 2, _ => change Sed.mul sedZeroDivU (Sed.annBasis ⟨2, by decide⟩) = Sed.zero; decide
+  | 3, _ => change Sed.mul sedZeroDivU (Sed.annBasis ⟨3, by decide⟩) = Sed.zero; decide
+
+/-- **Exact 4-Dimensional Sedenion Annihilator Subspace `ker(L_{e1 + e10}) ≅ Z^4` (`v1.3.0`):**
+    A sedenion `v ∈ S(Z)` satisfies `(e1 + e10) * v = 0` IF AND ONLY IF there exists a UNIQUE
+    4-tuple `c : Fin 4 → Int` such that `v = Sed.annLinComb c`, proving `ker(L_{e1+e10})` is a
+    genuine rank-4 free `Z`-module (not merely scalar rescalings of a single pair). -/
+theorem sedenion_annihilator_iff_unique_basis4 (v : Sed) :
+    Sed.mul sedZeroDivU v = Sed.zero ↔
+      (∃ c : Fin 4 → Int, v = Sed.annLinComb c ∧ ∀ c', v = Sed.annLinComb c' → c' = c) := by
+  constructor
+  · intro hv
+    cases v with | mk a b =>
+    cases a; cases b
+    rename_i a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7
+    refine ⟨fun k => match k.val with | 0 => b3 | 1 => b5 | 2 => b6 | _ => b7, ?_, ?_⟩
+    · simp only [Sed.mul, sedZeroDivU, Sed.zero, Oct.basis, Oct.mul, Oct.conj, Oct.add, Oct.sub, Oct.zero,
+                 Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero,
+                 Sed.mk.injEq, Oct.mk.injEq] at hv
+      simp only [Sed.annLinComb, Sed.annBasis, Sed.add, Sed.smul, Oct.add, Oct.smul, Oct.neg, Oct.basis,
+                 Int.mul_zero, Int.mul_one, Int.zero_add, Int.add_zero,
+                 Sed.mk.injEq, Oct.mk.injEq]
+      rcases hv with ⟨⟨h0, h1, h2, h3, h4, h5, h6, h7⟩, ⟨g0, g1, g2, g3, g4, g5, g6, g7⟩⟩
+      refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+              ⟨by omega, by omega, by omega, trivial, by omega, trivial, trivial, trivial⟩⟩
+    · intro c' hc'
+      funext k
+      rcases k with ⟨kv, hkv⟩
+      match kv, hkv with
+      | 0, _ =>
+        have h := congrArg (fun s => s.hi.e3) hc'
+        simp only [Sed.annLinComb, Sed.annBasis, Sed.add, Sed.smul, Oct.add, Oct.smul, Oct.neg, Oct.basis] at h
+        change c' ⟨0, by decide⟩ = b3; omega
+      | 1, _ =>
+        have h := congrArg (fun s => s.hi.e5) hc'
+        simp only [Sed.annLinComb, Sed.annBasis, Sed.add, Sed.smul, Oct.add, Oct.smul, Oct.neg, Oct.basis] at h
+        change c' ⟨1, by decide⟩ = b5; omega
+      | 2, _ =>
+        have h := congrArg (fun s => s.hi.e6) hc'
+        simp only [Sed.annLinComb, Sed.annBasis, Sed.add, Sed.smul, Oct.add, Oct.smul, Oct.neg, Oct.basis] at h
+        change c' ⟨2, by decide⟩ = b6; omega
+      | 3, _ =>
+        have h := congrArg (fun s => s.hi.e7) hc'
+        simp only [Sed.annLinComb, Sed.annBasis, Sed.add, Sed.smul, Oct.add, Oct.smul, Oct.neg, Oct.basis] at h
+        change c' ⟨3, by decide⟩ = b7; omega
+  · rintro ⟨c, rfl, _⟩
+    simp only [Sed.mul, sedZeroDivU, Sed.annLinComb, Sed.annBasis, Sed.add, Sed.smul, Sed.zero,
+               Oct.mul, Oct.conj, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.basis, Oct.zero,
+               Sed.mk.injEq, Oct.mk.injEq]
+    refine ⟨⟨by grind, by grind, by grind, by grind, by grind, by grind, by grind, by grind⟩,
+            ⟨by grind, by grind, by grind, by grind, by grind, by grind, by grind, by grind⟩⟩
+
 end
 
 end Octonionica.OctonionsSedenions

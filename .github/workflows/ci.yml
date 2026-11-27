@@ -34,7 +34,7 @@ jobs:
       - name: Build Lean 4.35.0 formal proof suite & exhaustive axiom sweep
         working-directory: lean
         run: |
-          lake build
+          lake build --wfail
           lake env lean VerifyAxioms.lean > ../ci_lean_axioms.txt
           cat ../ci_lean_axioms.txt
           diff -u ../results/lean_axioms.txt ../ci_lean_axioms.txt
@@ -108,6 +108,7 @@ jobs:
       - name: Run exact Python falsifier, SHA-256 checksums, timestamps, README & integrity guards
         run: |
           PY="$(command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1 && echo python3 || echo python)"
+          "$PY" -m pip install --quiet pyyaml==6.0.2 jsonschema==4.23.0
           "$PY" scripts/verify_exact.py --check-checksums
           "$PY" scripts/stamp_timestamps.py --verify
           "$PY" scripts/check_readme_axioms.py
@@ -117,11 +118,11 @@ jobs:
         run: |
           (cd data && sha256sum -c MANIFEST.sha256)
           sha256sum -c CHECKSUMS.sha256
-      - name: Run Node verification, examples, stats, benchmarks, and pages build
+      - name: Run Node verification, examples, stats parity, benchmarks, and pages build
         run: |
           npm run verify:all
           npm run examples
-          npm run stats
+          node scripts/stats_eval.mjs --check
           npm run bench
           npm run build:pages
 

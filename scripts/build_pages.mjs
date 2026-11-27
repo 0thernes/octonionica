@@ -72,7 +72,12 @@ function parseLeanModules(axMap) {
     let m;
     while ((m = rx.exec(text)) !== null) {
       const full = ns ? `${ns}.${m[1]}` : m[1];
-      const ax = axMap.get(full) || { tier: "standard", label: "propext, Classical.choice, Quot.sound" };
+      const ax = axMap.get(full);
+      if (!ax) {
+        throw new Error(
+          `Blueprint axiom mismatch: theorem '${full}' in ${modName} is missing from results/lean_axioms.txt (refusing to fabricate fallback axioms).`,
+        );
+      }
       theorems.push({ name: m[1], full, tier: ax.tier, axioms: ax.label });
     }
     modules.push({ module: modName, theorems });

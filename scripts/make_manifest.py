@@ -140,6 +140,8 @@ def build_datasets() -> None:
 def build_root_manifests() -> None:
     tracked_patterns = [
         "VERSION",
+        "package.json",
+        "requirements.lock.txt",
         "CITATION.cff",
         "repo.yaml",
         "README.md",
@@ -150,6 +152,9 @@ def build_root_manifests() -> None:
         "docs/DEVIATIONS.md",
         "docs/literature-search.md",
         "docs/statement-fidelity.md",
+        "docs/MEGA_ATLAS_CROSSCHECK.md",
+        "docs/submission-packet.md",
+        "docs/reviews/2026-11-26-hardening-cycles.md",
         "lean/lean-toolchain",
         "lean/lakefile.toml",
         "lean/lake-manifest.json",
@@ -162,6 +167,7 @@ def build_root_manifests() -> None:
         "lean/PalomarSolution.lean",
         "lean/VerifyAxioms.lean",
         "native/Cargo.toml",
+        "native/Cargo.lock",
         "native/src/lib.rs",
         "native/src/main.rs",
         "src/engine/octonionica-core.js",

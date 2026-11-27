@@ -172,7 +172,15 @@ def fig1_fano_and_sedenion() -> None:
         pdf.text(nx, ny - 3.0, f"e{k}", 8.0, True, (1, 1, 1), "center")
     pdf.text(135, 24, "N(xy)=N(x)N(y)  |  [e1,e2,e3] = -2 e6", 7.8, False, SLATE, "center")
 
-    # Right panel: Sedenion zero-divisor norm collapse vs Octonion exact preservation
+    # Right panel: Sedenion zero-divisor norm collapse vs Octonion exact preservation (live from results/stats_eval.json)
+    stats_path = ROOT / "results" / "stats_eval.json"
+    sed_haar_mean = 0.1410
+    if stats_path.exists():
+        import json as _json
+        _st = _json.loads(stats_path.read_text(encoding="utf-8"))
+        for _h in _st.get("hypotheses", []):
+            if _h.get("id") == "H1":
+                sed_haar_mean = float(_h["treat_mean"])
     pdf.rect(275, 16, 250, 184, fill=LIGHT, stroke=GRID)
     pdf.text(400, 186, "(b) Haar-Uniform Norm Defect (n=20 seeds)", 9.0, True, NAVY, "center")
     # Bar chart of mean |N(uv)-N(u)N(v)| + exact zero-divisor collapse bar
@@ -181,7 +189,7 @@ def fig1_fano_and_sedenion() -> None:
     pdf.line(bx0, by0, bx0, by0 + bh, SLATE, 0.8)
     bars = [
         ("O(Z) Haar S7", 0.0, TEAL, "0.0000"),
-        ("S(Z) Haar S15", 0.1410, AMBER, "0.1410"),
+        ("S(Z) Haar S15", sed_haar_mean, AMBER, f"{sed_haar_mean:.4f}"),
         ("S(Z) ZD pair", 1.0, ROSE, "1.0000"),
     ]
     for idx, (lbl, val, col, vstr) in enumerate(bars):
@@ -258,37 +266,80 @@ def fig3_e8_golay_ramanujan() -> None:
     pdf.rect(0, 0, 540, 230, fill=(1, 1, 1))
     pdf.text(270, 212, "Pillar IV: E8 240-Root Projection, Golay [24,12,8] & Ramanujan tau(p)", 10.5, True, NAVY, "center")
 
-    # Left: E8 Coxeter-Petrie 2D projection of all 240 roots
+    # Left: True E8 Coxeter-Petrie 2D projection of all 240 roots (8 exact concentric 30-gons!)
     pdf.rect(15, 16, 170, 184, fill=LIGHT, stroke=GRID)
-    pdf.text(100, 186, "(a) E8 240 Roots", 8.6, True, NAVY, "center")
-    # Compute exact Coxeter plane eigenvectors
-    u = [1, math.cos(math.pi / 5), math.cos(2 * math.pi / 5), math.cos(3 * math.pi / 5), -0.6180339887, 0.3090169944, 0.8090169944, -0.5]
-    v = [0, math.sin(math.pi / 5), math.sin(2 * math.pi / 5), math.sin(3 * math.pi / 5), 0.7861513778, -0.9510565163, 0.5877852523, 0.8660254038]
+    pdf.text(100, 186, "(a) E8 Coxeter-Petrie (8x30)", 8.6, True, NAVY, "center")
+    import cmath as _cmath
+    basis_e8 = [
+        [1, -1, -1, -1, -1, -1, -1, 1],
+        [-2, 2, 0, 0, 0, 0, 0, 0],
+        [0, -2, 2, 0, 0, 0, 0, 0],
+        [0, 0, -2, 2, 0, 0, 0, 0],
+        [0, 0, 0, -2, 2, 0, 0, 0],
+        [0, 0, 0, 0, -2, 2, 0, 0],
+        [0, 0, 0, 0, 0, -2, 2, 0],
+        [2, 2, 0, 0, 0, 0, 0, 0],
+    ]
+    def _refl(alpha):
+        n2 = sum(a * a for a in alpha)
+        return [[(1.0 if i == j else 0.0) - 2.0 * alpha[i] * alpha[j] / n2 for j in range(8)] for i in range(8)]
+    def _mm(M, N):
+        return [[sum(M[i][k] * N[k][j] for k in range(8)) for j in range(8)] for i in range(8)]
+    def _mv(M, vec):
+        return [sum(M[i][j] * vec[j] for j in range(8)) for i in range(8)]
+    W_cox = [[1.0 if i == j else 0.0 for j in range(8)] for i in range(8)]
+    for b_idx in (0, 2, 4, 6, 1, 3, 5, 7):
+        W_cox = _mm(W_cox, _refl(basis_e8[b_idx]))
+    wk = [1.0, 0.2, -0.3, 0.5, 0.1, -0.4, 0.7, -0.2]
+    vc = [0j] * 8
+    for k_step in range(30):
+        ph = _cmath.exp(-1j * 2.0 * math.pi * k_step / 30.0)
+        for i in range(8):
+            vc[i] += ph * wk[i]
+        wk = _mv(W_cox, wk)
+    u = [z.real for z in vc]
+    v = [z.imag for z in vc]
     lu = math.hypot(*u)
     bu = [x / lu for x in u]
     dv = sum(a * b for a, b in zip(v, bu))
     vo = [a - dv * b for a, b in zip(v, bu)]
     lv = math.hypot(*vo)
     bv = [x / lv for x in vo]
-    cx, cy, sc = 100.0, 102.0, 68.0
-    # Integer roots (112)
+    cx, cy, sc = 100.0, 102.0, 80.0
+    # Draw subtle concentric guide rings for the 8 Coxeter-Petrie orbits
+    e8_all = []
     for i in range(8):
         for j in range(i + 1, 8):
             for si in (-2, 2):
                 for sj in (-2, 2):
                     r = [0] * 8
                     r[i], r[j] = si, sj
-                    px = cx + sc * sum(a * b for a, b in zip(r, bu)) / math.sqrt(8)
-                    py = cy + sc * sum(a * b for a, b in zip(r, bv)) / math.sqrt(8)
-                    pdf.circle(px, py, 1.8, fill=AMBER)
-    # Spinor roots (128)
+                    e8_all.append((r, False))
     for m in range(256):
         if m.bit_count() % 2 == 0:
-            r = [-1 if (m >> i) & 1 else 1 for i in range(8)]
-            px = cx + sc * sum(a * b for a, b in zip(r, bu)) / math.sqrt(8)
-            py = cy + sc * sum(a * b for a, b in zip(r, bv)) / math.sqrt(8)
-            pdf.circle(px, py, 1.5, fill=BLUE)
-    pdf.text(100, 24, "112 int (amber) + 128 spinor (blue)", 7.0, False, SLATE, "center")
+            e8_all.append(([-1 if (m >> i) & 1 else 1 for i in range(8)], True))
+    proj_pts = []
+    ring_radii = set()
+    for r, is_sp in e8_all:
+        px0 = sum(a * b for a, b in zip(r, bu)) / math.sqrt(8)
+        py0 = sum(a * b for a, b in zip(r, bv)) / math.sqrt(8)
+        ring_radii.add(round(math.hypot(px0, py0), 6))
+        proj_pts.append((cx + sc * px0, cy + sc * py0, is_sp, r))
+    for rad in sorted(ring_radii):
+        pdf.circle(cx, cy, sc * rad, stroke=GRID, lw=0.4)
+    # Draw outermost 30-gon perimeter edges (connecting consecutive angles on the outer ring)
+    outer_r = max(ring_radii)
+    outer_pts = [
+        (math.atan2(py - cy, px - cx), px, py)
+        for px, py, _, _ in proj_pts
+        if abs(math.hypot(px - cx, py - cy) / sc - outer_r) < 1e-4
+    ]
+    outer_pts.sort()
+    if len(outer_pts) == 30:
+        pdf.polyline([(px, py) for _, px, py in outer_pts], color=(0.75, 0.80, 0.88), lw=0.6, close=True)
+    for px, py, is_sp, _ in proj_pts:
+        pdf.circle(px, py, 1.5 if is_sp else 1.75, fill=BLUE if is_sp else AMBER)
+    pdf.text(100, 24, "8 rings x 30: 112 int + 128 spinor", 6.8, False, SLATE, "center")
 
     # Middle: Golay [24,12,8] exact weight spectrum
     pdf.rect(195, 16, 155, 184, fill=LIGHT, stroke=GRID)
@@ -386,16 +437,29 @@ def fig4_fibonacci_galois_and_bloch() -> None:
         yy = by + (gy / 180.0) * bh
         pdf.line(bx, yy, bx + bw, yy, GRID, 0.5, "2 2")
         pdf.text(bx - 5, yy - 2.5, str(gy), 7.0, False, SLATE, "right")
-    # Mean + SD bars from pre-registered evaluation
-    h_fib = (151.1 / 180.0) * bh
-    h_isi = (6.0 / 180.0) * bh
+    # Mean + SD bars loaded live from pre-registered results/stats_eval.json
+    fib_mean, fib_sd, isi_mean, isi_sd, h3_delta, h3_pholm = 151.1, 8.5, 6.0, 0.0, 1.0, 3.81e-6
+    stats_path = ROOT / "results" / "stats_eval.json"
+    if stats_path.exists():
+        import json as _json
+        _st = _json.loads(stats_path.read_text(encoding="utf-8"))
+        for _h in _st.get("hypotheses", []):
+            if _h.get("id") == "H3":
+                fib_mean = float(_h["treat_mean"])
+                fib_sd = float(_h["treat_sd"])
+                isi_mean = float(_h["ctrl_mean"])
+                isi_sd = float(_h["ctrl_sd"])
+                h3_delta = float(_h["cliffs_delta"])
+                h3_pholm = float(_h["p_holm"])
+    h_fib = (fib_mean / 180.0) * bh
+    h_isi = (isi_mean / 180.0) * bh
     pdf.rect(bx + 30, by, 46, h_fib, fill=BLUE)
-    pdf.text(bx + 53, by + h_fib + 5, "151.1 +/- 8.5", 7.4, True, BLUE, "center")
+    pdf.text(bx + 53, by + h_fib + 5, f"{fib_mean:.1f} +/- {fib_sd:.1f}", 7.4, True, BLUE, "center")
     pdf.text(bx + 53, by - 12, "Fibonacci (dense)", 7.3, True, NAVY, "center")
     pdf.rect(bx + 114, by, 46, max(3.5, h_isi), fill=ROSE)
-    pdf.text(bx + 137, by + h_isi + 5, "6.0 +/- 0.0", 7.4, True, ROSE, "center")
+    pdf.text(bx + 137, by + h_isi + 5, f"{isi_mean:.1f} +/- {isi_sd:.1f}", 7.4, True, ROSE, "center")
     pdf.text(bx + 137, by - 12, "Ising/Clifford", 7.3, True, NAVY, "center")
-    pdf.text(400, 24, "Cliff's delta = 1.00, p_Holm = 3.81e-6", 7.3, False, TEAL, "center")
+    pdf.text(400, 24, f"Cliff's delta = {h3_delta:.2f}, p_Holm = {h3_pholm:.2e}", 7.3, False, TEAL, "center")
     pdf.save(FIG_DIR / "fig4_fibonacci_anyons.pdf")
 
 

@@ -24,7 +24,10 @@ def T1_OctonionsAndSedenions : Prop :=
   (∀ x y z : Oct, Oct.mul (Oct.mul z x) (Oct.mul y z) = Oct.mul z (Oct.mul (Oct.mul x y) z)) ∧
   (Oct.assoc (Oct.basis 1) (Oct.basis 2) (Oct.basis 3) ≠ Oct.zero) ∧
   (∃ u v : Sed, u ≠ Sed.zero ∧ v ≠ Sed.zero ∧ Sed.mul u v = Sed.zero ∧
-    Sed.normSq (Sed.mul u v) ≠ Sed.normSq u * Sed.normSq v)
+    Sed.normSq (Sed.mul u v) ≠ Sed.normSq u * Sed.normSq v) ∧
+  (∀ v : Sed,
+    Sed.mul ⟨Oct.basis 1, Oct.basis 2⟩ v = Sed.zero ↔
+      ∃ c : Fin 4 → Int, v = Sed.annLinComb c ∧ ∀ c', v = Sed.annLinComb c' → c' = c)
 
 def T2_G2AndS6Nijenhuis : Prop :=
   (∀ u v : Vec7, Vec7.normSq (Vec7.cross u v) = Vec7.normSq u * Vec7.normSq v - Vec7.dot u v * Vec7.dot u v) ∧
@@ -48,7 +51,26 @@ def T2_G2AndS6Nijenhuis : Prop :=
   (∀ L : LinOct, IsOctDeriv L ↔ (∃ c : Fin 14 → Int, L = g2LinComb c ∧ ∀ c', L = g2LinComb c' → c' = c)) ∧
   (∀ A B : LinOct, IsOctDeriv A → IsOctDeriv B → IsOctDeriv (LinOct.bracket A B)) ∧
   (∀ L : LinOct, IsOctDeriv L → ∀ u v w : Vec7,
-    Vec7.phi3 (L.apply7 u) v w + Vec7.phi3 u (L.apply7 v) w + Vec7.phi3 u v (L.apply7 w) = 0)
+    Vec7.phi3 (L.apply7 u) v w + Vec7.phi3 u (L.apply7 v) w + Vec7.phi3 u v (L.apply7 w) = 0) ∧
+  (∀ u v w : Vec7,
+    4 * Vec7.gramDet3 u v w =
+      4 * (Vec7.phi3 u v w * Vec7.phi3 u v w) +
+      Vec7.normSq (Vec7.ofOct (Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w)))) ∧
+  (∀ u v w : Vec7,
+    Vec7.phi3 u v w * Vec7.phi3 u v w ≤ Vec7.gramDet3 u v w ∧
+    (Vec7.phi3 u v w * Vec7.phi3 u v w = Vec7.gramDet3 u v w ↔
+      Oct.assoc (Vec7.toOct u) (Vec7.toOct v) (Vec7.toOct w) = Oct.zero)) ∧
+  (∀ A B C : LinOct,
+    LinOct.add (LinOct.add (LinOct.bracket A (LinOct.bracket B C))
+                           (LinOct.bracket B (LinOct.bracket C A)))
+               (LinOct.bracket C (LinOct.bracket A B)) = LinOct.zero) ∧
+  (LinOct.bracket (g2Basis ⟨0, by decide⟩) (g2Basis ⟨10, by decide⟩) = LinOct.zero ∧
+    g2Basis ⟨0, by decide⟩ ≠ LinOct.zero ∧
+    g2Basis ⟨10, by decide⟩ ≠ LinOct.zero ∧
+    g2Basis ⟨0, by decide⟩ ≠ g2Basis ⟨10, by decide⟩) ∧
+  (∀ L : LinOct, IsOctDeriv L →
+    LinOct.trace (LinOct.comp L L) ≤ 0 ∧
+    (LinOct.trace (LinOct.comp L L) = 0 ↔ L = LinOct.zero))
 
 def T3_AlbertJordan27D : Prop :=
   (∀ X Y : Albert, Albert.mul2 X Y = Albert.mul2 Y X) ∧
@@ -103,7 +125,21 @@ def T4_E8GolayLeechRamanujan : Prop :=
   (∀ x : Vec24, IsInLeech24 x → vec24NormSq x % 16 = 0) ∧
   (∀ x : Vec24, IsInLeech24 x → (∃ j : Fin 24, x j ≠ 0) → 32 ≤ vec24NormSq x) ∧
   (∀ x : Vec24, IsInLeech24 x → vec24NormSq x = 32 →
-    LeechShape42 x ∨ LeechShape28 x ∨ LeechShape31 x)
+    LeechShape42 x ∨ LeechShape28 x ∨ LeechShape31 x) ∧
+  (∃ (f : Fin 196560 → LeechMinVec) (g : LeechMinVec → Fin 196560),
+    (∀ i : Fin 196560, g (f i) = i) ∧ (∀ x : LeechMinVec, f (g x) = x)) ∧
+  (let t := ramanujanTauSeries 21
+   ((List.range 20).all fun a =>
+     (List.range 20).all fun b =>
+       let m := a + 1
+       let n := b + 1
+       if m * n ≤ 20 ∧ Nat.gcd m n = 1 then t.getD (m * n) 0 == t.getD m 0 * t.getD n 0 else true) = true ∧
+   t.getD 4 0 = t.getD 2 0 * t.getD 2 0 - (2 : Int) ^ 11 ∧
+   t.getD 8 0 = t.getD 2 0 * t.getD 4 0 - (2 : Int) ^ 11 * t.getD 2 0 ∧
+   t.getD 16 0 = t.getD 2 0 * t.getD 8 0 - (2 : Int) ^ 11 * t.getD 4 0 ∧
+   t.getD 9 0 = t.getD 3 0 * t.getD 3 0 - (3 : Int) ^ 11 ∧
+   ([2, 3, 5, 7, 11, 13, 17, 19].all fun p =>
+     decide (t.getD p 0 * t.getD p 0 ≤ 4 * (Int.ofNat p) ^ 11)) = true)
 
 def T5_FibonacciAnyonsUniversal : Prop :=
   (mat2MulCyc fibF fibF = mat2IdCyc) ∧
@@ -115,7 +151,14 @@ def T5_FibonacciAnyonsUniversal : Prop :=
     mat2ScCyc (Cyc10.pow Cyc10.z 4) (mat2MulCyc (mat2MulCyc fibF fibR) fibF)) ∧
   (mat2MulCyc (mat2MulCyc fibSigma1 fibSigma2) fibSigma1 =
     mat2MulCyc (mat2MulCyc fibSigma2 fibSigma1) fibSigma2) ∧
-  (∀ k : Nat, 1 ≤ k → mat2PowCyc fibWordW k ≠ mat2IdCyc)
+  (∀ k : Nat, 1 ≤ k → mat2PowCyc fibWordW k ≠ mat2IdCyc) ∧
+  (mat2MulCyc (mat2MulCyc (mat2DagCyc fibF) fibMetricH) fibF = fibMetricH ∧
+   mat2MulCyc (mat2MulCyc (mat2DagCyc fibR) fibMetricH) fibR = fibMetricH ∧
+   mat2MulCyc (mat2MulCyc (mat2DagCyc fibSigma1) fibMetricH) fibSigma1 = fibMetricH ∧
+   mat2MulCyc (mat2MulCyc (mat2DagCyc fibSigma2) fibMetricH) fibSigma2 = fibMetricH ∧
+   mat2MulCyc (mat2MulCyc (mat2DagCyc fibWordW) fibMetricH) fibWordW = fibMetricH) ∧
+  (∀ k : Nat,
+    mat2MulCyc (mat2MulCyc (mat2DagCyc (mat2PowCyc fibWordW k)) fibMetricH) (mat2PowCyc fibWordW k) = fibMetricH)
 
 def T6_MarkovCubicTree : Prop :=
   (∀ x y z : Int, 0 < x → x ≤ y → y < z → IsMarkov x y z →
@@ -130,7 +173,19 @@ def T6_MarkovCubicTree : Prop :=
   (∀ k : Nat, IsMarkov 1 (fibNat (2 * k + 1)) (fibNat (2 * k + 3))) ∧
   (∀ k : Nat, IsMarkov 2 (pellNat (2 * k + 1)) (pellNat (2 * k + 3))) ∧
   (∀ x1 y1 x2 y2 z : Int, IsMarkov x1 y1 z → IsMarkov x2 y2 z →
-    ∃ q : Int, (x1 * y2 - x2 * y1) * (x1 * y2 + x2 * y1) = z * q)
+    ∃ q : Int, (x1 * y2 - x2 * y1) * (x1 * y2 + x2 * y1) = z * q) ∧
+  (∀ x y z : Int, 0 < x → 0 < y → 0 < z → IsMarkov x y z → MarkovReach x y z) ∧
+  (∀ x y z : Int, 0 < x → 0 < y → 0 < z → IsMarkov x y z →
+    (∀ d : Int, d ∣ x → d ∣ y → d = 1 ∨ d = -1) ∧
+    (∀ d : Int, d ∣ y → d ∣ z → d = 1 ∨ d = -1) ∧
+    (∀ d : Int, d ∣ x → d ∣ z → d = 1 ∨ d = -1)) ∧
+  (∀ x y z : Int, 0 < x → x ≤ y → y ≤ z → IsMarkov x y z →
+    (x = y ∨ y = z) → (x = 1 ∧ y = 1 ∧ z = 1) ∨ (x = 1 ∧ y = 1 ∧ z = 2)) ∧
+  (∀ z k l : Int, k * k + 1 = l * z →
+    binQuadDisc z (3 * z - 2 * k) (l - 3 * k) = 9 * z * z - 4 ∧
+    binQuadForm z (3 * z - 2 * k) (l - 3 * k) 1 0 = z) ∧
+  (∀ p q : Int, (p ≠ 0 ∨ q ≠ 0) →
+    4 ≤ ((2 * p - q) * (2 * p - q) - 5 * q * q).natAbs)
 
 def T7_NonVacuityAndAdversarialRefutations : Prop :=
   (∃ (p X Y : Vec7),
@@ -152,7 +207,12 @@ def T7_NonVacuityAndAdversarialRefutations : Prop :=
   (let fibFBad : Mat2 Cyc10 := ⟨fibF.a00, Cyc10.neg fibF.a01, fibF.a10, fibF.a11⟩
    mat2MulCyc fibFBad fibFBad ≠ mat2IdCyc ∧
    mat3MulCyc (fibPentM2 fibFBad) (fibPentM1 fibFBad) ≠
-     mat3MulCyc (fibPentR3 fibFBad) (mat3MulCyc (fibPentM1 fibFBad) (fibPentM2 fibFBad)))
+     mat3MulCyc (fibPentR3 fibFBad) (mat3MulCyc (fibPentM1 fibFBad) (fibPentM2 fibFBad))) ∧
+  (∃ x : Vec24,
+    (∀ i : Fin 24, x i % 2 = 0) ∧
+    golayParityCheck (vec24Bits 0 x) = true ∧
+    (∃ j : Fin 24, x j ≠ 0) ∧
+    vec24NormSq x = 16)
 
 def AllOctonionicaTheorems : Prop :=
   T1_OctonionsAndSedenions ∧

@@ -108,12 +108,28 @@ structure Sed where
 namespace Sed
 
 def zero : Sed := ⟨Oct.zero, Oct.zero⟩
+def add (u v : Sed) : Sed := ⟨Oct.add u.lo v.lo, Oct.add u.hi v.hi⟩
+def smul (c : Int) (u : Sed) : Sed := ⟨Oct.smul c u.lo, Oct.smul c u.hi⟩
 def normSq (u : Sed) : Int := Oct.normSq u.lo + Oct.normSq u.hi
 
 /-- Exact Cayley-Dickson doubling product: `(a, b) * (c, d) = (a*c - conj(d)*b, d*a + b*conj(c))`. -/
 def mul (u v : Sed) : Sed :=
   ⟨Oct.sub (Oct.mul u.lo v.lo) (Oct.mul (Oct.conj v.hi) u.hi),
    Oct.add (Oct.mul v.hi u.lo) (Oct.mul u.hi (Oct.conj v.lo))⟩
+
+/-- Four explicit `Z`-basis vectors spanning the 4D right annihilator `ker(L_{e1 + e10}) ⊂ S(Z)`. -/
+def annBasis (k : Fin 4) : Sed :=
+  match k.val with
+  | 0 => ⟨Oct.neg (Oct.basis 6), Oct.basis 3⟩
+  | 1 => ⟨Oct.basis 7, Oct.basis 5⟩
+  | 2 => ⟨Oct.basis 3, Oct.basis 6⟩
+  | _ => ⟨Oct.neg (Oct.basis 5), Oct.basis 7⟩
+
+def annLinComb (c : Fin 4 → Int) : Sed :=
+  add (add (smul (c ⟨0, by decide⟩) (annBasis ⟨0, by decide⟩))
+           (smul (c ⟨1, by decide⟩) (annBasis ⟨1, by decide⟩)))
+      (add (smul (c ⟨2, by decide⟩) (annBasis ⟨2, by decide⟩))
+           (smul (c ⟨3, by decide⟩) (annBasis ⟨3, by decide⟩)))
 
 end Sed
 
@@ -159,6 +175,16 @@ def cross (u v : Vec7) : Vec7 := ofOct (Oct.mul (toOct u) (toOct v))
 
 /-- Skew-symmetric 3-form `phi(u, v, w) = <u x_7 v, w>` on `Z^7`. -/
 def phi3 (u v w : Vec7) : Int := dot (cross u v) w
+
+/-- Exact `3×3` Gram determinant `det G(u, v, w) = ‖u ∧ v ∧ w‖²` of three vectors in `Z^7`. -/
+def gramDet3 (u v w : Vec7) : Int :=
+  let uu := normSq u
+  let vv := normSq v
+  let ww := normSq w
+  let uv := dot u v
+  let vw := dot v w
+  let wu := dot w u
+  uu * vv * ww + 2 * uv * vw * wu - uu * vw * vw - vv * wu * wu - ww * uv * uv
 
 /-- Exact Jacobiator of `x_7`: `u x (v x w) + v x (w x u) + w x (u x v)`. -/
 def jacobi (u v w : Vec7) : Vec7 :=
@@ -231,6 +257,10 @@ def comp (A B : LinOct) : LinOct :=
 /-- Lie bracket `[A, B] = A ∘ B - B ∘ A` on `End_Z(O(Z))`. -/
 def bracket (A B : LinOct) : LinOct :=
   sub (comp A B) (comp B A)
+
+/-- Matrix trace `Tr(L) = ∑_{k=0}^7 L_{k,k}` of a `Z`-linear endomorphism of `O(Z)`. -/
+def trace (L : LinOct) : Int :=
+  L.c0.e0 + L.c1.e1 + L.c2.e2 + L.c3.e3 + L.c4.e4 + L.c5.e5 + L.c6.e6 + L.c7.e7
 
 /-- Elementary skew-symmetric generator `E_{i,j}` mapping `e_i ↦ e_j` and `e_j ↦ -e_i`. -/
 def skewPair (i j : Nat) : LinOct :=
@@ -631,6 +661,9 @@ def LeechShape28 (x : Vec24) : Prop :=
 def LeechShape31 (x : Vec24) : Prop :=
   (∀ i : Fin 24, x i = -3 ∨ x i = -1 ∨ x i = 1 ∨ x i = 3) ∧ vec24CountAbs 3 x = 1
 
+/-- Subtype of actual minimal vectors `{ x ∈ sqrt(8) * Lambda_24 : ‖x‖² = 32 }` in Conway's 24D Leech lattice. -/
+abbrev LeechMinVec := { x : Vec24 // IsInLeech24 x ∧ vec24NormSq x = 32 }
+
 -- ============================================================================
 -- 5. PILLAR V: FIBONACCI ANYONS OVER EXACT Z[phi] & CYCLOTOMIC Z[zeta_10]
 -- ============================================================================
@@ -706,6 +739,10 @@ def pow (x : Cyc10) : Nat → Cyc10
 /-- Canonical embedding `Z[phi] ↪ Z[zeta_10]` via `phi = z + z^{-1} = 1 + z^2 - z^3`. -/
 def ofGolden (g : Golden) : Cyc10 := ⟨g.a + g.b, 0, g.b, -g.b⟩
 
+/-- Exact complex conjugation involution `z ↦ z^{-1} = z^9 = 1 - z + z^2 - z^3` on `Z[zeta_10]`. -/
+def conj (x : Cyc10) : Cyc10 :=
+  ⟨x.c0 + x.c1, -x.c1, x.c1 - x.c3, -x.c1 - x.c2⟩
+
 end Cyc10
 
 structure Mat2 (α : Type) where
@@ -714,6 +751,14 @@ structure Mat2 (α : Type) where
   a10 : α
   a11 : α
   deriving DecidableEq, Repr
+
+/-- Exact conjugate-transpose `A^* = (conj A)^T` of a `2×2` matrix over `Z[zeta_10]`. -/
+def mat2DagCyc (A : Mat2 Cyc10) : Mat2 Cyc10 :=
+  ⟨Cyc10.conj A.a00, Cyc10.conj A.a10, Cyc10.conj A.a01, Cyc10.conj A.a11⟩
+
+/-- Exact Hermitian metric `H = diag(1, φ^{-1})` on `C^2` (positive-definite over `R`) in the algebraic gauge. -/
+def fibMetricH : Mat2 Cyc10 :=
+  ⟨Cyc10.one, Cyc10.zero, Cyc10.zero, Cyc10.ofGolden Golden.phiInv⟩
 
 def mat2MulCyc (A B : Mat2 Cyc10) : Mat2 Cyc10 :=
   ⟨Cyc10.add (Cyc10.mul A.a00 B.a00) (Cyc10.mul A.a01 B.a10),
@@ -810,6 +855,17 @@ def fibTrace : Nat → Golden
 
 def IsMarkov (x y z : Int) : Prop :=
   x * x + y * y + z * z = 3 * x * y * z
+
+/-- Inductive Vieta-and-permutation reachability tree rooted at `(1, 1, 1)`. -/
+inductive MarkovReach : Int → Int → Int → Prop where
+  | root : MarkovReach 1 1 1
+  | swap12 {x y z : Int} : MarkovReach x y z → MarkovReach y x z
+  | swap23 {x y z : Int} : MarkovReach x y z → MarkovReach x z y
+  | vieta {x y z : Int} : MarkovReach x y z → MarkovReach x y (3 * x * y - z)
+
+/-- Binary quadratic form `Q(u, v) = a u^2 + b u v + c v^2` and its discriminant `b^2 - 4 a c`. -/
+def binQuadForm (a b c u v : Int) : Int := a * u * u + b * u * v + c * v * v
+def binQuadDisc (a b c : Int) : Int := b * b - 4 * a * c
 
 def fibNat : Nat → Int
   | 0 => 0

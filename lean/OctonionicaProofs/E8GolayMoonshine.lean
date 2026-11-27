@@ -579,13 +579,17 @@ theorem ramanujan_tau_exact_mod691_and_lehmer :
     t.getD 9 0 = t.getD 3 0 * t.getD 3 0 - (3 : Int) ^ 11 := by
   decide
 
+private theorem ramanujanTauSeries_21_val :
+    ramanujanTauSeries 21 =
+      [0, 1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920,
+       534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661420, -7109760] := by
+  decide
+
 /-- Exact equality of the Eisenstein discriminant `(E_4(q)^3 - E_6(q)^2) / 1728` and
     Ramanujan's Euler product `q * ∏_{m≥1} (1 - q^m)^24` through `q^20` (zero axioms). -/
 theorem ramanujan_tau_eq_euler_product_20 :
     ramanujanTauSeries 21 = ramanujanEulerSeries 21 := by
-  have htau : ramanujanTauSeries 21 =
-      [0, 1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920,
-       534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661420, -7109760] := by decide
+  have htau := ramanujanTauSeries_21_val
   have s1  : iterNat 24 (polyMulOneMinusQPow 21 1)  [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] =
       [1, -24, 276, -2024, 10626, -42504, 134596, -346104, 735471, -1307504, 1961256, -2496144, 2704156, -2496144, 1961256, -1307504, 735471, -346104, 134596, -42504, 10626] := by decide
   have s2  : iterNat 24 (polyMulOneMinusQPow 21 2)  [1, -24, 276, -2024, 10626, -42504, 134596, -346104, 735471, -1307504, 1961256, -2496144, 2704156, -2496144, 1961256, -1307504, 735471, -346104, 134596, -42504, 10626] =
@@ -1830,6 +1834,1384 @@ theorem leech24_minimal_witnesses :
   exact ⟨⟨⟨0, Or.inl rfl, h42_p, by decide, by decide⟩, by decide, ⟨h42_v, by decide⟩⟩,
          ⟨⟨0, Or.inl rfl, h28_p, by decide, by decide⟩, by decide, ⟨h28_v, by decide, by decide, by decide⟩⟩,
          ⟨⟨1, Or.inr rfl, h31_p, by decide, by decide⟩, by decide, ⟨h31_v, by decide⟩⟩⟩
+
+-- ============================================================================
+-- COMPLETE HECKE MULTIPLICATIVITY, PRIME POWERS & INTEGER DELIGNE BOUND (v1.3.0)
+-- ============================================================================
+
+/-- **Complete Hecke Multiplicativity, Prime-Power Recurrences & Exact Integer Deligne Prime Bound (`1 ≤ n ≤ 20`, `v1.3.0`):**
+    1. For ALL coprime `m, n ≥ 1` with `m * n ≤ 20`, `τ(m * n) = τ(m) * τ(n)`,
+    2. For ALL prime powers `p^k ≤ 20` (`4, 8, 16, 9`), `τ(p^k) = τ(p) * τ(p^{k-1}) - p^{11} * τ(p^{k-2})`,
+    3. For ALL primes `p ∈ {2, 3, 5, 7, 11, 13, 17, 19}`, Deligne's exact integer bound `τ(p)^2 ≤ 4 * p^{11}` holds! -/
+theorem ramanujan_tau_hecke_and_deligne_20 :
+    let t := ramanujanTauSeries 21
+    ((List.range 20).all fun a =>
+      (List.range 20).all fun b =>
+        let m := a + 1
+        let n := b + 1
+        if m * n ≤ 20 ∧ Nat.gcd m n = 1 then t.getD (m * n) 0 == t.getD m 0 * t.getD n 0 else true) = true ∧
+    t.getD 4 0 = t.getD 2 0 * t.getD 2 0 - (2 : Int) ^ 11 ∧
+    t.getD 8 0 = t.getD 2 0 * t.getD 4 0 - (2 : Int) ^ 11 * t.getD 2 0 ∧
+    t.getD 16 0 = t.getD 2 0 * t.getD 8 0 - (2 : Int) ^ 11 * t.getD 4 0 ∧
+    t.getD 9 0 = t.getD 3 0 * t.getD 3 0 - (3 : Int) ^ 11 ∧
+    ([2, 3, 5, 7, 11, 13, 17, 19].all fun p =>
+      decide (t.getD p 0 * t.getD p 0 ≤ 4 * (Int.ofNat p) ^ 11)) = true := by
+  dsimp only
+  rw [ramanujanTauSeries_21_val]
+  decide
+
+-- ============================================================================
+-- CONSTRUCTIVE BIJECTION `Fin 196560 ≃ LeechMinVec` (EXACT 24D KISSING NUMBER, v1.3.0)
+-- ============================================================================
+
+private def vec24At (x : Vec24) (k : Nat) : Int :=
+  if hk : k < 24 then x ⟨k, hk⟩ else 0
+
+private def listIndexOf : List Nat → Nat → Nat
+  | [], _ => 0
+  | hd :: tl, x => if hd == x then 0 else 1 + listIndexOf tl x
+
+private theorem listIndexOf_lt : ∀ {L : List Nat} {x : Nat}, x ∈ L → listIndexOf L x < L.length
+  | [], _, hx => by cases hx
+  | hd :: tl, x, hx => by
+    simp only [listIndexOf, List.length_cons]
+    by_cases h : hd = x
+    · subst h; simp
+    · have hne : (hd == x) = false := beq_eq_false_iff_ne.mpr h
+      rw [hne]; simp only [Bool.false_eq_true, ↓reduceIte]
+      rcases List.mem_cons.mp hx with rfl | htl
+      · exact absurd rfl h
+      · have ih := listIndexOf_lt htl; omega
+
+private theorem getD_listIndexOf : ∀ {L : List Nat} {x : Nat}, x ∈ L → L.getD (listIndexOf L x) 0 = x
+  | [], _, hx => by cases hx
+  | hd :: tl, x, hx => by
+    simp only [listIndexOf]
+    by_cases h : hd = x
+    · subst h; simp
+    · have hne : (hd == x) = false := beq_eq_false_iff_ne.mpr h
+      rw [hne]; simp only [Bool.false_eq_true, ↓reduceIte]
+      rcases List.mem_cons.mp hx with rfl | htl
+      · exact absurd rfl h
+      · rw [Nat.add_comm 1, List.getD_cons_succ]
+        exact getD_listIndexOf htl
+
+private theorem listIndexOf_getD : ∀ {L : List Nat} {i : Nat}, L.Nodup → i < L.length → listIndexOf L (L.getD i 0) = i
+  | [], _, _, hi => by cases hi
+  | hd :: tl, 0, _, _ => by simp [listIndexOf]
+  | hd :: tl, i + 1, hnd, hi => by
+    rcases List.nodup_cons.mp hnd with ⟨hnotin, htl_nd⟩
+    have hi' : i < tl.length := by simpa using hi
+    have hget : (hd :: tl).getD (i + 1) 0 = tl.getD i 0 := by simp
+    have hmem : tl.getD i 0 ∈ tl := by
+      have : tl[i]'hi' ∈ tl := List.getElem_mem hi'
+      simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi']
+    have hne : hd ≠ tl.getD i 0 := fun heq => hnotin (heq ▸ hmem)
+    rw [hget]
+    simp only [listIndexOf, beq_eq_false_iff_ne.mpr hne, Bool.false_eq_true, ↓reduceIte]
+    have ih := listIndexOf_getD htl_nd hi'
+    omega
+
+private theorem getD_mem_of_lt {L : List Nat} {i : Nat} (hi : i < L.length) : L.getD i 0 ∈ L := by
+  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
+
+private def suppOfGo (p : Fin 24 → Bool) : (k : Nat) → k ≤ 24 → List Nat
+  | 0, _ => []
+  | n + 1, hk =>
+    let rest := suppOfGo p n (by omega)
+    if p ⟨n, by omega⟩ then rest ++ [n] else rest
+
+private def suppOf (p : Fin 24 → Bool) : List Nat := suppOfGo p 24 (Nat.le_refl 24)
+
+private theorem fin24Count_go_add_init (p : Fin 24 → Bool) (k : Nat) (hk : k ≤ 24) (acc : Nat) :
+    fin24Fold.go (fun a i => if p i then a + 1 else a) k hk acc =
+      acc + fin24Fold.go (fun a i => if p i then a + 1 else a) k hk 0 := by
+  induction k generalizing acc with
+  | zero => simp [fin24Fold.go]
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    cases p ⟨n, by omega⟩
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      rw [ih (by omega) acc]
+    · simp only [↓reduceIte]
+      rw [ih (by omega) (acc + 1), ih (by omega) 1]
+      omega
+
+private theorem suppOfGo_length (p : Fin 24 → Bool) (k : Nat) (hk : k ≤ 24) :
+    (suppOfGo p k hk).length = fin24Fold.go (fun a i => if p i then a + 1 else a) k hk 0 := by
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+    simp only [suppOfGo, fin24Fold.go]
+    cases p ⟨n, by omega⟩
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      exact ih (by omega)
+    · simp only [↓reduceIte, List.length_append, List.length_singleton]
+      rw [fin24Count_go_add_init p n (by omega) 1, ih (by omega)]
+      omega
+
+private theorem suppOf_length (p : Fin 24 → Bool) :
+    (suppOf p).length = fin24Fold (fun a i => if p i then a + 1 else a) 0 :=
+  suppOfGo_length p 24 (Nat.le_refl 24)
+
+private theorem suppOfGo_mem (p : Fin 24 → Bool) (k : Nat) (hk : k ≤ 24) (j : Nat) :
+    j ∈ suppOfGo p k hk ↔ ∃ hj : j < k, p ⟨j, by omega⟩ = true := by
+  induction k with
+  | zero => simp [suppOfGo]
+  | succ n ih =>
+    simp only [suppOfGo]
+    cases hp : p ⟨n, by omega⟩
+    · simp only [Bool.false_eq_true, ↓reduceIte, ih (by omega)]
+      constructor
+      · rintro ⟨hj, h⟩; exact ⟨by omega, h⟩
+      · rintro ⟨hj, h⟩
+        by_cases hjn : j = n
+        · subst hjn; simp [hp] at h
+        · exact ⟨by omega, h⟩
+    · simp only [↓reduceIte, List.mem_append, List.mem_singleton, ih (by omega)]
+      constructor
+      · rintro (⟨hj, h⟩ | rfl)
+        · exact ⟨by omega, h⟩
+        · exact ⟨by omega, hp⟩
+      · rintro ⟨hj, h⟩
+        by_cases hjn : j = n
+        · exact Or.inr hjn
+        · exact Or.inl ⟨by omega, h⟩
+
+private theorem suppOf_mem (p : Fin 24 → Bool) (j : Nat) :
+    j ∈ suppOf p ↔ ∃ hj : j < 24, p ⟨j, hj⟩ = true :=
+  suppOfGo_mem p 24 (Nat.le_refl 24) j
+
+private theorem suppOfGo_pairwise_lt (p : Fin 24 → Bool) (k : Nat) (hk : k ≤ 24) :
+    (suppOfGo p k hk).Pairwise (· < ·) := by
+  induction k with
+  | zero => simp [suppOfGo]
+  | succ n ih =>
+    simp only [suppOfGo]
+    cases p ⟨n, by omega⟩
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      exact ih (by omega)
+    · simp only [↓reduceIte]
+      refine List.pairwise_append.mpr ⟨ih (by omega), List.pairwise_singleton _ _, ?_⟩
+      intro a ha b hb
+      simp only [List.mem_singleton] at hb
+      rw [hb]
+      exact ((suppOfGo_mem p n (by omega) a).mp ha).1
+
+private theorem suppOf_pairwise_lt (p : Fin 24 → Bool) : (suppOf p).Pairwise (· < ·) :=
+  suppOfGo_pairwise_lt p 24 (Nat.le_refl 24)
+
+private theorem suppOf_nodup (p : Fin 24 → Bool) : (suppOf p).Nodup :=
+  (suppOf_pairwise_lt p).imp (fun h => Nat.ne_of_lt h)
+
+private theorem suppOf_congr (p q : Fin 24 → Bool) (h : ∀ i, p i = q i) : suppOf p = suppOf q := by
+  have hgo : ∀ (k : Nat) (hk : k ≤ 24), suppOfGo p k hk = suppOfGo q k hk := by
+    intro k
+    induction k with
+    | zero => intro _; rfl
+    | succ n ih =>
+      intro hk; simp only [suppOfGo, h ⟨n, by omega⟩, ih (by omega)]
+  exact hgo 24 (Nat.le_refl 24)
+
+private theorem fin24Sum_ite_val_eq (t : Nat) (ht : t < 24) (v : Int) :
+    fin24Fold (fun acc i => acc + if i.val = t then v else 0) 0 = v := by
+  have hgo : ∀ (k : Nat) (hk : k ≤ 24),
+      fin24Fold.go (fun acc i => acc + if i.val = t then v else 0) k hk 0 =
+        if t < k then v else 0 := by
+    intro k
+    induction k with
+    | zero => intro _; simp [fin24Fold.go]
+    | succ n ih =>
+      intro hk; simp only [fin24Fold.go]
+      rw [fin24Fold_go_add_init (fun i => if i.val = t then v else 0) n (by omega), ih (by omega)]
+      by_cases htn : n = t
+      · subst htn
+        have h1 : ¬ (n < n) := by omega
+        have h2 : n < n + 1 := by omega
+        simp [h1, h2]
+      · by_cases hlt : t < n
+        · have h2 : t < n + 1 := by omega
+          simp [htn, hlt, h2]
+        · have h2 : ¬ (t < n + 1) := by omega
+          simp [htn, hlt, h2]
+  unfold fin24Fold
+  simpa [ht] using hgo 24 (Nat.le_refl 24)
+
+-- ---------- SUB-BIJECTION 1: SHAPE 42 (1,104 = 276 × 4) ----------
+
+private def tri (n : Nat) : Nat := n * (n - 1) / 2
+
+private theorem tri_succ (j : Nat) : tri (j + 1) = tri j + j := by
+  unfold tri
+  cases j with
+  | zero => rfl
+  | succ m =>
+    simp only [Nat.add_sub_cancel]
+    have h : (m + 2) * (m + 1) = (m + 1) * m + 2 * (m + 1) := by grind
+    rw [h, Nat.add_mul_div_left _ _ (by decide : 0 < 2)]
+
+private theorem tri_mono {a b : Nat} (hab : a ≤ b) : tri a ≤ tri b := by
+  induction b with
+  | zero => have : a = 0 := by omega
+            subst this; exact Nat.le_refl _
+  | succ n ih =>
+    by_cases h : a = n + 1
+    · subst h; exact Nat.le_refl _
+    · have := ih (by omega); rw [tri_succ]; omega
+
+private def idxOfPair (i j : Nat) : Nat := tri j + i
+
+private def pairOfIdxGo (j : Nat) : Nat → Nat → Nat × Nat
+  | 0, _ => (0, 1)
+  | fuel + 1, p => if p < j then (p, j) else pairOfIdxGo (j + 1) fuel (p - j)
+
+private def pairOfIdx (p : Nat) : Nat × Nat := pairOfIdxGo 1 23 p
+
+private theorem pairOfIdxGo_props (fuel : Nat) :
+    ∀ (j p : Nat), 1 ≤ j → p < tri (j + fuel) - tri j →
+      (pairOfIdxGo j fuel p).1 < (pairOfIdxGo j fuel p).2 ∧
+      (pairOfIdxGo j fuel p).2 < j + fuel ∧
+      idxOfPair (pairOfIdxGo j fuel p).1 (pairOfIdxGo j fuel p).2 = tri j + p := by
+  induction fuel with
+  | zero => intro j p _ hp; simp at hp
+  | succ f ih =>
+    intro j p hj hp
+    simp only [pairOfIdxGo]
+    by_cases hlt : p < j
+    · simp only [hlt, ↓reduceIte, idxOfPair]
+      exact ⟨trivial, by omega, trivial⟩
+    · simp only [hlt, ↓reduceIte]
+      have hts := tri_succ j
+      have hadd : j + 1 + f = j + (f + 1) := by omega
+      have hp' : p - j < tri (j + 1 + f) - tri (j + 1) := by rw [hadd, hts]; omega
+      have hrec := ih (j + 1) (p - j) (by omega) hp'
+      refine ⟨hrec.1, by omega, ?_⟩
+      rw [hrec.2.2, hts]; omega
+
+private theorem pairOfIdxGo_inv (fuel : Nat) :
+    ∀ (a i j : Nat), 1 ≤ a → a ≤ j → i < j → j < a + fuel →
+      pairOfIdxGo a fuel (tri j + i - tri a) = (i, j) := by
+  induction fuel with
+  | zero => intro a i j _ haj _ hjlt; omega
+  | succ f ih =>
+    intro a i j ha haj hij hjlt
+    simp only [pairOfIdxGo]
+    by_cases hEq : a = j
+    · subst hEq
+      have hsub : tri a + i - tri a = i := by omega
+      rw [hsub]; simp [hij]
+    · have hle1 : a + 1 ≤ j := by omega
+      have hm : tri (a + 1) ≤ tri j := tri_mono hle1
+      have hts := tri_succ a
+      have hge : ¬ (tri j + i - tri a < a) := by omega
+      simp only [hge, ↓reduceIte]
+      have hsub : tri j + i - tri a - a = tri j + i - tri (a + 1) := by rw [hts]; omega
+      rw [hsub]
+      exact ih (a + 1) i j (by omega) hle1 hij (by omega)
+
+private theorem pairOfIdx_props (p : Nat) (hp : p < 276) :
+    (pairOfIdx p).1 < (pairOfIdx p).2 ∧ (pairOfIdx p).2 < 24 ∧
+    idxOfPair (pairOfIdx p).1 (pairOfIdx p).2 = p := by
+  have h := pairOfIdxGo_props 23 1 p (by decide) (by change p < 276 - 0; omega)
+  simpa [pairOfIdx, tri] using h
+
+private theorem idxOfPair_props (i j : Nat) (hij : i < j) (hj : j < 24) :
+    idxOfPair i j < 276 ∧ pairOfIdx (idxOfPair i j) = (i, j) := by
+  have hlt : tri j + i < 276 := by
+    have h1 : tri (j + 1) ≤ tri 24 := tri_mono (by omega)
+    have h2 : tri (j + 1) = tri j + j := tri_succ j
+    have h3 : tri 24 = 276 := by decide
+    omega
+  refine ⟨hlt, ?_⟩
+  have hinv := pairOfIdxGo_inv 23 1 i j (by decide) (by omega) hij (by omega)
+  simpa [pairOfIdx, idxOfPair, tri] using hinv
+
+private def shape42Vec (idx : Fin 1104) : Vec24 :=
+  let ab := pairOfIdx (idx.val / 4)
+  let s := idx.val % 4
+  fun i =>
+    if i.val = ab.1 then (if s / 2 == 1 then 4 else -4)
+    else if i.val = ab.2 then (if s % 2 == 1 then 4 else -4)
+    else 0
+
+private def shape42InvVal (x : Vec24) : Nat :=
+  let pos := suppOf (fun i => x i == 4 || x i == -4)
+  let a := pos.getD 0 0
+  let b := pos.getD 1 1
+  let s0 := if vec24At x a == 4 then 2 else 0
+  let s1 := if vec24At x b == 4 then 1 else 0
+  idxOfPair a b * 4 + s0 + s1
+
+private theorem shape42Vec_spec (idx : Fin 1104) :
+    IsInLeech24 (shape42Vec idx) ∧ vec24NormSq (shape42Vec idx) = 32 ∧ LeechShape42 (shape42Vec idx) := by
+  have hp : idx.val / 4 < 276 := by omega
+  have ⟨hab, hb24, _⟩ := pairOfIdx_props (idx.val / 4) hp
+  let a := (pairOfIdx (idx.val / 4)).1
+  let b := (pairOfIdx (idx.val / 4)).2
+  have hab_ne : a ≠ b := Nat.ne_of_lt hab
+  let v0 : Int := if idx.val % 4 / 2 == 1 then 4 else -4
+  let v1 : Int := if idx.val % 4 % 2 == 1 then 4 else -4
+  have hv0 : v0 = 4 ∨ v0 = -4 := by dsimp only [v0]; split <;> simp
+  have hv1 : v1 = 4 ∨ v1 = -4 := by dsimp only [v1]; split <;> simp
+  have hval : ∀ i : Fin 24, shape42Vec idx i = (if i.val = a then v0 else 0) + (if i.val = b then v1 else 0) := by
+    intro i; dsimp only [shape42Vec]
+    change (if i.val = a then v0 else if i.val = b then v1 else 0) = _
+    by_cases h1 : i.val = a
+    · simp only [h1, hab_ne, ↓reduceIte, Int.add_zero]
+    · by_cases h2 : i.val = b
+      · simp only [h2, hab_ne.symm, ↓reduceIte, Int.zero_add]
+      · simp only [h1, h2, ↓reduceIte, Int.add_zero]
+  have hpar : ∀ i : Fin 24, shape42Vec idx i % 2 = 0 := by
+    intro i; rw [hval i]
+    rcases hv0 with h0 | h0 <;> rcases hv1 with h1 | h1 <;> (rw [h0, h1]; split <;> split <;> decide)
+  have hsum : vec24Sum (shape42Vec idx) % 8 = 0 := by
+    change fin24Fold (fun acc i => acc + shape42Vec idx i) 0 % 8 = 0
+    rw [fin24Sum_congr _ _ hval, fin24Sum_add_fn, fin24Sum_ite_val_eq a (by omega) v0,
+        fin24Sum_ite_val_eq b hb24 v1]
+    rcases hv0 with h0 | h0 <;> rcases hv1 with h1 | h1 <;> (rw [h0, h1]; decide)
+  have hbits0 : vec24Bits 0 (shape42Vec idx) = 0 := by
+    apply Nat.eq_of_testBit_eq; intro j
+    rw [vec24Bits_testBit, Nat.zero_testBit]
+    split
+    · next hj =>
+      rw [hval ⟨j, hj⟩]
+      by_cases h1 : j = a
+      · change (((if j = a then v0 else 0) + (if j = b then v1 else 0) - 0) / 2 % 2 == 1) = false
+        simp only [h1, hab_ne, ↓reduceIte, Int.add_zero]
+        rcases hv0 with h0 | h0 <;> (rw [h0]; decide)
+      · by_cases h2 : j = b
+        · change (((if j = a then v0 else 0) + (if j = b then v1 else 0) - 0) / 2 % 2 == 1) = false
+          simp only [h2, hab_ne.symm, ↓reduceIte, Int.zero_add]
+          rcases hv1 with h1' | h1' <;> (rw [h1']; decide)
+        · change (((if j = a then v0 else 0) + (if j = b then v1 else 0) - 0) / 2 % 2 == 1) = false
+          simp only [h1, h2, ↓reduceIte]; decide
+    · rfl
+  have hnsq : vec24NormSq (shape42Vec idx) = 32 := by
+    have hsq : ∀ i : Fin 24, shape42Vec idx i * shape42Vec idx i =
+        (if i.val = a then (16 : Int) else 0) + (if i.val = b then (16 : Int) else 0) := by
+      intro i; rw [hval i]
+      by_cases h1 : i.val = a
+      · simp only [h1, hab_ne, ↓reduceIte, Int.add_zero]
+        rcases hv0 with h0 | h0 <;> (rw [h0]; decide)
+      · by_cases h2 : i.val = b
+        · simp only [h2, hab_ne.symm, ↓reduceIte, Int.zero_add]
+          rcases hv1 with h1' | h1' <;> (rw [h1']; decide)
+        · simp only [h1, h2, ↓reduceIte]; decide
+    change fin24Fold (fun acc i => acc + shape42Vec idx i * shape42Vec idx i) 0 = 32
+    rw [fin24Sum_congr _ _ hsq, fin24Sum_add_fn, fin24Sum_ite_val_eq a (by omega) 16,
+        fin24Sum_ite_val_eq b hb24 16]
+    rfl
+  have hshape : LeechShape42 (shape42Vec idx) := by
+    refine ⟨fun i => ?_, ?_⟩
+    · rw [hval i]
+      by_cases h1 : i.val = a
+      · simp only [h1, hab_ne, ↓reduceIte, Int.add_zero]
+        rcases hv0 with h0 | h0 <;> simp [h0]
+      · by_cases h2 : i.val = b
+        · simp only [h2, hab_ne.symm, ↓reduceIte, Int.zero_add]
+          rcases hv1 with h1' | h1' <;> simp [h1']
+        · simp only [h1, h2, ↓reduceIte]; simp
+    · have hcnt : Int.ofNat (vec24CountAbs 4 (shape42Vec idx)) = Int.ofNat 2 := by
+        unfold vec24CountAbs
+        rw [fin24Count_eq_sum]
+        have hc : ∀ i : Fin 24,
+            (if shape42Vec idx i == 4 || shape42Vec idx i == -4 then (1 : Int) else 0) =
+            (if i.val = a then 1 else 0) + (if i.val = b then 1 else 0) := by
+          intro i; simp only [hval i]
+          by_cases h1 : i.val = a
+          · simp only [h1, hab_ne, ↓reduceIte, Int.add_zero]
+            rcases hv0 with h0 | h0 <;> (rw [h0]; decide)
+          · by_cases h2 : i.val = b
+            · simp only [h2, hab_ne.symm, ↓reduceIte, Int.zero_add]
+              rcases hv1 with h1' | h1' <;> (rw [h1']; decide)
+            · simp only [h1, h2, ↓reduceIte]; decide
+        rw [fin24Sum_congr _ _ hc, fin24Sum_add_fn, fin24Sum_ite_val_eq a (by omega) 1,
+            fin24Sum_ite_val_eq b hb24 1]
+        rfl
+      exact Int.ofNat.inj hcnt
+  refine ⟨⟨0, Or.inl rfl, hpar, hsum, ?_⟩, hnsq, hshape⟩
+  rw [hbits0]; exact golay_parity_zero
+
+private theorem list_len2_eq_of_pairwise_lt {L : List Nat} {a b : Nat}
+    (hlen : L.length = 2) (hpw : L.Pairwise (· < ·)) (hab : a < b)
+    (ha : a ∈ L) (hb : b ∈ L) : L = [a, b] := by
+  match L, hlen with
+  | [u, v], _ =>
+    have huv : u < v := (List.pairwise_cons.mp hpw).1 v (List.mem_singleton_self v)
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ha hb
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> try omega
+    rfl
+
+private theorem shape42Inv_fwd (idx : Fin 1104) : shape42InvVal (shape42Vec idx) = idx.val := by
+  have hp : idx.val / 4 < 276 := by omega
+  have ⟨hab, hb24, hidx⟩ := pairOfIdx_props (idx.val / 4) hp
+  let a := (pairOfIdx (idx.val / 4)).1
+  let b := (pairOfIdx (idx.val / 4)).2
+  have hspec := shape42Vec_spec idx
+  let pred : Fin 24 → Bool := fun i => shape42Vec idx i == 4 || shape42Vec idx i == -4
+  have hlen : (suppOf pred).length = 2 := by
+    rw [suppOf_length]; exact hspec.2.2.2
+  have hne : b ≠ a := Nat.ne_of_gt hab
+  have ha_mem : a ∈ suppOf pred := by
+    refine (suppOf_mem pred a).mpr ⟨by omega, ?_⟩
+    have h1 : shape42Vec idx ⟨a, by omega⟩ = if idx.val % 4 / 2 == 1 then 4 else -4 := by
+      simp [shape42Vec, a]
+    simp only [pred, h1]
+    cases idx.val % 4 / 2 == 1 <;> decide
+  have hb_mem : b ∈ suppOf pred := by
+    refine (suppOf_mem pred b).mpr ⟨hb24, ?_⟩
+    have hne' : (pairOfIdx (idx.val / 4)).2 ≠ (pairOfIdx (idx.val / 4)).1 := hne
+    have h1 : shape42Vec idx ⟨b, hb24⟩ = if idx.val % 4 % 2 == 1 then 4 else -4 := by
+      simp [shape42Vec, b, hne']
+    simp only [pred, h1]
+    cases idx.val % 4 % 2 == 1 <;> decide
+  have hpos : suppOf pred = [a, b] :=
+    list_len2_eq_of_pairwise_lt hlen (suppOf_pairwise_lt pred) hab ha_mem hb_mem
+  unfold shape42InvVal
+  change idxOfPair ((suppOf pred).getD 0 0) ((suppOf pred).getD 1 1) * 4 +
+    (if vec24At (shape42Vec idx) ((suppOf pred).getD 0 0) == 4 then 2 else 0) +
+    (if vec24At (shape42Vec idx) ((suppOf pred).getD 1 1) == 4 then 1 else 0) = idx.val
+  rw [hpos]
+  have ha24 : a < 24 := by omega
+  change idxOfPair a b * 4 + (if vec24At (shape42Vec idx) a == 4 then 2 else 0) +
+    (if vec24At (shape42Vec idx) b == 4 then 1 else 0) = idx.val
+  rw [hidx]
+  have hne' : (pairOfIdx (idx.val / 4)).2 ≠ (pairOfIdx (idx.val / 4)).1 := hne
+  have hva : vec24At (shape42Vec idx) a = if idx.val % 4 / 2 == 1 then 4 else -4 := by
+    simp [vec24At, ha24, shape42Vec, a]
+  have hvb : vec24At (shape42Vec idx) b = if idx.val % 4 % 2 == 1 then 4 else -4 := by
+    simp [vec24At, hb24, shape42Vec, b, hne']
+  simp only [hva, hvb]
+  have hs : idx.val % 4 = 0 ∨ idx.val % 4 = 1 ∨ idx.val % 4 = 2 ∨ idx.val % 4 = 3 := by omega
+  rcases hs with h | h | h | h <;> (rw [h]; simp only [Nat.reduceDiv, Nat.reduceMod, beq_self_eq_true, show (0 == 1) = false by decide, Bool.false_eq_true, ↓reduceIte, show (-4 == (4 : Int)) = false by decide]; omega)
+
+private theorem shape42Fwd_inv (x : Vec24) (h42 : LeechShape42 x) :
+    ∃ hlt : shape42InvVal x < 1104, shape42Vec ⟨shape42InvVal x, hlt⟩ = x := by
+  let pred : Fin 24 → Bool := fun i => x i == 4 || x i == -4
+  have hlen : (suppOf pred).length = 2 := by rw [suppOf_length]; exact h42.2
+  have hpw := suppOf_pairwise_lt pred
+  match hpos : suppOf pred, hlen, hpw with
+  | [a, b], _, hpw' =>
+    have hab : a < b := (List.pairwise_cons.mp hpw').1 b (List.mem_singleton_self b)
+    have ha_mem : a ∈ suppOf pred := by rw [hpos]; simp
+    have hb_mem : b ∈ suppOf pred := by rw [hpos]; simp
+    have ⟨ha24, hpa⟩ := (suppOf_mem pred a).mp ha_mem
+    have ⟨hb24, hpb⟩ := (suppOf_mem pred b).mp hb_mem
+    have ⟨hidx_lt, hpair⟩ := idxOfPair_props a b hab hb24
+    have hinv_eq : shape42InvVal x =
+        idxOfPair a b * 4 + (if x ⟨a, ha24⟩ == 4 then 2 else 0) + (if x ⟨b, hb24⟩ == 4 then 1 else 0) := by
+      unfold shape42InvVal
+      change idxOfPair ((suppOf pred).getD 0 0) ((suppOf pred).getD 1 1) * 4 +
+        (if vec24At x ((suppOf pred).getD 0 0) == 4 then 2 else 0) +
+        (if vec24At x ((suppOf pred).getD 1 1) == 4 then 1 else 0) = _
+      rw [hpos]
+      simp [vec24At, ha24, hb24]
+    have hxa : x ⟨a, ha24⟩ = 4 ∨ x ⟨a, ha24⟩ = -4 := by
+      rcases h42.1 ⟨a, ha24⟩ with h | h | h
+      · exact Or.inr h
+      · dsimp only [pred] at hpa; rw [h] at hpa; simp at hpa
+      · exact Or.inl h
+    have hxb : x ⟨b, hb24⟩ = 4 ∨ x ⟨b, hb24⟩ = -4 := by
+      rcases h42.1 ⟨b, hb24⟩ with h | h | h
+      · exact Or.inr h
+      · dsimp only [pred] at hpb; rw [h] at hpb; simp at hpb
+      · exact Or.inl h
+    have hlt : shape42InvVal x < 1104 := by
+      rw [hinv_eq]
+      rcases hxa with h1 | h1 <;> rcases hxb with h2 | h2 <;> (rw [h1, h2]; simp; omega)
+    refine ⟨hlt, ?_⟩
+    funext i
+    simp only [shape42Vec]
+    have hdiv : shape42InvVal x / 4 = idxOfPair a b := by
+      rw [hinv_eq]; rcases hxa with h1 | h1 <;> rcases hxb with h2 | h2 <;> (rw [h1, h2]; simp only [beq_self_eq_true, ↓reduceIte, show (-4 == (4 : Int)) = false by decide, Bool.false_eq_true]; omega)
+    have hmod : shape42InvVal x % 4 =
+        (if x ⟨a, ha24⟩ == 4 then 2 else 0) + (if x ⟨b, hb24⟩ == 4 then 1 else 0) := by
+      rw [hinv_eq]; rcases hxa with h1 | h1 <;> rcases hxb with h2 | h2 <;> (rw [h1, h2]; simp only [beq_self_eq_true, ↓reduceIte, show (-4 == (4 : Int)) = false by decide, Bool.false_eq_true]; omega)
+    rw [hdiv, hpair, hmod]
+    by_cases hi1 : i.val = a
+    · have hieq : i = ⟨a, ha24⟩ := Fin.ext hi1
+      subst hieq; simp only [↓reduceIte]
+      rcases hxa with h1 | h1 <;> rcases hxb with h2 | h2 <;> (rw [h1, h2]; decide)
+    · by_cases hi2 : i.val = b
+      · have hieq : i = ⟨b, hb24⟩ := Fin.ext hi2
+        subst hieq; simp only [hi1, ↓reduceIte]
+        rcases hxa with h1 | h1 <;> rcases hxb with h2 | h2 <;> (rw [h1, h2]; decide)
+      · simp only [hi1, hi2, ↓reduceIte]
+        have hnotmem : i.val ∉ suppOf pred := by rw [hpos]; simp [hi1, hi2]
+        rcases h42.1 i with h | h | h
+        · exfalso; exact hnotmem ((suppOf_mem pred i.val).mpr ⟨i.isLt, by simp [pred, h]⟩)
+        · exact h.symm
+        · exfalso; exact hnotmem ((suppOf_mem pred i.val).mpr ⟨i.isLt, by simp [pred, h]⟩)
+
+-- ---------- GOLAY OCTAD LIST (`759` UNIQUE MESSAGES, 0-COMPUTE STRUCTURAL PROOFS) ----------
+
+private def golayOctadMsgsRec : Nat → List Nat → Nat → Nat → List Nat
+  | _, [], msg, code => if popcount24 code == 8 then [msg] else []
+  | bit, r :: rs, msg, code =>
+      golayOctadMsgsRec (bit + 1) rs msg code ++
+      golayOctadMsgsRec (bit + 1) rs (msg ||| (1 <<< bit)) (code ^^^ r)
+
+private def golayOctadMsgs : List Nat := golayOctadMsgsRec 0 golayRows 0 0
+
+private theorem golayOctadMsgsRec_length (bit : Nat) (rs : List Nat) (msg code : Nat) :
+    (golayOctadMsgsRec bit rs msg code).length = (golayWeightSpectrumRec rs code).2.1 := by
+  induction rs generalizing bit msg code with
+  | nil =>
+    unfold golayOctadMsgsRec golayWeightSpectrumRec
+    cases h : popcount24 code with
+    | zero => rfl
+    | succ n =>
+      by_cases h8 : n + 1 = 8
+      · rw [h8]; rfl
+      · have hne : (n + 1 == 8) = false := beq_eq_false_iff_ne.mpr h8
+        rw [hne]
+        match n with
+        | 7 => omega
+        | 11 => rfl
+        | 15 => rfl
+        | 23 => rfl
+        | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | 12 | 13 | 14 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | _ + 24 => rfl
+  | cons r rs ih =>
+    simp only [golayOctadMsgsRec, List.length_append, golayWeightSpectrumRec]
+    rw [ih (bit + 1) msg code, ih (bit + 1) (msg ||| (1 <<< bit)) (code ^^^ r)]
+
+private theorem golayOctadMsgs_length : golayOctadMsgs.length = 759 := by
+  unfold golayOctadMsgs
+  rw [golayOctadMsgsRec_length]
+  have hs := golay_exact_weight_enumerator.1
+  unfold golayWeightSpectrum at hs
+  rw [hs]
+
+private theorem testBit_shiftLeft_one (k j : Nat) : (1 <<< k).testBit j = decide (j = k) := by
+  simp only [Nat.testBit_shiftLeft]
+  by_cases h : k ≤ j
+  · by_cases heq : j = k
+    · subst heq; simp
+    · cases hm : j - k with
+      | zero => omega
+      | succ m => simp [h, heq, testBit_one_succ]
+  · have hne : j ≠ k := by omega
+    simp [h, hne]
+
+private theorem golayOctadMsgsRec_spec (bit : Nat) (rs : List Nat) (msg code : Nat)
+    (hmsg_hi : ∀ j, bit ≤ j → msg.testBit j = false) :
+    (golayOctadMsgsRec bit rs msg code).Nodup ∧
+    (∀ m : Nat, m ∈ golayOctadMsgsRec bit rs msg code ↔
+      (∀ j, j < bit → m.testBit j = msg.testBit j) ∧
+      (∀ j, bit + rs.length ≤ j → m.testBit j = false) ∧
+      popcount24 (golayEncode.go m bit rs code) = 8) := by
+  induction rs generalizing bit msg code with
+  | nil =>
+    refine ⟨?_, ?_⟩
+    · unfold golayOctadMsgsRec; split <;> simp
+    · intro m
+      unfold golayOctadMsgsRec golayEncode.go
+      simp only [List.length_nil, Nat.add_zero]
+      constructor
+      · intro hm
+        split at hm
+        · next h8 =>
+          simp only [List.mem_singleton] at hm
+          subst hm
+          exact ⟨fun _ _ => rfl, hmsg_hi, beq_iff_eq.mp h8⟩
+        · cases hm
+      · rintro ⟨hlo, hhi, h8⟩
+        have hmeq : m = msg := by
+          apply Nat.eq_of_testBit_eq; intro j
+          by_cases hj : j < bit
+          · exact hlo j hj
+          · rw [hhi j (by omega), hmsg_hi j (by omega)]
+        subst hmeq
+        simp [beq_iff_eq.mpr h8]
+  | cons r rs ih =>
+    have hhi0 : ∀ j, bit + 1 ≤ j → msg.testBit j = false := fun j hj => hmsg_hi j (by omega)
+    have hhi1 : ∀ j, bit + 1 ≤ j → (msg ||| (1 <<< bit)).testBit j = false := by
+      intro j hj
+      simp only [Nat.testBit_or, hmsg_hi j (by omega), testBit_shiftLeft_one, Bool.false_or]
+      have : j ≠ bit := by omega
+      simp [this]
+    have ⟨hnd0, hmem0⟩ := ih (bit + 1) msg code hhi0
+    have ⟨hnd1, hmem1⟩ := ih (bit + 1) (msg ||| (1 <<< bit)) (code ^^^ r) hhi1
+    refine ⟨?_, ?_⟩
+    · unfold golayOctadMsgsRec
+      refine List.nodup_append.mpr ⟨hnd0, hnd1, ?_⟩
+      intro x hx y hy hxy
+      subst hxy
+      have bx0 := ((hmem0 x).mp hx).1 bit (by omega)
+      have bx1 := ((hmem1 x).mp hy).1 bit (by omega)
+      rw [hmsg_hi bit (Nat.le_refl _)] at bx0
+      simp only [Nat.testBit_or, testBit_shiftLeft_one, decide_true, Bool.or_true] at bx1
+      rw [bx0] at bx1; cases bx1
+    · intro m
+      simp only [golayOctadMsgsRec, List.mem_append, hmem0 m, hmem1 m, List.length_cons]
+      have hcond : (((m >>> bit) &&& 1) == 1) = m.testBit bit := by
+        rw [and_one_eq_ite_testBit, Nat.testBit_shiftRight, Nat.add_zero]
+        cases m.testBit bit <;> rfl
+      have hlen_eq : bit + 1 + rs.length = bit + (rs.length + 1) := by omega
+      rw [hlen_eq]
+      constructor
+      · rintro (⟨hlo, hhi, h8⟩ | ⟨hlo, hhi, h8⟩)
+        · have hb : m.testBit bit = false := by
+            rw [hlo bit (by omega), hmsg_hi bit (Nat.le_refl _)]
+          refine ⟨fun j hj => hlo j (by omega), hhi, ?_⟩
+          simp only [golayEncode.go, hcond, hb, Bool.false_eq_true, ↓reduceIte]
+          exact h8
+        · have hb : m.testBit bit = true := by
+            rw [hlo bit (by omega), Nat.testBit_or, testBit_shiftLeft_one]
+            simp
+          refine ⟨fun j hj => ?_, hhi, ?_⟩
+          · have h1 := hlo j (by omega)
+            rw [Nat.testBit_or, testBit_shiftLeft_one] at h1
+            have hne : j ≠ bit := by omega
+            simpa [hne] using h1
+          · simp only [golayEncode.go, hcond, hb, ↓reduceIte]
+            exact h8
+      · rintro ⟨hlo, hhi, h8⟩
+        simp only [golayEncode.go, hcond] at h8
+        cases hmb : m.testBit bit
+        · rw [hmb] at h8; simp only [Bool.false_eq_true, ↓reduceIte] at h8
+          left
+          refine ⟨fun j hj => ?_, hhi, h8⟩
+          by_cases hjb : j = bit
+          · subst hjb; rw [hmb, hmsg_hi j (Nat.le_refl _)]
+          · exact hlo j (by omega)
+        · rw [hmb] at h8; simp only [↓reduceIte] at h8
+          right
+          refine ⟨fun j hj => ?_, hhi, h8⟩
+          rw [Nat.testBit_or, testBit_shiftLeft_one]
+          by_cases hjb : j = bit
+          · subst hjb; simp [hmb]
+          · simp [hlo j (by omega), hjb]
+
+private theorem golayOctadMsgs_nodup : golayOctadMsgs.Nodup :=
+  (golayOctadMsgsRec_spec 0 golayRows 0 0 (fun _ _ => Nat.zero_testBit _)).1
+
+private theorem lt_4096_iff_hi_bits_false (m : Nat) :
+    m < 4096 ↔ ∀ j, 12 ≤ j → m.testBit j = false := by
+  constructor
+  · intro hm j hj
+    apply Nat.testBit_lt_two_pow
+    exact Nat.lt_of_lt_of_le hm (Nat.pow_le_pow_right (by decide : 0 < 2) hj)
+  · intro hhi
+    have heq : m = m &&& 4095 := by
+      apply Nat.eq_of_testBit_eq; intro j
+      simp only [Nat.testBit_and]
+      by_cases hj : j < 12
+      · have h4095 : (4095 : Nat).testBit j = true := by
+          have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨
+                 j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 := by omega
+          rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+        simp [h4095]
+      · rw [hhi j (by omega)]; simp
+    rw [heq]
+    have hle := Nat.and_le_right (n := m) (m := 4095)
+    omega
+
+private theorem golayOctadMsgs_mem_iff (m : Nat) :
+    m ∈ golayOctadMsgs ↔ m < 4096 ∧ popcount24 (golayEncode m) = 8 := by
+  have h := (golayOctadMsgsRec_spec 0 golayRows 0 0 (fun _ _ => Nat.zero_testBit _)).2 m
+  simp only [Nat.zero_add, golay_generator_self_dual.1] at h
+  rw [golayOctadMsgs, h, lt_4096_iff_hi_bits_false]
+  constructor
+  · rintro ⟨_, hhi, h8⟩; exact ⟨hhi, h8⟩
+  · rintro ⟨hhi, h8⟩; exact ⟨fun _ hj => by omega, hhi, h8⟩
+
+-- ---------- SUB-BIJECTION 2: SHAPE 28 (97,152 = 759 × 128) ----------
+
+private def negBit7 (signMask r : Nat) : Bool :=
+  if r < 7 then signMask.testBit r else popN 7 signMask % 2 == 1
+
+private def shape28Vec (idx : Fin 97152) : Vec24 :=
+  let octIdx := idx.val / 128
+  let signMask := idx.val % 128
+  let c := golayEncode (golayOctadMsgs.getD octIdx 0)
+  let pos := suppOf (fun i => c.testBit i.val)
+  fun i =>
+    if c.testBit i.val then
+      if negBit7 signMask (listIndexOf pos i.val) then -2 else 2
+    else 0
+
+private def packSign7 (x : Vec24) (pos : List Nat) : Nat :=
+  (if vec24At x (pos.getD 0 0) == -2 then 1 else 0) |||
+  (if vec24At x (pos.getD 1 0) == -2 then 2 else 0) |||
+  (if vec24At x (pos.getD 2 0) == -2 then 4 else 0) |||
+  (if vec24At x (pos.getD 3 0) == -2 then 8 else 0) |||
+  (if vec24At x (pos.getD 4 0) == -2 then 16 else 0) |||
+  (if vec24At x (pos.getD 5 0) == -2 then 32 else 0) |||
+  (if vec24At x (pos.getD 6 0) == -2 then 64 else 0)
+
+private def shape28InvVal (x : Vec24) : Nat :=
+  let c := vec24Bits 0 x
+  let msg := c &&& 4095
+  let octIdx := listIndexOf golayOctadMsgs msg
+  let pos := suppOf (fun i => c.testBit i.val)
+  octIdx * 128 + packSign7 x pos
+
+private theorem popN7_explicit (m : Nat) :
+    popN 7 m =
+      (if m.testBit 0 then 1 else 0) + (if m.testBit 1 then 1 else 0) +
+      (if m.testBit 2 then 1 else 0) + (if m.testBit 3 then 1 else 0) +
+      (if m.testBit 4 then 1 else 0) + (if m.testBit 5 then 1 else 0) +
+      (if m.testBit 6 then 1 else 0) := by
+  have hbit : ∀ k : Nat, ((m >>> k) &&& 1) = if m.testBit k then 1 else 0 := by
+    intro k; rw [and_one_eq_ite_testBit, Nat.testBit_shiftRight, Nat.add_zero]
+  have hsh : ∀ a b : Nat, (m >>> a) >>> b = m >>> (a + b) := fun a b => by
+    apply Nat.eq_of_testBit_eq; intro i
+    simp only [Nat.testBit_shiftRight]; congr 1; omega
+  simp only [popN, Nat.add_zero, hsh]
+  have h0 : (m &&& 1) = if m.testBit 0 then 1 else 0 := and_one_eq_ite_testBit m
+  rw [h0, hbit 1, hbit 2, hbit 3, hbit 4, hbit 5, hbit 6]
+  omega
+
+private theorem packSign7_lt (x : Vec24) (pos : List Nat) : packSign7 x pos < 128 := by
+  unfold packSign7
+  generalize (vec24At x (pos.getD 0 0) == -2) = b0
+  generalize (vec24At x (pos.getD 1 0) == -2) = b1
+  generalize (vec24At x (pos.getD 2 0) == -2) = b2
+  generalize (vec24At x (pos.getD 3 0) == -2) = b3
+  generalize (vec24At x (pos.getD 4 0) == -2) = b4
+  generalize (vec24At x (pos.getD 5 0) == -2) = b5
+  generalize (vec24At x (pos.getD 6 0) == -2) = b6
+  cases b0 <;> cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;> cases b5 <;> cases b6 <;> decide
+
+private theorem packSign7_testBit_lt7 (b0 b1 b2 b3 b4 b5 b6 : Bool) :
+    let v := (if b0 then 1 else 0) ||| (if b1 then 2 else 0) ||| (if b2 then 4 else 0) |||
+             (if b3 then 8 else 0) ||| (if b4 then 16 else 0) ||| (if b5 then 32 else 0) |||
+             (if b6 then 64 else 0)
+    v.testBit 0 = b0 ∧ v.testBit 1 = b1 ∧ v.testBit 2 = b2 ∧ v.testBit 3 = b3 ∧
+    v.testBit 4 = b4 ∧ v.testBit 5 = b5 ∧ v.testBit 6 = b6 := by
+  cases b0 <;> cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;> cases b5 <;> cases b6 <;> decide
+
+private theorem eq_of_lt128_testBits (a b : Nat) (ha : a < 128) (hb : b < 128)
+    (h0 : a.testBit 0 = b.testBit 0) (h1 : a.testBit 1 = b.testBit 1)
+    (h2 : a.testBit 2 = b.testBit 2) (h3 : a.testBit 3 = b.testBit 3)
+    (h4 : a.testBit 4 = b.testBit 4) (h5 : a.testBit 5 = b.testBit 5)
+    (h6 : a.testBit 6 = b.testBit 6) : a = b := by
+  apply Nat.eq_of_testBit_eq; intro j
+  by_cases hj : j < 7
+  · have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 := by omega
+    rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
+  · have hpow : 128 ≤ 2 ^ j :=
+      Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 7 ≤ j)
+    have ha' : a.testBit j = false := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le ha hpow)
+    have hb' : b.testBit j = false := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hb hpow)
+    rw [ha', hb']
+
+private theorem fin24Sum_over_octad (c : Nat) (hpop : popcount24 c = 8) (h : Nat → Int) :
+    let pos := suppOf (fun i => c.testBit i.val)
+    fin24Fold (fun acc i => acc + if c.testBit i.val then h (listIndexOf pos i.val) else 0) 0 =
+      h 0 + h 1 + h 2 + h 3 + h 4 + h 5 + h 6 + h 7 := by
+  dsimp only
+  let pred : Fin 24 → Bool := fun i => c.testBit i.val
+  have hlen : (suppOf pred).length = 8 := by
+    have h1 := popN_eq_fin24Sum c
+    rw [hpop, ← fin24Count_eq_sum pred, ← suppOf_length pred] at h1
+    exact (Int.ofNat.inj h1).symm
+  have hnd := suppOf_nodup pred
+  match hpos : suppOf pred, hlen, hnd with
+  | [p0, p1, p2, p3, p4, p5, p6, p7], _, hnd' =>
+    have hlt_all : ∀ k ∈ [p0, p1, p2, p3, p4, p5, p6, p7], k < 24 := fun k hk =>
+      ((suppOf_mem pred k).mp (by rw [hpos]; exact hk)).1
+    have hp0 : p0 < 24 := hlt_all p0 (by simp); have hp1 : p1 < 24 := hlt_all p1 (by simp)
+    have hp2 : p2 < 24 := hlt_all p2 (by simp); have hp3 : p3 < 24 := hlt_all p3 (by simp)
+    have hp4 : p4 < 24 := hlt_all p4 (by simp); have hp5 : p5 < 24 := hlt_all p5 (by simp)
+    have hp6 : p6 < 24 := hlt_all p6 (by simp); have hp7 : p7 < 24 := hlt_all p7 (by simp)
+    rcases List.nodup_cons.mp hnd' with ⟨n0, hnd1⟩
+    rcases List.nodup_cons.mp hnd1 with ⟨n1, hnd2⟩
+    rcases List.nodup_cons.mp hnd2 with ⟨n2, hnd3⟩
+    rcases List.nodup_cons.mp hnd3 with ⟨n3, hnd4⟩
+    rcases List.nodup_cons.mp hnd4 with ⟨n4, hnd5⟩
+    rcases List.nodup_cons.mp hnd5 with ⟨n5, hnd6⟩
+    rcases List.nodup_cons.mp hnd6 with ⟨n6, _⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at n0 n1 n2 n3 n4 n5 n6
+    have hpt : ∀ i : Fin 24,
+        (if c.testBit i.val then h (listIndexOf [p0, p1, p2, p3, p4, p5, p6, p7] i.val) else 0) =
+        (((((((if i.val = p0 then h 0 else 0) + (if i.val = p1 then h 1 else 0)) +
+              (if i.val = p2 then h 2 else 0)) + (if i.val = p3 then h 3 else 0)) +
+              (if i.val = p4 then h 4 else 0)) + (if i.val = p5 then h 5 else 0)) +
+              (if i.val = p6 then h 6 else 0)) + (if i.val = p7 then h 7 else 0) := by
+      intro i
+      cases htb : c.testBit i.val
+      · have hnot : i.val ∉ [p0, p1, p2, p3, p4, p5, p6, p7] := by
+          rw [← hpos]; intro hm
+          have ⟨_, ht⟩ := (suppOf_mem pred i.val).mp hm
+          simp [pred, htb] at ht
+        simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hnot
+        simp [hnot]
+      · have hmem : i.val ∈ [p0, p1, p2, p3, p4, p5, p6, p7] := by
+          rw [← hpos]; exact (suppOf_mem pred i.val).mpr ⟨i.isLt, htb⟩
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+        rcases hmem with h0 | h1 | h2 | h3 | h4 | h5 | h6 | h7
+        · rw [h0]; simp [listIndexOf, n0]
+        · rw [h1]; simp [listIndexOf, n0, n1, Ne.symm n0.1]
+        · rw [h2]; simp [listIndexOf, n0, n1, n2, Ne.symm n0.2.1, Ne.symm n1.1]
+        · rw [h3]; simp [listIndexOf, n0, n1, n2, n3, Ne.symm n0.2.2.1, Ne.symm n1.2.1, Ne.symm n2.1]
+        · rw [h4]; simp [listIndexOf, n0, n1, n2, n3, n4, Ne.symm n0.2.2.2.1, Ne.symm n1.2.2.1, Ne.symm n2.2.1, Ne.symm n3.1]
+        · rw [h5]; simp [listIndexOf, n0, n1, n2, n3, n4, n5, Ne.symm n0.2.2.2.2.1, Ne.symm n1.2.2.2.1, Ne.symm n2.2.2.1, Ne.symm n3.2.1, Ne.symm n4.1]
+        · rw [h6]; simp [listIndexOf, n0, n1, n2, n3, n4, n5, n6, Ne.symm n0.2.2.2.2.2.1, Ne.symm n1.2.2.2.2.1, Ne.symm n2.2.2.2.1, Ne.symm n3.2.2.1, Ne.symm n4.2.1, Ne.symm n5.1]
+        · rw [h7]; simp [listIndexOf, n0, n1, n2, n3, n4, n5, n6, Ne.symm n0.2.2.2.2.2.2, Ne.symm n1.2.2.2.2.2, Ne.symm n2.2.2.2.2, Ne.symm n3.2.2.2, Ne.symm n4.2.2, Ne.symm n5.2, Ne.symm n6]
+    rw [fin24Sum_congr _ _ hpt]
+    rw [fin24Sum_add_fn, fin24Sum_add_fn, fin24Sum_add_fn, fin24Sum_add_fn,
+        fin24Sum_add_fn, fin24Sum_add_fn, fin24Sum_add_fn]
+    rw [fin24Sum_ite_val_eq p0 hp0, fin24Sum_ite_val_eq p1 hp1,
+        fin24Sum_ite_val_eq p2 hp2, fin24Sum_ite_val_eq p3 hp3,
+        fin24Sum_ite_val_eq p4 hp4, fin24Sum_ite_val_eq p5 hp5,
+        fin24Sum_ite_val_eq p6 hp6, fin24Sum_ite_val_eq p7 hp7]
+
+private theorem shape28Vec_bits0 (idx : Fin 97152) :
+    vec24Bits 0 (shape28Vec idx) = golayEncode (golayOctadMsgs.getD (idx.val / 128) 0) := by
+  let c := golayEncode (golayOctadMsgs.getD (idx.val / 128) 0)
+  have hclt : c < 16777216 := (golayEncode_props _).2.1
+  apply Nat.eq_of_testBit_eq; intro j
+  rw [vec24Bits_testBit]
+  by_cases hj : j < 24
+  · simp only [hj, ↓reduceDIte, shape28Vec]
+    cases hcb : c.testBit j
+    · simp
+    · simp only [↓reduceIte]
+      cases negBit7 (idx.val % 128) (listIndexOf (suppOf (fun i => c.testBit i.val)) j) <;> decide
+  · simp only [hj, ↓reduceDIte]
+    have hpow : 16777216 ≤ 2 ^ j := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 24 ≤ j)
+    exact (Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hclt hpow)).symm
+
+private theorem shape28Vec_spec (idx : Fin 97152) :
+    IsInLeech24 (shape28Vec idx) ∧ vec24NormSq (shape28Vec idx) = 32 ∧ LeechShape28 (shape28Vec idx) := by
+  have hoct : idx.val / 128 < golayOctadMsgs.length := by rw [golayOctadMsgs_length]; omega
+  let msg := golayOctadMsgs.getD (idx.val / 128) 0
+  have hmem : msg ∈ golayOctadMsgs := getD_mem_of_lt hoct
+  have ⟨_, hpop⟩ := (golayOctadMsgs_mem_iff msg).mp hmem
+  let c := golayEncode msg
+  have hbits : vec24Bits 0 (shape28Vec idx) = c := shape28Vec_bits0 idx
+  have hgol : golayParityCheck c = true := (golayEncode_props msg).1
+  have hpar : ∀ i : Fin 24, shape28Vec idx i % 2 = 0 := by
+    intro i; simp only [shape28Vec]
+    split
+    · split <;> decide
+    · decide
+  have hsum : vec24Sum (shape28Vec idx) % 8 = 0 := by
+    change fin24Fold (fun acc i => acc + shape28Vec idx i) 0 % 8 = 0
+    have hsum_eq := fin24Sum_over_octad c hpop (fun r => if negBit7 (idx.val % 128) r then (-2 : Int) else 2)
+    change fin24Fold (fun acc i => acc + shape28Vec idx i) 0 = _ at hsum_eq
+    rw [hsum_eq]
+    simp only [negBit7, show (0 : Nat) < 7 by decide, show (1 : Nat) < 7 by decide,
+               show (2 : Nat) < 7 by decide, show (3 : Nat) < 7 by decide,
+               show (4 : Nat) < 7 by decide, show (5 : Nat) < 7 by decide,
+               show (6 : Nat) < 7 by decide, show ¬ ((7 : Nat) < 7) by decide, ↓reduceIte]
+    have hite : ∀ b : Bool, (if b = true then (-2 : Int) else 2) = 2 - 4 * Int.ofNat (if b then 1 else 0) := by
+      intro b; cases b <;> decide
+    have hpar7 : ∀ n : Nat, (if (n % 2 == 1) = true then (-2 : Int) else 2) = 2 - 4 * Int.ofNat (n % 2) := by
+      intro n
+      by_cases h : n % 2 = 1
+      · simp [h]
+      · have h0 : n % 2 = 0 := by omega
+        simp [h0]
+    rw [hite, hite, hite, hite, hite, hite, hite, hpar7, popN7_explicit]
+    simp only [Int.ofNat_eq_natCast]
+    omega
+  have hnsq : vec24NormSq (shape28Vec idx) = 32 := by
+    have hsq : ∀ i : Fin 24, shape28Vec idx i * shape28Vec idx i = 4 * (if c.testBit i.val then (1 : Int) else 0) := by
+      intro i; dsimp only [shape28Vec]
+      cases (golayEncode (golayOctadMsgs.getD (idx.val / 128) 0)).testBit i.val
+      · simp
+      · simp only [↓reduceIte, Int.mul_one]
+        cases negBit7 (idx.val % 128) (listIndexOf (suppOf (fun k => c.testBit k.val)) i.val) <;> decide
+    change fin24Fold (fun acc i => acc + shape28Vec idx i * shape28Vec idx i) 0 = 32
+    rw [fin24Sum_congr _ _ hsq, fin24Sum_scale, ← popN_eq_fin24Sum c, hpop]
+    decide
+  have hshape : LeechShape28 (shape28Vec idx) := by
+    refine ⟨fun i => ?_, ?_, ?_, ?_⟩
+    · simp only [shape28Vec]
+      split
+      · split <;> simp
+      · simp
+    · have hc : Int.ofNat (vec24CountAbs 2 (shape28Vec idx)) = Int.ofNat (popcount24 c) := by
+        unfold vec24CountAbs
+        rw [fin24Count_eq_sum, popN_eq_fin24Sum c]
+        apply fin24Sum_congr; intro i
+        have hval_eq : shape28Vec idx i =
+            if c.testBit i.val then
+              if negBit7 (idx.val % 128) (listIndexOf (suppOf (fun k => c.testBit k.val)) i.val) then -2 else 2
+            else 0 := rfl
+        simp only [hval_eq]
+        cases c.testBit i.val
+        · simp
+        · simp only [↓reduceIte]
+          cases negBit7 (idx.val % 128) (listIndexOf (suppOf (fun k => c.testBit k.val)) i.val) <;> decide
+      rw [hpop] at hc; exact Int.ofNat.inj hc
+    · rw [hbits]; exact hgol
+    · rw [hbits]; exact hpop
+  exact ⟨⟨0, Or.inl rfl, hpar, hsum, by rw [hbits]; exact hgol⟩, hnsq, hshape⟩
+
+private theorem shape28Inv_fwd (idx : Fin 97152) : shape28InvVal (shape28Vec idx) = idx.val := by
+  have hoct : idx.val / 128 < golayOctadMsgs.length := by rw [golayOctadMsgs_length]; omega
+  let msg := golayOctadMsgs.getD (idx.val / 128) 0
+  have hmem : msg ∈ golayOctadMsgs := getD_mem_of_lt hoct
+  have ⟨hmlt, hpop⟩ := (golayOctadMsgs_mem_iff msg).mp hmem
+  let c := golayEncode msg
+  have hbits : vec24Bits 0 (shape28Vec idx) = c := shape28Vec_bits0 idx
+  have hlow : c &&& 4095 = msg := by
+    have h1 := (golayEncode_props msg).2.2
+    have h2 : msg &&& 4095 = msg := by
+      apply Nat.eq_of_testBit_eq; intro j
+      simp only [Nat.testBit_and]
+      by_cases hj : j < 12
+      · have h4095 : (4095 : Nat).testBit j = true := by
+          have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨
+                 j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 := by omega
+          rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+        simp [h4095]
+      · have hm0 : msg.testBit j = false := (lt_4096_iff_hi_bits_false msg).mp hmlt j (by omega)
+        simp [hm0]
+    exact h1.trans h2
+  have hoct_eq : listIndexOf golayOctadMsgs msg = idx.val / 128 :=
+    listIndexOf_getD golayOctadMsgs_nodup hoct
+  let pos := suppOf (fun i => c.testBit i.val)
+  have hpos_len : pos.length = 8 := by
+    have h1 := popN_eq_fin24Sum c
+    rw [hpop, ← fin24Count_eq_sum (fun i => c.testBit i.val), ← suppOf_length] at h1
+    exact (Int.ofNat.inj h1).symm
+  have hpos_nd : pos.Nodup := suppOf_nodup _
+  have hbit_at : ∀ r : Nat, r < 7 →
+      (vec24At (shape28Vec idx) (pos.getD r 0) == -2) = (idx.val % 128).testBit r := by
+    intro r hr
+    have hr8 : r < pos.length := by omega
+    have hpmem : pos.getD r 0 ∈ pos := getD_mem_of_lt hr8
+    have ⟨hp24, hcb⟩ := (suppOf_mem (fun i => c.testBit i.val) (pos.getD r 0)).mp hpmem
+    have hidxr : listIndexOf pos (pos.getD r 0) = r := listIndexOf_getD hpos_nd hr8
+    have hv : vec24At (shape28Vec idx) (pos.getD r 0) = if (idx.val % 128).testBit r then -2 else 2 := by
+      simp only [vec24At, hp24, ↓reduceDIte]
+      change (if c.testBit (pos.getD r 0) then if negBit7 (idx.val % 128) (listIndexOf pos (pos.getD r 0)) then -2 else 2 else 0) = _
+      simp only [hcb, hidxr, negBit7, hr, ↓reduceIte]
+    rw [hv]
+    cases (idx.val % 128).testBit r <;> decide
+  have hsign_eq : packSign7 (shape28Vec idx) pos = idx.val % 128 := by
+    have hlt1 := packSign7_lt (shape28Vec idx) pos
+    have hlt2 : idx.val % 128 < 128 := by omega
+    have htb := packSign7_testBit_lt7
+      (vec24At (shape28Vec idx) (pos.getD 0 0) == -2)
+      (vec24At (shape28Vec idx) (pos.getD 1 0) == -2)
+      (vec24At (shape28Vec idx) (pos.getD 2 0) == -2)
+      (vec24At (shape28Vec idx) (pos.getD 3 0) == -2)
+      (vec24At (shape28Vec idx) (pos.getD 4 0) == -2)
+      (vec24At (shape28Vec idx) (pos.getD 5 0) == -2)
+      (vec24At (shape28Vec idx) (pos.getD 6 0) == -2)
+    apply eq_of_lt128_testBits _ _ hlt1 hlt2
+    · exact htb.1.trans (hbit_at 0 (by decide))
+    · exact htb.2.1.trans (hbit_at 1 (by decide))
+    · exact htb.2.2.1.trans (hbit_at 2 (by decide))
+    · exact htb.2.2.2.1.trans (hbit_at 3 (by decide))
+    · exact htb.2.2.2.2.1.trans (hbit_at 4 (by decide))
+    · exact htb.2.2.2.2.2.1.trans (hbit_at 5 (by decide))
+    · exact htb.2.2.2.2.2.2.trans (hbit_at 6 (by decide))
+  unfold shape28InvVal
+  dsimp only
+  rw [hbits, hlow, hoct_eq]
+  change idx.val / 128 * 128 + packSign7 (shape28Vec idx) pos = idx.val
+  rw [hsign_eq]
+  omega
+
+private theorem shape28Fwd_inv (x : Vec24) (hx : IsInLeech24 x) (h28 : LeechShape28 x) :
+    ∃ hlt : shape28InvVal x < 97152, shape28Vec ⟨shape28InvVal x, hlt⟩ = x := by
+  have hsum_x : vec24Sum x % 8 = 0 := by
+    rcases hx with ⟨m, hm, hpar, hsum, _⟩
+    have h0 : x ⟨0, by decide⟩ % 2 = 0 := by
+      rcases h28.1 ⟨0, by decide⟩ with h | h | h <;> (rw [h]; decide)
+    have hm0 : m = 0 := by have := hpar ⟨0, by decide⟩; omega
+    subst hm0; exact hsum
+  let c := vec24Bits 0 x
+  let msg := c &&& 4095
+  have hce : c = golayEncode msg := (golay_parity_equiv_encode c (vec24Bits_lt 0 x)).mp h28.2.2.1
+  have hmlt : msg < 4096 := by
+    have := Nat.and_le_right (n := c) (m := 4095); omega
+  have hmsg_mem : msg ∈ golayOctadMsgs :=
+    (golayOctadMsgs_mem_iff msg).mpr ⟨hmlt, by rw [← hce]; exact h28.2.2.2⟩
+  let octIdx := listIndexOf golayOctadMsgs msg
+  have hoct_lt : octIdx < 759 := by
+    rw [← golayOctadMsgs_length]; exact listIndexOf_lt hmsg_mem
+  let pos := suppOf (fun i => c.testBit i.val)
+  have hsign_lt : packSign7 x pos < 128 := packSign7_lt x pos
+  have hlt : shape28InvVal x < 97152 := by
+    change octIdx * 128 + packSign7 x pos < 97152; omega
+  refine ⟨hlt, ?_⟩
+  let y := shape28Vec ⟨shape28InvVal x, hlt⟩
+  have hdiv : shape28InvVal x / 128 = octIdx := by
+    change (octIdx * 128 + packSign7 x pos) / 128 = octIdx; omega
+  have hmod : shape28InvVal x % 128 = packSign7 x pos := by
+    change (octIdx * 128 + packSign7 x pos) % 128 = packSign7 x pos; omega
+  have hmsg_rec : golayOctadMsgs.getD octIdx 0 = msg := getD_listIndexOf hmsg_mem
+  have hy_def : ∀ i : Fin 24, y i =
+      if c.testBit i.val then
+        if negBit7 (packSign7 x pos) (listIndexOf pos i.val) then -2 else 2
+      else 0 := by
+    intro i; dsimp only [y, shape28Vec]
+    rw [hdiv, hmod, hmsg_rec, ← hce]
+  have hy_sum : vec24Sum y % 8 = 0 := by
+    have hs := (shape28Vec_spec ⟨shape28InvVal x, hlt⟩).1
+    rcases hs with ⟨m, hm, hpar, hsum, _⟩
+    have h0 : y ⟨0, by decide⟩ % 2 = 0 := by
+      rw [hy_def ⟨0, by decide⟩]; split
+      · split <;> decide
+      · decide
+    have hm0 : m = 0 := by
+      have hp0 := hpar ⟨0, by decide⟩
+      change y ⟨0, by decide⟩ % 2 = m at hp0
+      omega
+    subst hm0; exact hsum
+  have hpos_len : pos.length = 8 := by
+    have h1 := popN_eq_fin24Sum c
+    rw [h28.2.2.2, ← fin24Count_eq_sum (fun i => c.testBit i.val), ← suppOf_length] at h1
+    exact (Int.ofNat.inj h1).symm
+  have hpos_nd : pos.Nodup := suppOf_nodup _
+  have hx_zero_iff : ∀ i : Fin 24, c.testBit i.val = false → x i = 0 := by
+    intro i hcf
+    have hb := vec24Bits_testBit 0 x i.val
+    simp only [i.isLt, ↓reduceDIte] at hb
+    rw [hb] at hcf
+    rcases h28.1 i with h | h | h
+    · rw [h] at hcf; simp at hcf
+    · exact h
+    · rw [h] at hcf; simp at hcf
+  have hx_nz_iff : ∀ i : Fin 24, c.testBit i.val = true → x i = -2 ∨ x i = 2 := by
+    intro i hct
+    have hb := vec24Bits_testBit 0 x i.val
+    simp only [i.isLt, ↓reduceDIte] at hb
+    rw [hb] at hct
+    rcases h28.1 i with h | h | h
+    · exact Or.inl h
+    · rw [h] at hct; simp at hct
+    · exact Or.inr h
+  have htb7 := packSign7_testBit_lt7
+    (vec24At x (pos.getD 0 0) == -2) (vec24At x (pos.getD 1 0) == -2)
+    (vec24At x (pos.getD 2 0) == -2) (vec24At x (pos.getD 3 0) == -2)
+    (vec24At x (pos.getD 4 0) == -2) (vec24At x (pos.getD 5 0) == -2)
+    (vec24At x (pos.getD 6 0) == -2)
+  have hagree_ne7 : ∀ i : Fin 24, i.val ≠ pos.getD 7 0 → y i = x i := by
+    intro i hne7
+    rw [hy_def i]
+    cases hct : c.testBit i.val
+    · exact (hx_zero_iff i hct).symm
+    · simp only [↓reduceIte]
+      have himem : i.val ∈ pos := (suppOf_mem (fun k => c.testBit k.val) i.val).mpr ⟨i.isLt, hct⟩
+      have hidx_lt : listIndexOf pos i.val < 8 := by rw [← hpos_len]; exact listIndexOf_lt himem
+      have hidx_ne7 : listIndexOf pos i.val ≠ 7 := by
+        intro h7
+        have hget := getD_listIndexOf himem
+        rw [h7] at hget
+        exact hne7 hget.symm
+      have hidx_lt7 : listIndexOf pos i.val < 7 := by omega
+      have hget : pos.getD (listIndexOf pos i.val) 0 = i.val := getD_listIndexOf himem
+      have htb_r : (packSign7 x pos).testBit (listIndexOf pos i.val) = (x i == -2) := by
+        unfold packSign7
+        have hcases : listIndexOf pos i.val = 0 ∨ listIndexOf pos i.val = 1 ∨ listIndexOf pos i.val = 2 ∨
+                      listIndexOf pos i.val = 3 ∨ listIndexOf pos i.val = 4 ∨ listIndexOf pos i.val = 5 ∨
+                      listIndexOf pos i.val = 6 := by omega
+        rcases hcases with hr | hr | hr | hr | hr | hr | hr
+        · rw [hr, htb7.1]; rw [hr] at hget; rw [hget]; simp [vec24At, i.isLt]
+        · rw [hr, htb7.2.1]; rw [hr] at hget; rw [hget]; simp [vec24At, i.isLt]
+        · rw [hr, htb7.2.2.1]; rw [hr] at hget; rw [hget]; simp [vec24At, i.isLt]
+        · rw [hr, htb7.2.2.2.1]; rw [hr] at hget; rw [hget]; simp [vec24At, i.isLt]
+        · rw [hr, htb7.2.2.2.2.1]; rw [hr] at hget; rw [hget]; simp [vec24At, i.isLt]
+        · rw [hr, htb7.2.2.2.2.2.1]; rw [hr] at hget; rw [hget]; simp [vec24At, i.isLt]
+        · rw [hr, htb7.2.2.2.2.2.2]; rw [hr] at hget; rw [hget]; simp [vec24At, i.isLt]
+      simp only [negBit7, hidx_lt7, ↓reduceIte, htb_r]
+      rcases hx_nz_iff i hct with h | h <;> (rw [h]; decide)
+  -- At the 8th octad position `p7 = pos.getD 7 0`, `vec24Sum y % 8 = 0 = vec24Sum x % 8` forces `y p7 = x p7`!
+  have hp7_mem : pos.getD 7 0 ∈ pos := getD_mem_of_lt (by omega)
+  have ⟨hp7_24, hp7_ct⟩ := (suppOf_mem (fun k => c.testBit k.val) (pos.getD 7 0)).mp hp7_mem
+  have hdiff_sum : vec24Sum y - vec24Sum x = y ⟨pos.getD 7 0, hp7_24⟩ - x ⟨pos.getD 7 0, hp7_24⟩ := by
+    have hsub : fin24Fold (fun acc i => acc + (y i + (-1) * x i)) 0 =
+        y ⟨pos.getD 7 0, hp7_24⟩ - x ⟨pos.getD 7 0, hp7_24⟩ := by
+      have hpt : ∀ i : Fin 24, y i + (-1) * x i =
+          if i.val = pos.getD 7 0 then y ⟨pos.getD 7 0, hp7_24⟩ - x ⟨pos.getD 7 0, hp7_24⟩ else 0 := by
+        intro i
+        by_cases h7 : i.val = pos.getD 7 0
+        · have hieq : i = ⟨pos.getD 7 0, hp7_24⟩ := Fin.ext h7
+          subst hieq; simp only [↓reduceIte]; omega
+        · simp only [h7, ↓reduceIte]; rw [hagree_ne7 i h7]; omega
+      rw [fin24Sum_congr _ _ hpt, fin24Sum_ite_val_eq (pos.getD 7 0) hp7_24]
+    rw [fin24Sum_add_fn, fin24Sum_scale] at hsub
+    change vec24Sum y + (-1) * vec24Sum x = _ at hsub
+    omega
+  have hy7 : y ⟨pos.getD 7 0, hp7_24⟩ = -2 ∨ y ⟨pos.getD 7 0, hp7_24⟩ = 2 := by
+    rw [hy_def ⟨pos.getD 7 0, hp7_24⟩]; simp only [hp7_ct, ↓reduceIte]; split <;> simp
+  have hx7 : x ⟨pos.getD 7 0, hp7_24⟩ = -2 ∨ x ⟨pos.getD 7 0, hp7_24⟩ = 2 := hx_nz_iff _ hp7_ct
+  have h7_eq : y ⟨pos.getD 7 0, hp7_24⟩ = x ⟨pos.getD 7 0, hp7_24⟩ := by
+    rcases hy7 with h1 | h1 <;> rcases hx7 with h2 | h2 <;> (rw [h1, h2] at hdiff_sum; omega)
+  funext i
+  by_cases h7 : i.val = pos.getD 7 0
+  · have hieq : i = ⟨pos.getD 7 0, hp7_24⟩ := Fin.ext h7
+    subst hieq; exact h7_eq
+  · exact hagree_ne7 i h7
+
+-- ---------- SUB-BIJECTION 3: SHAPE 31 (98,304 = 24 × 4096) ----------
+
+private def shape31Vec (idx : Fin 98304) : Vec24 :=
+  let k := idx.val / 4096
+  let c := golayEncode (idx.val % 4096)
+  fun i =>
+    if i.val = k then (if c.testBit i.val then 3 else -3)
+    else (if c.testBit i.val then -1 else 1)
+
+private def shape31InvVal (x : Vec24) : Nat :=
+  let pos := suppOf (fun i => x i == 3 || x i == -3)
+  let k := pos.getD 0 0
+  let msg := vec24Bits 1 x &&& 4095
+  k * 4096 + msg
+
+private theorem shape31Vec_bits1 (idx : Fin 98304) :
+    vec24Bits 1 (shape31Vec idx) = golayEncode (idx.val % 4096) := by
+  let c := golayEncode (idx.val % 4096)
+  have hclt : c < 16777216 := (golayEncode_props _).2.1
+  apply Nat.eq_of_testBit_eq; intro j
+  rw [vec24Bits_testBit]
+  by_cases hj : j < 24
+  · simp only [hj, ↓reduceDIte, shape31Vec]
+    split
+    · cases c.testBit j <;> decide
+    · cases c.testBit j <;> decide
+  · simp only [hj, ↓reduceDIte]
+    have hpow : 16777216 ≤ 2 ^ j := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 24 ≤ j)
+    exact (Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hclt hpow)).symm
+
+private theorem shape31Vec_spec (idx : Fin 98304) :
+    IsInLeech24 (shape31Vec idx) ∧ vec24NormSq (shape31Vec idx) = 32 ∧ LeechShape31 (shape31Vec idx) := by
+  let k := idx.val / 4096
+  have hk24 : k < 24 := by omega
+  let c := golayEncode (idx.val % 4096)
+  have hbits : vec24Bits 1 (shape31Vec idx) = c := shape31Vec_bits1 idx
+  have hgol : golayParityCheck c = true := (golayEncode_props _).1
+  have hclt : c < 16777216 := (golayEncode_props _).2.1
+  have hw := golay_parity_weight_allowed c hclt hgol
+  have hw4 : Int.ofNat (popcount24 c) % 4 = 0 := by
+    rcases hw with h | h | h | h | h <;> (rw [h]; decide)
+  have hpar : ∀ i : Fin 24, shape31Vec idx i % 2 = 1 := by
+    intro i; simp only [shape31Vec]; split <;> (split <;> decide)
+  have hsum : vec24Sum (shape31Vec idx) % 8 = 4 := by
+    have hpt : ∀ i : Fin 24, shape31Vec idx i =
+        ((1 : Int) + (-2) * (if c.testBit i.val then 1 else 0)) +
+        (if i.val = k then (if c.testBit k then 4 else -4) else 0) := by
+      intro i
+      change (if i.val = k then if c.testBit i.val then 3 else -3 else if c.testBit i.val then -1 else 1) = _
+      by_cases hik : i.val = k
+      · simp only [hik, ↓reduceIte]
+        cases c.testBit k <;> decide
+      · simp only [hik, ↓reduceIte]
+        cases c.testBit i.val <;> decide
+    change fin24Fold (fun acc i => acc + shape31Vec idx i) 0 % 8 = 4
+    rw [fin24Sum_congr _ _ hpt, fin24Sum_add_fn, fin24Sum_add_fn, fin24Sum_const,
+        fin24Sum_scale, ← popN_eq_fin24Sum c, fin24Sum_ite_val_eq k hk24]
+    cases c.testBit k <;> simp <;> omega
+  have hnsq : vec24NormSq (shape31Vec idx) = 32 := by
+    have hsq : ∀ i : Fin 24, shape31Vec idx i * shape31Vec idx i =
+        (1 : Int) + (if i.val = k then 8 else 0) := by
+      intro i
+      have hval_eq : shape31Vec idx i =
+          if i.val = k then if c.testBit i.val then 3 else -3 else if c.testBit i.val then -1 else 1 := rfl
+      rw [hval_eq]
+      by_cases hik : i.val = k
+      · simp only [hik, ↓reduceIte]
+        cases c.testBit k <;> decide
+      · simp only [hik, ↓reduceIte]
+        cases c.testBit i.val <;> decide
+    change fin24Fold (fun acc i => acc + shape31Vec idx i * shape31Vec idx i) 0 = 32
+    rw [fin24Sum_congr _ _ hsq, fin24Sum_add_fn, fin24Sum_const, fin24Sum_ite_val_eq k hk24]
+    rfl
+  have hshape : LeechShape31 (shape31Vec idx) := by
+    refine ⟨fun i => ?_, ?_⟩
+    · simp only [shape31Vec]; split <;> (split <;> simp)
+    · have hc : Int.ofNat (vec24CountAbs 3 (shape31Vec idx)) = Int.ofNat 1 := by
+        unfold vec24CountAbs; rw [fin24Count_eq_sum]
+        have hpt : ∀ i : Fin 24,
+            (if shape31Vec idx i == 3 || shape31Vec idx i == -3 then (1 : Int) else 0) =
+            (if i.val = k then 1 else 0) := by
+          intro i
+          have hval_eq : shape31Vec idx i =
+              if i.val = k then if c.testBit i.val then 3 else -3 else if c.testBit i.val then -1 else 1 := rfl
+          simp only [hval_eq]
+          by_cases hik : i.val = k
+          · simp only [hik, ↓reduceIte]
+            cases c.testBit k <;> decide
+          · simp only [hik, ↓reduceIte]
+            cases c.testBit i.val <;> decide
+        rw [fin24Sum_congr _ _ hpt, fin24Sum_ite_val_eq k hk24]
+        rfl
+      exact Int.ofNat.inj hc
+  exact ⟨⟨1, Or.inr rfl, hpar, hsum, by rw [hbits]; exact hgol⟩, hnsq, hshape⟩
+
+private theorem shape31Inv_fwd (idx : Fin 98304) : shape31InvVal (shape31Vec idx) = idx.val := by
+  let k := idx.val / 4096
+  have hk24 : k < 24 := by omega
+  have hmlt : idx.val % 4096 < 4096 := by omega
+  have hbits : vec24Bits 1 (shape31Vec idx) = golayEncode (idx.val % 4096) := shape31Vec_bits1 idx
+  have hlow : golayEncode (idx.val % 4096) &&& 4095 = idx.val % 4096 := by
+    have h1 := (golayEncode_props (idx.val % 4096)).2.2
+    have h2 : (idx.val % 4096) &&& 4095 = idx.val % 4096 := by
+      apply Nat.eq_of_testBit_eq; intro j
+      simp only [Nat.testBit_and]
+      by_cases hj : j < 12
+      · have h4095 : (4095 : Nat).testBit j = true := by
+          have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨
+                 j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 := by omega
+          rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+        simp [h4095]
+      · have hm0 : (idx.val % 4096).testBit j = false := (lt_4096_iff_hi_bits_false _).mp hmlt j (by omega)
+        simp [hm0]
+    exact h1.trans h2
+  let pred : Fin 24 → Bool := fun i => shape31Vec idx i == 3 || shape31Vec idx i == -3
+  have hlen : (suppOf pred).length = 1 := by
+    rw [suppOf_length]; exact (shape31Vec_spec idx).2.2.2
+  have hk_mem : k ∈ suppOf pred := by
+    refine (suppOf_mem pred k).mpr ⟨hk24, ?_⟩
+    have h1 : shape31Vec idx ⟨k, hk24⟩ = if (golayEncode (idx.val % 4096)).testBit k then 3 else -3 := by
+      simp [shape31Vec, k]
+    simp only [pred, h1]
+    cases (golayEncode (idx.val % 4096)).testBit k <;> decide
+  have hpos : suppOf pred = [k] := by
+    match h : suppOf pred, hlen with
+    | [u], _ =>
+      rw [h] at hk_mem
+      simp only [List.mem_singleton] at hk_mem
+      subst hk_mem; rfl
+  unfold shape31InvVal
+  change (suppOf pred).getD 0 0 * 4096 + (vec24Bits 1 (shape31Vec idx) &&& 4095) = idx.val
+  rw [hpos, hbits, hlow]
+  simp only [List.getD_cons_zero]
+  omega
+
+private theorem shape31Fwd_inv (x : Vec24) (hx : IsInLeech24 x) (h31 : LeechShape31 x) :
+    ∃ hlt : shape31InvVal x < 98304, shape31Vec ⟨shape31InvVal x, hlt⟩ = x := by
+  have hgol : golayParityCheck (vec24Bits 1 x) = true := by
+    rcases hx with ⟨m, hm, hpar, _, hg⟩
+    have h0 : x ⟨0, by decide⟩ % 2 = 1 := by
+      rcases h31.1 ⟨0, by decide⟩ with h | h | h | h <;> (rw [h]; decide)
+    have hm1 : m = 1 := by have := hpar ⟨0, by decide⟩; omega
+    subst hm1; exact hg
+  let c := vec24Bits 1 x
+  let msg := c &&& 4095
+  have hce : c = golayEncode msg := (golay_parity_equiv_encode c (vec24Bits_lt 1 x)).mp hgol
+  have hmlt : msg < 4096 := by have := Nat.and_le_right (n := c) (m := 4095); omega
+  let pred : Fin 24 → Bool := fun i => x i == 3 || x i == -3
+  have hlen : (suppOf pred).length = 1 := by rw [suppOf_length]; exact h31.2
+  match hpos : suppOf pred, hlen with
+  | [k], _ =>
+    have hk_mem : k ∈ suppOf pred := by rw [hpos]; simp
+    have ⟨hk24, hpk⟩ := (suppOf_mem pred k).mp hk_mem
+    have hinv_eq : shape31InvVal x = k * 4096 + msg := by
+      unfold shape31InvVal
+      change (suppOf pred).getD 0 0 * 4096 + msg = k * 4096 + msg
+      rw [hpos]; rfl
+    have hlt : shape31InvVal x < 98304 := by rw [hinv_eq]; omega
+    refine ⟨hlt, ?_⟩
+    funext i
+    simp only [shape31Vec]
+    have hdiv : shape31InvVal x / 4096 = k := by rw [hinv_eq]; omega
+    have hmod : shape31InvVal x % 4096 = msg := by rw [hinv_eq]; omega
+    rw [hdiv, hmod, ← hce]
+    have hbi := vec24Bits_testBit 1 x i.val
+    simp only [i.isLt, ↓reduceDIte] at hbi
+    change (if i.val = k then if c.testBit i.val then 3 else -3 else if c.testBit i.val then -1 else 1) = x i
+    rw [show c.testBit i.val = (((x i - 1) / 2) % 2 == 1) from hbi]
+    by_cases hik : i.val = k
+    · simp only [hik, ↓reduceIte]
+      have hieq : i = ⟨k, hk24⟩ := Fin.ext hik
+      subst hieq
+      rcases h31.1 ⟨k, hk24⟩ with h | h | h | h
+      · rw [h]; decide
+      · dsimp only [pred] at hpk; rw [h] at hpk; simp at hpk
+      · dsimp only [pred] at hpk; rw [h] at hpk; simp at hpk
+      · rw [h]; decide
+    · simp only [hik, ↓reduceIte]
+      have hnot : i.val ∉ suppOf pred := by rw [hpos]; simp [hik]
+      rcases h31.1 i with h | h | h | h
+      · exfalso; exact hnot ((suppOf_mem pred i.val).mpr ⟨i.isLt, by simp [pred, h]⟩)
+      · rw [h]; decide
+      · rw [h]; decide
+      · exfalso; exact hnot ((suppOf_mem pred i.val).mpr ⟨i.isLt, by simp [pred, h]⟩)
+
+-- ---------- SHAPE DISJOINTNESS & MASTER BIJECTION `Fin 196560 ≃ LeechMinVec` ----------
+
+private theorem countAbs_zero_of_all_ne (x : Vec24) (k : Int) (h : ∀ i : Fin 24, x i ≠ k ∧ x i ≠ -k) :
+    vec24CountAbs k x = 0 := by
+  have hc : Int.ofNat (vec24CountAbs k x) = Int.ofNat 0 := by
+    unfold vec24CountAbs; rw [fin24Count_eq_sum]
+    have hpt : ∀ i : Fin 24, (if x i == k || x i == -k then (1 : Int) else 0) = 0 := by
+      intro i
+      have ⟨h1, h2⟩ := h i
+      simp [beq_eq_false_iff_ne.mpr h1, beq_eq_false_iff_ne.mpr h2]
+    rw [fin24Sum_congr _ _ hpt, fin24Sum_const]; decide
+  exact Int.ofNat.inj hc
+
+/-- **Constructive 196,560-Element Kissing-Number Bijection for the 24D Conway Leech Lattice (`v1.3.0`):**
+    There exist explicit inverse functions `f : Fin 196560 → LeechMinVec` and `g : LeechMinVec → Fin 196560`
+    between `Fin 196560` and `{ x ∈ sqrt(8) * Lambda_24 : ‖x‖² = 32 }` proving `g (f i) = i` and `f (g x) = x`!
+    This upgrades Conway's 3-shape classification + arithmetic sum into an exact machine-checked bijection
+    directly on the actual 24-dimensional lattice `sqrt(8) * Lambda_24 ⊂ Z^24`. -/
+theorem leech24_minimal_shell_card_196560 :
+    ∃ (f : Fin 196560 → LeechMinVec) (g : LeechMinVec → Fin 196560),
+      (∀ i : Fin 196560, g (f i) = i) ∧ (∀ x : LeechMinVec, f (g x) = x) := by
+  let f : Fin 196560 → LeechMinVec := fun i =>
+    if h1 : i.val < 1104 then
+      let s := shape42Vec_spec ⟨i.val, h1⟩
+      ⟨shape42Vec ⟨i.val, h1⟩, s.1, s.2.1⟩
+    else if h2 : i.val < 98256 then
+      let s := shape28Vec_spec ⟨i.val - 1104, by omega⟩
+      ⟨shape28Vec ⟨i.val - 1104, by omega⟩, s.1, s.2.1⟩
+    else
+      let s := shape31Vec_spec ⟨i.val - 98256, by omega⟩
+      ⟨shape31Vec ⟨i.val - 98256, by omega⟩, s.1, s.2.1⟩
+  let g : LeechMinVec → Fin 196560 := fun x =>
+    if h4 : vec24CountAbs 4 x.val = 2 then
+      if hlt : shape42InvVal x.val < 1104 then ⟨shape42InvVal x.val, by omega⟩ else ⟨0, by decide⟩
+    else if h2 : vec24CountAbs 2 x.val = 8 then
+      if hlt : shape28InvVal x.val < 97152 then ⟨1104 + shape28InvVal x.val, by omega⟩ else ⟨0, by decide⟩
+    else
+      if hlt : shape31InvVal x.val < 98304 then ⟨98256 + shape31InvVal x.val, by omega⟩ else ⟨0, by decide⟩
+  refine ⟨f, g, ?_, ?_⟩
+  · intro i
+    apply Fin.ext
+    by_cases h1 : i.val < 1104
+    · have hs := (shape42Vec_spec ⟨i.val, h1⟩).2.2
+      have hinv := shape42Inv_fwd ⟨i.val, h1⟩
+      simp only [f, g, h1, ↓reduceDIte, hs.2, hinv]
+    · by_cases h2 : i.val < 98256
+      · have hs := (shape28Vec_spec ⟨i.val - 1104, by omega⟩).2.2
+        have h4 : vec24CountAbs 4 (shape28Vec ⟨i.val - 1104, by omega⟩) = 0 :=
+          countAbs_zero_of_all_ne _ 4 (fun k => by rcases hs.1 k with h | h | h <;> rw [h] <;> decide)
+        have hinv := shape28Inv_fwd ⟨i.val - 1104, by omega⟩
+        have hlt' : i.val - 1104 < 97152 := by omega
+        simp only [f, g, h1, h2, ↓reduceDIte, h4, show (0 : Nat) ≠ 2 by decide, hs.2.1, hinv, hlt']
+        omega
+      · have hs := (shape31Vec_spec ⟨i.val - 98256, by omega⟩).2.2
+        have h4 : vec24CountAbs 4 (shape31Vec ⟨i.val - 98256, by omega⟩) = 0 :=
+          countAbs_zero_of_all_ne _ 4 (fun k => by rcases hs.1 k with h | h | h | h <;> rw [h] <;> decide)
+        have h2c : vec24CountAbs 2 (shape31Vec ⟨i.val - 98256, by omega⟩) = 0 :=
+          countAbs_zero_of_all_ne _ 2 (fun k => by rcases hs.1 k with h | h | h | h <;> rw [h] <;> decide)
+        have hinv := shape31Inv_fwd ⟨i.val - 98256, by omega⟩
+        have hlt' : i.val - 98256 < 98304 := by omega
+        simp only [f, g, h1, h2, ↓reduceDIte, h4, h2c, show (0 : Nat) ≠ 2 by decide, show (0 : Nat) ≠ 8 by decide, hinv, hlt']
+        omega
+  · intro x
+    apply Subtype.ext
+    rcases leech24_minimal_shell_three_shapes x.val x.property.1 x.property.2 with h42 | h28 | h31
+    · have ⟨hlt, heq⟩ := shape42Fwd_inv x.val h42
+      simp only [g, h42.2, ↓reduceDIte, hlt, f]
+      exact heq
+    · have h4 : vec24CountAbs 4 x.val = 0 :=
+        countAbs_zero_of_all_ne _ 4 (fun k => by rcases h28.1 k with h | h | h <;> rw [h] <;> decide)
+      have ⟨hlt, heq⟩ := shape28Fwd_inv x.val x.property.1 h28
+      have hge : ¬ (1104 + shape28InvVal x.val < 1104) := by omega
+      have hlt2 : 1104 + shape28InvVal x.val < 98256 := by omega
+      simp only [g, h4, show (0 : Nat) ≠ 2 by decide, h28.2.1, ↓reduceDIte, hlt, f, hge, hlt2]
+      simpa [Nat.add_sub_cancel_left] using heq
+    · have h4 : vec24CountAbs 4 x.val = 0 :=
+        countAbs_zero_of_all_ne _ 4 (fun k => by rcases h31.1 k with h | h | h | h <;> rw [h] <;> decide)
+      have h2 : vec24CountAbs 2 x.val = 0 :=
+        countAbs_zero_of_all_ne _ 2 (fun k => by rcases h31.1 k with h | h | h | h <;> rw [h] <;> decide)
+      have ⟨hlt, heq⟩ := shape31Fwd_inv x.val x.property.1 h31
+      have hge1 : ¬ (98256 + shape31InvVal x.val < 1104) := by omega
+      have hge2 : ¬ (98256 + shape31InvVal x.val < 98256) := by omega
+      simp only [g, h4, h2, show (0 : Nat) ≠ 2 by decide, show (0 : Nat) ≠ 8 by decide, ↓reduceDIte, hlt, f, hge1, hge2]
+      simpa [Nat.add_sub_cancel_left] using heq
 
 end
 

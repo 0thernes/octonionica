@@ -168,6 +168,16 @@ def strip_lean_comments_and_strings(text: str) -> str:
         elif text[i] == '"':
             in_str = True
             i += 1
+        elif text[i] == "'" and i + 2 < n:
+            # Handle Lean char literals like '"' or '\'' without desyncing string state,
+            # while leaving identifier primes like `x'` untouched.
+            if text[i + 1] == "\\" and i + 3 < n and text[i + 3] == "'":
+                i += 4
+            elif text[i + 1] != "'" and text[i + 2] == "'" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+                i += 3
+            else:
+                out.append(text[i])
+                i += 1
         else:
             out.append(text[i])
             i += 1
@@ -210,9 +220,37 @@ def verify_all_pillars() -> dict:
                    oct_mul(oct_basis(1), oct_mul(oct_basis(2), oct_basis(3)))) == oct_smul(-2, oct_basis(6))
     sed_prod = sed_mul((oct_basis(1), oct_basis(2)), (oct_basis(3), oct_basis(6)))
     assert sed_prod == ([0] * 8, [0] * 8)
+    # Pillar I v1.3.0: exact 4D unimodular annihilator basis ker(L_{e1+e10})
+    ann_basis = [
+        (oct_smul(-1, oct_basis(6)), oct_basis(3)),
+        (oct_basis(7), oct_basis(5)),
+        (oct_basis(3), oct_basis(6)),
+        (oct_smul(-1, oct_basis(5)), oct_basis(7)),
+    ]
+    for bv in ann_basis:
+        assert sed_mul((oct_basis(1), oct_basis(2)), bv) == ([0] * 8, [0] * 8)
+    for _ in range(25):
+        cs = [rng.randint(-4, 4) for _ in range(4)]
+        comb_lo = [sum(cs[k] * ann_basis[k][0][i] for k in range(4)) for i in range(8)]
+        comb_hi = [sum(cs[k] * ann_basis[k][1][i] for k in range(4)) for i in range(8)]
+        assert sed_mul((oct_basis(1), oct_basis(2)), (comb_lo, comb_hi)) == ([0] * 8, [0] * 8)
 
-    # Pillar II: G2 & S^6 Nijenhuis (50 random tangent pairs)
+    # Pillar II: G2 & S^6 Nijenhuis (50 random tangent pairs) + Harvey-Lawson G2 calibration identity
     for _ in range(50):
+        u_hl = [rng.randint(-4, 4) for _ in range(7)]
+        v_hl = [rng.randint(-4, 4) for _ in range(7)]
+        w_hl = [rng.randint(-4, 4) for _ in range(7)]
+        du, dv, dw = v7_dot(u_hl, u_hl), v7_dot(v_hl, v_hl), v7_dot(w_hl, w_hl)
+        duv, dvw, dwu = v7_dot(u_hl, v_hl), v7_dot(v_hl, w_hl), v7_dot(w_hl, u_hl)
+        gram_det = du * dv * dw + 2 * duv * dvw * dwu - du * dvw * dvw - dv * dwu * dwu - dw * duv * duv
+        phi3 = v7_dot(v7_cross(u_hl, v_hl), w_hl)
+        assoc_im = oct_sub(
+            oct_mul(oct_mul([0] + u_hl, [0] + v_hl), [0] + w_hl),
+            oct_mul([0] + u_hl, oct_mul([0] + v_hl, [0] + w_hl)),
+        )[1:]
+        assert 4 * gram_det == 4 * phi3 * phi3 + v7_dot(assoc_im, assoc_im)
+        assert phi3 * phi3 <= gram_det
+
         p = [rng.randint(-3, 3) for _ in range(7)]
         if v7_dot(p, p) == 0:
             p[0] = 1
@@ -284,6 +322,19 @@ def verify_all_pillars() -> dict:
         assert tau[n] != 0
         assert (tau[n] - s11) % 691 == 0
     assert tau[12] == -370944
+    # Pillar IV v1.3.0: exact integer Deligne bound tau(p)^2 <= 4 * p^11 for primes p <= 60
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59):
+        assert tau[p] * tau[p] <= 4 * (p ** 11)
+    # Pillar IV v1.3.0: exact 3-shape Leech minimal shell check
+    v42 = [4, 4] + [0] * 22
+    v28 = [2 if (rows[1] >> i) & 1 else 0 for i in range(24)]
+    v31 = [-3] + [1] * 23
+    for vec, m_par in ((v42, 0), (v28, 0), (v31, 1)):
+        assert sum(x * x for x in vec) == 32
+        assert all(x % 2 == m_par for x in vec)
+        assert sum(vec) % 8 == 4 * m_par
+        bits = sum((1 << i) for i, x in enumerate(vec) if ((x - m_par) // 2) % 2 == 1)
+        assert all((bits & r).bit_count() % 2 == 0 for r in rows)
 
     # Pillar V: Fibonacci Anyons trace growth & Galois conjugate
     c_prev, c_curr = (2, 0), (1, 1)
@@ -300,6 +351,7 @@ def verify_all_pillars() -> dict:
     while q:
         x, y, z = q.pop(0)
         assert x * x + y * y + z * z == 3 * x * y * z
+        assert math.gcd(x, y) == 1 and math.gcd(y, z) == 1 and math.gcd(x, z) == 1
         assert x % 3 != 0 and y % 3 != 0 and z % 3 != 0
         assert x % 4 != 3 and y % 4 != 3 and z % 4 != 3
         if z in by_max:
@@ -310,6 +362,11 @@ def verify_all_pillars() -> dict:
             if s[2] > z and s[2] <= 10 ** 9 and s not in seen:
                 seen.add(s)
                 q.append(s)
+    # Pillar VI v1.3.0: exact Hurwitz golden norm barrier |(2p-q)^2 - 5 q^2| >= 4 for (p,q) != (0,0)
+    for p_h in range(-12, 13):
+        for q_h in range(-12, 13):
+            if p_h != 0 or q_h != 0:
+                assert abs((2 * p_h - q_h) ** 2 - 5 * q_h * q_h) >= 4
 
     lean_scan = audit_lean_forbidden_tokens()
     return {

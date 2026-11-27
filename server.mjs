@@ -11,9 +11,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const APP_VERSION = (() => {
   try {
-    return fs.readFileSync(path.join(__dirname, "VERSION"), "utf8").trim() || "1.2.0";
+    return fs.readFileSync(path.join(__dirname, "VERSION"), "utf8").trim() || "1.3.0";
   } catch {
-    return "1.2.0";
+    return "1.3.0";
   }
 })();
 
@@ -190,4 +190,11 @@ if (isMain) {
     const boundPort = typeof addr === "object" && addr ? addr.port : port;
     logLine("info", "server_listening", { url: `http://${host}:${boundPort}/`, healthz: `http://${host}:${boundPort}/healthz` });
   });
+  const shutdown = (signal) => {
+    logLine("info", "server_shutdown", { signal });
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 2000).unref();
+  };
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
 }

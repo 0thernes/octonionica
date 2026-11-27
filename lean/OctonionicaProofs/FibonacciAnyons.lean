@@ -271,6 +271,59 @@ theorem fib_braid_word_infinite_order (k : Nat) (hk : 1 ≤ k) :
   have hgrow := (fib_conj_trace_strict_growth k hk).2.1
   omega
 
+/-- Complex conjugation `z ↦ z^{-1}` on `Z[zeta_10]` is an involutive ring automorphism fixing `Z[phi]`. -/
+theorem cyc10_conj_involution_hom (x y : Cyc10) (g : Golden) :
+    Cyc10.conj (Cyc10.conj x) = x ∧
+    Cyc10.conj (Cyc10.add x y) = Cyc10.add (Cyc10.conj x) (Cyc10.conj y) ∧
+    Cyc10.conj (Cyc10.mul x y) = Cyc10.mul (Cyc10.conj x) (Cyc10.conj y) ∧
+    Cyc10.conj (Cyc10.ofGolden g) = Cyc10.ofGolden g := by
+  cases x; cases y; cases g
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    (simp only [Cyc10.conj, Cyc10.add, Cyc10.mul, Cyc10.ofGolden, Cyc10.mk.injEq];
+     exact ⟨by grind, by grind, by grind, by grind⟩)
+
+private theorem mat2Dag_mul_cyc (A B : Mat2 Cyc10) :
+    mat2DagCyc (mat2MulCyc A B) = mat2MulCyc (mat2DagCyc B) (mat2DagCyc A) := by
+  unfold mat2DagCyc mat2MulCyc
+  have hadd := fun p q => (cyc10_conj_involution_hom p q Golden.zero).2.1
+  have hmul := fun p q => (cyc10_conj_involution_hom p q Golden.zero).2.2.1
+  have hcm : ∀ p q r s : Cyc10,
+      Cyc10.add (Cyc10.mul p q) (Cyc10.mul r s) = Cyc10.add (Cyc10.mul q p) (Cyc10.mul s r) := fun p q r s => by
+    rw [cyc_mul_comm p q, cyc_mul_comm r s]
+  simp only [hadd, hmul, Mat2.mk.injEq]
+  exact ⟨hcm _ _ _ _, hcm _ _ _ _, hcm _ _ _ _, hcm _ _ _ _⟩
+
+/-- **Exact Algebraic `U(2)` Unitarity of Fibonacci Anyon Braiding over `Z[zeta_10]` (`v1.3.0`):**
+    With respect to the exact positive-definite Hermitian metric `H = diag(1, φ^{-1})`,
+    `F`, `R`, `σ_1`, `σ_2`, and `W = σ_1 σ_2^{-1}` satisfy `M^* H M = H` with ZERO axioms,
+    and every power `W^k` (`k ∈ N`) preserves `H` identically! -/
+theorem fib_braid_generators_unitary :
+    mat2MulCyc (mat2MulCyc (mat2DagCyc fibF) fibMetricH) fibF = fibMetricH ∧
+    mat2MulCyc (mat2MulCyc (mat2DagCyc fibR) fibMetricH) fibR = fibMetricH ∧
+    mat2MulCyc (mat2MulCyc (mat2DagCyc fibSigma1) fibMetricH) fibSigma1 = fibMetricH ∧
+    mat2MulCyc (mat2MulCyc (mat2DagCyc fibSigma2) fibMetricH) fibSigma2 = fibMetricH ∧
+    mat2MulCyc (mat2MulCyc (mat2DagCyc fibWordW) fibMetricH) fibWordW = fibMetricH := by
+  refine ⟨by decide, ?_, ?_, ?_, ?_⟩
+  · rw [fibR_val]; decide
+  · unfold fibSigma1; rw [fibR_val]; decide
+  · rw [fibSigma2_val]; decide
+  · rw [fibWordW_val]; decide
+
+theorem fib_wordW_pow_unitary (k : Nat) :
+    mat2MulCyc (mat2MulCyc (mat2DagCyc (mat2PowCyc fibWordW k)) fibMetricH) (mat2PowCyc fibWordW k) =
+      fibMetricH := by
+  induction k with
+  | zero => decide
+  | succ m ih =>
+    simp only [mat2PowCyc]
+    rw [mat2Dag_mul_cyc]
+    rw [mat2_mul_assoc_cyc (mat2DagCyc fibWordW) (mat2DagCyc (mat2PowCyc fibWordW m)) fibMetricH]
+    rw [mat2_mul_assoc_cyc (mat2DagCyc fibWordW) _ (mat2MulCyc (mat2PowCyc fibWordW m) fibWordW)]
+    rw [← mat2_mul_assoc_cyc (mat2MulCyc (mat2DagCyc (mat2PowCyc fibWordW m)) fibMetricH) (mat2PowCyc fibWordW m) fibWordW]
+    rw [ih]
+    rw [← mat2_mul_assoc_cyc (mat2DagCyc fibWordW) fibMetricH fibWordW]
+    exact fib_braid_generators_unitary.2.2.2.2
+
 end
 
 end Octonionica.FibonacciAnyons
