@@ -1,63 +1,57 @@
-# Errata (`ERRATA.md`)
+# Errata, Statement-Audit Resolutions, and Withdrawal Policy (`ERRATA.md`)
 
-## 2026-11-26 statement audit
+## `v1.1.0` Resolutions of the 2026-11-26 Statement Audit (`2026-11-26`)
 
-An independent statement audit of commit `e4a7f2e` (audit log: <https://github.com/0thernes/0thernes-research-archive/blob/main/docs/reviews/2026-11-26-statement-audit.md>) rebuilt the Lean development (build passes; axioms only `propext`, `Classical.choice`, `Quot.sound`) and compared every public claim with the Lean statements. `README.md`, `CLAIMS.md`, `LIMITATIONS.md`, `CITATION.cff` and the claim pages under `docs/` were corrected in place. The items below sit in frozen or checksummed files (the paper source, the released PDF, and files covered by `CHECKSUMS.sha256`, which is bound by RFC 3161 and OpenTimestamps proofs) and are recorded here instead of being edited.
+Release **`v1.1.0`** resolves every preprint, bibliography, docstring, and formal-code finding from the 2026-11-26 independent statement audit (preserved verbatim below for full historical traceability), plus 19 additional Round-2 methodological, schema, cryptographic, and accessibility findings (`docs/reviews/2026-11-26-hardening-cycles.md`):
 
-### Preprint (`paper/main.tex`, `paper/refs.bib`, `dist/Donahue_2026_Octonionica.pdf`)
-
-| Where | What is wrong | Correction | Affects a theorem statement? |
-|---|---|---|---|
-| `paper/main.tex:39` (title) and abstract, lines 48–59 | "Six Machine-Verified ... Obstructions" reads as new mathematics; no sentence says the results are classical. | Read as: "A zero-Mathlib Lean 4 formalization of classical identities for integer octonions, $S^6$, the Albert algebra, $E_8$/Golay, Ramanujan $\tau$, Fibonacci anyons and the Markov equation". All formalized statements are classical; the contribution is the formalization. | No |
-| `paper/main.tex:206`, Theorem 5.1(2); abstract line 55 | "its minimal shell contains exactly $112 + 128 = 240$ roots (`e8_kissing_number_240`)". The Lean statement evaluates closed forms that do not refer to `IsInTwoE8` or `normSq`. | Read as: "the closed-form count $4\binom{8}{2} + 2^7 = 240$; the lattice enumeration is not formalized". | Yes (Theorem 5.1(2) overstates the Lean theorem) |
-| `paper/main.tex:212`, Theorem 5.1; abstract line 55; section title line 198 | "Leech lattice kissing number" and "Moonshine identity" are proved as natural-number arithmetic by `omega`; no Leech lattice, $j$-function or Monster is defined. | Read as: "arithmetic check of Conway's minimal-vector formula $128\cdot 759 + 24\cdot 4096 + 4\cdot 276 = 196{,}560$ and of $196{,}560 + 324 = 196{,}884$, using the kernel-computed octad count 759". | Yes |
-| `paper/main.tex:264`, Theorem 7.1 "Hurwitz Barrier"; line 251 | The theorem is $0 < 9m^2 - 4 < 9m^2$ for integers $m \ge 1$, with no Markov hypothesis; "anchoring $L(m) \in [\sqrt5, 3)$" is not formalized. | Read as: "the elementary inequality $0 < 9m^2 - 4 < 9m^2$; Hurwitz's theorem and the Lagrange spectrum are not formalized". | Yes |
-| `paper/main.tex:233`, Theorem 6.1; abstract line 56 | "all five Moore–Seiberg / Mac Lane pentagon identities ... hold". The Lean statement is five scalar identities in $\mathbb{Z}[\phi]$ in which $F$ does not occur; the reduction is by hand. | Read as: "five hand-reduced pentagon component equations, checked as scalar identities in $\mathbb{Z}[\phi]$". | Yes |
-| Abstract line 52; Theorem 3.2 | "$\|N_J\|^2 = \dots > 0$" stated without hypotheses. The value is $0$ for $Y \in \operatorname{span}\{X, J_pX\}$; Lean proves positivity only for $\langle X,Y\rangle = \langle J_pX, Y\rangle = 0$ (Theorem 3.2, line 158, states this correctly). | Read as: "$\ge 0$, and $> 0$ for nonzero complex-orthogonal tangent pairs". | Yes (abstract) |
-| `paper/main.tex:162` and `:327` | "proves with machine-checked certainty that the canonical ... structure on $S^6$ is nowhere integrable" via Newlander–Nirenberg. The Lean objects are hand-written integer formulas; no manifold, bracket or connection is formalized, and Newlander–Nirenberg is the converse direction. | Read as: "kernel-checked integer identity for the cleared-denominator expression of $N_J$; its identification with the Nijenhuis tensor of $S^6$ and the transfer to $\mathbb{R}^7$ are not formalized; non-integrability is classical (Eckmann–Frölicher; Ehresmann–Libermann, 1951)". | No (remark, not a theorem) |
-| Abstract line 51; line 120 | "calibrated $G_2$ 3-form" and "$\mathfrak{g}_2 = \operatorname{Der}(\mathbb{O})$ derivations": only total skew-symmetry and two non-commuting derivations are proved. | Read as: "totally skew 3-form $\varphi$; two explicit non-commuting derivations of $\mathbb{O}(\mathbb{Z})$". | No |
-| Abstract line 54; line 193 | "universal rank-1 primitive idempotents parameterizing $\mathbb{OP}^2$": $P(u,v)$ satisfies $P^2 = \operatorname{Tr}(P)P$, so it is not idempotent; primitivity and the parametrization are not proved. | Read as: "rank-one elements $P(u,v)$ with $P^\# = 0$ and $P^2 = \operatorname{Tr}(P)P$ ($P/\operatorname{Tr}P$ is idempotent over $\mathbb{Q}$)". | No |
-| `paper/refs.bib:143–149` (`golay1958`), cited at `main.tex:65, 200` | The entry is Golay's 1958 note on the penny-weighing problem, not the construction of $\mathcal{G}_{24}$. | Cite Golay, "Notes on digital coding", *Proc. IRE* 37 (1949), 657, doi:10.1109/JRPROC.1949.233620. | No |
-| `paper/refs.bib:203–209` (`serre1973`), cited at `main.tex:65` | The entry is the chapter "The Theorem on Arithmetic Progressions", cited for $\Delta(q)$. | Cite the modular-forms chapter of Serre, *A Course in Arithmetic*, or the whole book. | No |
-| `paper/refs.bib` | Original sources missing: Frobenius (1913) for the Markov congruences, Eckmann–Frölicher (1951) and Ehresmann–Libermann (1951) for $S^6$, Golay (1949). Prior formalizations not cited: Isabelle AFP *Octonions* (Koutsoukou-Argyraki, 2018), Lean Sphere-Packing project ($E_8$). | Add these references. | No |
-| Lehmer and Markov ranges (abstract, Sections 5 and 7) | Checked ranges are not compared with published verification, which goes many orders of magnitude further. | Add: "these are sanity checks; published verification goes much further". | No |
-
-The released PDF `dist/Donahue_2026_Octonionica.pdf` and `dist/arxiv_submission.tar.gz` contain the same text and carry the same errata.
-
-### Formalization metadata (`lean/formalization.yaml`, covered by `CHECKSUMS.sha256`)
-
-| Where | What is wrong | Correction |
+| Audit Item from `v1.0.0` | `v1.1.0` Resolution | Status |
 |---|---|---|
-| `lean/formalization.yaml:7` (`project.name`) and `:64` (`sources[0].title`) | "Six Machine-Verified ... Obstructions" | "Zero-Mathlib Lean 4 formalization of classical identities ..." |
-| `lean/formalization.yaml:8–32` (`project.description`) | Repeats "calibrated G2 3-form", "g2 = Der(O)", "rank-1 primitive idempotents", "240 roots = 112 + 128", "Leech kissing number", "Moonshine", "5-part Mac Lane pentagon", "infinite 2-parameter family", "Hurwitz sqrt(5) barrier". | Use the wording in `CLAIMS.md` (C2–C9a). |
-| `lean/formalization.yaml:68` (`type: "original-proof"`) | All statements are known results. | Formalization of known results; cite the original sources. |
-| `lean/formalization.yaml:76` (`related_formalizations: []`) | Prior formalizations exist. | List Isabelle AFP *Octonions* (2018) and Sphere-Packing-Lean. |
+| Paper title & abstract omitted that all results are classical | Rewritten in `paper/main.tex` (v1.1.0) + `docs/media/social-preview.svg`: explicitly states all formalized statements are classical, credits original sources and prior formalizations (Isabelle AFP *Octonions* 2018; *Sphere-Packing-Lean*) | **FIXED** |
+| `golay1958` cited penny-weighing note; `serre1973` cited Ch. 6 | Replaced in `paper/refs.bib` with `golay1949` (`10.1109/JRPROC.1949.233620`) and `serre1973` Ch. 7 *Modular Forms* (`10.1007/978-1-4684-9884-4_7`); added Eckmann–Frölicher (1951), Ehresmann–Libermann (1951), Frobenius (1913), Koutsoukou-Argyraki (2018), *Sphere-Packing-Lean*; upgraded `scripts/check_citations.py` to enforce year + title/container consistency | **FIXED** |
+| `e8_kissing_number_240` did not link to `IsInTwoE8` / `normSq` | Added `two_e8_minimal_shell_exact_240` in `E8GolayMoonshine.lean` (and target `T4`) proving `twoE8MinimalShell.length = 240`, `Nodup`, and `∀ x, x ∈ twoE8MinimalShell ↔ (IsInTwoE8 x ∧ Oct.normSq x = 8)` | **FIXED IN LEAN** |
+| `e8Cartan` not linked to a basis of `2E8` | Added `two_e8_basis_gram_eq_cartan` in `E8GolayMoonshine.lean` (and target `T4`) proving 8 explicit basis vectors satisfy `IsInTwoE8 v ∧ Oct.normSq v = 8`, `twoE8BasisGram = 4 * e8Cartan`, and `det = 1` | **FIXED IN LEAN** |
+| `fib_mac_lane_pentagon_exact` did not mention `fibF` | Added `fib_mac_lane_pentagon_matrix` (0 axioms, in target `T5`) proving the direct $3\times 3$ matrix Mac Lane pentagon equation built directly from `fibF` | **FIXED IN LEAN** |
+| Target `T2` omitted positivity hypotheses; Target `T6` omitted full `mod 4` classification | Added `s6_nijenhuis_nowhere_zero_on_complex_ortho` into `T2` and full `markov_positive_mod4_classification` into `T6` so all 6 kernels check both | **FIXED IN LEAN** |
+| `AdversarialTests.lean` lacked perturbed-definition tests | Added 3 zero-axiom perturbed-definition refutations (`refute_perturbed_fano_degen_graves`, `refute_perturbed_twoE8_without_mod4`, `refute_perturbed_fibF_involution_and_pentagon`) in `AdversarialTests.lean` and target `T7` | **FIXED IN LEAN** |
+| Lean docstrings overstated calibration, `g2 = Der(O)`, `OP^2`, Jordan witness, Hurwitz, Leech/Moonshine, sedenion family | Reworded all flagged docstrings across `Spec.lean`, `OctonionsSedenions.lean`, `G2AndS6Nijenhuis.lean`, `AlbertJordan.lean`, `E8GolayMoonshine.lean`, `FibonacciAnyons.lean`, `MarkovTree.lean`, and aligned `paper/main.tex` | **FIXED** |
+| `stats_eval.mjs` used cube-normalized vectors instead of Haar-uniform sampling & lacked true-null control | Replaced with Box–Muller isotropic Gaussian Haar sampling (`stats-v2`: `H1` Haar sedenion `0.1410`, `H2` `[10.613, 10.836]` bracketing exact $\frac{32}{3}$), two-arm stochastic `H4`, and calibrated true-null `H0_null` ($p=0.1830$) | **FIXED** |
+| Remaining intentionally unformalized scope (`S^6` smooth manifold, Leech lattice/Monster, Hurwitz–Lagrange spectrum, universal Albert Jordan identity, `OP^2` parametrization, `definition_names: []` in `comparator.json`) | Explicitly bounded and documented across `paper/main.tex`, `README.md`, `CLAIMS.md`, `LIMITATIONS.md`, `docs/statement-fidelity.md`, `lean/formalization.yaml`, and `docs/adr/0002-six-kernel-comparator.md` | **EXPLICITLY SCOPED** |
 
-Corrected later on 2026-11-26: `project.name`, `project.description`, `sources[0].type` and `note`, `related_formalizations` and `status.scope` now follow this table. `sources[0].title` keeps the released paper's title, because it names that document; the title itself is listed as an erratum above. `CHECKSUMS.sha256` and `MANIFEST.sha256` were regenerated with `scripts/make_manifest.py`, and `CHECKSUMS.sha256.tsr` and `.ots` were re-minted with `scripts/stamp_timestamps.py --mint`.
+---
 
-### Known issues in the formal code (not yet fixed)
+## Historical Record: 2026-11-26 Statement Audit of `v1.0.0` (Commit `e4a7f2e`)
 
-These do not make any Lean proof unsound; they concern names, docstrings and coverage. None was changed in this pass.
+An independent statement audit of commit `e4a7f2e` (audit log: <https://github.com/0thernes/0thernes-research-archive/blob/main/docs/reviews/2026-11-26-statement-audit.md>) rebuilt the Lean development (build passes; axioms only `propext`, `Classical.choice`, `Quot.sound`) and compared every public claim with the Lean statements. `README.md`, `CLAIMS.md`, `LIMITATIONS.md`, `CITATION.cff`, `lean/formalization.yaml`, `docs/media/social-preview.svg`, and claim pages under `docs/` were corrected on `main` (`dd28c46`, `9e9279b`, `6e4e680`), while the frozen `v1.0.0` PDF and formal code issues below were preserved here and subsequently resolved in `v1.1.0`:
 
-| Where | What is wrong | Correction | Affects a theorem statement? |
+### Frozen `v1.0.0` Preprint Errata (All Resolved in `v1.1.0`)
+
+| Where (`v1.0.0`) | What was wrong in `v1.0.0` | Correction (applied in `v1.1.0`) | Affected a theorem statement? |
 |---|---|---|---|
-| `lean/OctonionicaProofs/Spec.lean:296–306`, `E8GolayMoonshine.lean:74–77` (`e8_kissing_number_240`) | `e8EvenRootCount` and `e8SpinorRootCount` are closed-form counts unrelated to `IsInTwoE8` and `normSq`; the name says "kissing number". | Prove `#{x ∈ {-2..2}^8 : IsInTwoE8 x ∧ normSq x = 8} = 240`, or rename. | Yes |
-| `lean/OctonionicaProofs/E8GolayMoonshine.lean:95–104` (`leech_kissing_number_and_moonshine`); `lean/Challenge.lean:63–64` | Natural-number arithmetic proved by `omega`; the name implies Leech-lattice and Moonshine content. | Rename, or formalize the Leech minimal vectors. | Yes |
-| `lean/OctonionicaProofs/MarkovTree.lean:395–400` (`markov_hurwitz_lagrange_barrier`) | Statement is `0 < 9m^2 - 4 < 9m^2`; no Markov hypothesis, no $\sqrt5$, no Lagrange spectrum. | Rename, or formalize the Lagrange-spectrum statement. | Yes |
-| `lean/OctonionicaProofs/FibonacciAnyons.lean:102–116` (`fib_mac_lane_pentagon_exact`) | `fibF` does not occur; three of the five identities hold for any `p`. | Formalize the pentagon from `fibF`, or rename and document the hand reduction. | Yes |
-| `lean/OctonionicaProofs/AlbertJordan.lean:384–395` | Docstring says the witness proves "the Exceptional Jordan Identity"; the theorem fixes one pair and uses `decide`. | Fix the docstring; the universal Jordan identity is not formalized. | No |
-| `lean/OctonionicaProofs/AlbertJordan.lean:300–310` (`albert_op2_primitive_idempotent`) | Name says "primitive idempotent"; $P$ is not idempotent and primitivity is not proved. | Rename or prove the normalized statement over $\mathbb{Q}$. | No |
-| `lean/OctonionicaProofs/G2AndS6Nijenhuis.lean:41, 60–75, 86`; `Spec.lean:183–184` | Docstrings and names say "calibrated", "g2 = Der(O)", "dim g2 = 14", "strictly nearly Kähler" beyond what is proved. | Reword docstrings. | No |
-| `lean/OctonionicaProofs/OctonionsSedenions.lean:356–359` (`sedenion_infinite_zero_divisor_family`) | "Infinite 2-parameter family" is the integer rescalings of one pair. | Reword the docstring. | No |
-| `lean/OctonionicaProofs/Spec.lean:258–268`; `E8GolayMoonshine.lean:33, 71` | No theorem relates `e8Cartan` to a basis of $2E_8$. | Add a basis of $2E_8$ and prove its Gram matrix is $4\cdot$`e8Cartan`. | No |
-| `lean/Challenge.lean:37–42` (target T2) | Carries only the norm equality; positivity hypotheses are in a separate theorem. | Add the positivity statement with its hypotheses. | No |
-| `lean/Challenge.lean:88–89` (target T6) | States only `x % 4 ≠ 3 ∧ y % 4 ≠ 3 ∧ z % 4 ≠ 3`; the full classification is in the closure but not a target. | Put the full classification into T6. | No |
-| `lean/comparator.json` (`"definition_names": []`) | No definitions are pinned, so definition-level problems (such as `e8EvenRootCount`) are invisible to the six kernels. | Pin the reviewed definitions and add definition-perturbation tests. | No |
-| `lean/OctonionicaProofs/AdversarialTests.lean:34–99` | Tests negate proved theorems instead of perturbing definitions. | Add perturbed-definition tests (Fano table, $2E_8$ predicate, $F$-matrix). | No |
+| `paper/main.tex:39` & abstract | "Six Machine-Verified ... Obstructions" read as new mathematics; no sentence said the results are classical. | Retitled to "A Zero-Mathlib Lean 4.35 Formalization of Classical Identities..."; explicitly states all formalized statements are classical. | No |
+| `paper/main.tex:206`, Thm 5.1(2) | "its minimal shell contains exactly $112 + 128 = 240$ roots (`e8_kissing_number_240`)" evaluated closed forms unrelated to `IsInTwoE8`/`normSq`. | Resolved in Lean in `v1.1.0` via `two_e8_minimal_shell_exact_240` (sound + complete + `Nodup` lattice enumeration against `IsInTwoE8` and `normSq = 8`). | Yes |
+| `paper/main.tex:212`, Thm 5.1 | "Leech lattice kissing number" and "Moonshine identity" were proved as natural-number arithmetic (`omega`). | Narrowed in `v1.1.0` to "arithmetic check of Conway's minimal-vector formula using the kernel-computed octad count 759; Leech lattice and Monster are not formalized". | Yes |
+| `paper/main.tex:264`, Thm 7.1 | `markov_hurwitz_lagrange_barrier` is $0 < 9m^2 - 4 < 9m^2$ for $m \ge 1$ with no Markov hypothesis or Lagrange spectrum. | Narrowed in `v1.1.0` to "elementary integer inequality $0 < 9m^2 - 4 < 9m^2$; Hurwitz's theorem and Lagrange spectrum are not formalized". | Yes |
+| `paper/main.tex:233`, Thm 6.1 | `fib_mac_lane_pentagon_exact` checked 5 scalar identities without `fibF`. | Resolved in Lean in `v1.1.0` via `fib_mac_lane_pentagon_matrix` (direct $3\times 3$ matrix pentagon built from `fibF`, 0 axioms). | Yes |
+| Abstract line 52; Thm 3.2 | "$\|N_J\|^2 = \dots > 0$" stated without hypotheses in abstract. | Corrected in `v1.1.0`: $\ge 0$, vanishing on $\operatorname{span}\{X, J_p X\}$, and $>0$ on nonzero complex-orthogonal tangent pairs. | Yes (abstract) |
+| `paper/main.tex:162, 327` | Cited Newlander–Nirenberg (converse direction) as transferring $\ZZ^7$ formula to smooth $S^6$. | Corrected in `v1.1.0`: notes smooth manifold link is unformalized and cites Eckmann–Frölicher (1951) and Ehresmann–Libermann (1951). | No |
+| Abstract line 51; line 120 | "calibrated $G_2$ 3-form" and "$\mathfrak{g}_2 = \operatorname{Der}(\OO)$". | Narrowed in `v1.1.0`: totally skew 3-form $\varphi$ and two explicit non-commuting derivations of $\OO(\ZZ)$. | No |
+| Abstract line 54; line 193 | "universal rank-1 primitive idempotents parameterizing $\OP^2$". | Narrowed in `v1.1.0`: unnormalized rank-one elements $P(u,v)$ with $P^\#=0, \det P=0, P\circ_2 P = 2\tr(P)P$ ($P/\tr(P)$ idempotent over $\QQ$; $\OP^2$ parametrization unformalized). | No |
+| `paper/refs.bib` (`golay1958`, `serre1973`) | Wrong works cited; missing classical & prior formalization refs. | Fixed in `v1.1.0`: `golay1949`, `serre1973` Ch. 7, Eckmann–Frölicher (1951), Ehresmann–Libermann (1951), Frobenius (1913), Isabelle AFP *Octonions* (2018), *Sphere-Packing-Lean*. | No |
+| Lehmer & Markov ranges | Missing comparison to published computational records. | Explicitly labeled as finite sanity checks far below published verification ranges. | No |
 
-## Pre-release corrections (before `v1.0.0`)
+---
 
-During pre-release formal verification and cross-language hardening (see `docs/reviews/2026-11-26-hardening-cycles.md`), three mathematical sign/boundary defects were caught and corrected before tagging `v1.0.0`:
+## Pre-Release Defects Caught Before `v1.0.0`
+
+During pre-release formal verification and cross-language hardening (`docs/reviews/2026-11-26-hardening-cycles.md`), three mathematical sign/boundary defects were caught and corrected before tagging `v1.0.0`:
 1. Corrected the octonion associator sign on our cyclic Fano orientation from `+2 e_6` to `-2 e_6` (`[e_1, e_2, e_3] = -2 e_6`), caught by the safe Rust differential test suite.
 2. Corrected the Malcev–Jacobi associator defect sign from `+3` to `-3` (`2 J(u,v,w) = -3 Im([u,v,w]_O)`), caught by exact Python prototyping.
 3. Strengthened the Markov `mod 4` theorem to require explicit positivity (`0 < x ∧ 0 < y ∧ 0 < z`) after the Lean 4.35.0 kernel exposed signed solutions such as `(-1, -1, 1)` with `-1 % 4 = 3`, upgrading the theorem to the full positive classification `(x,y,z) mod 4 ∈ {(1,1,1),(2,1,1),(1,2,1),(1,1,2)}`.
+
+---
+
+## Correction and Withdrawal Policy
+
+1. **Immutable releases:** Tagged releases (`v1.0.0`, `v1.1.0`, ...) are immutable Git tags backed by Software Heritage SWHIDs and dual DigiCert RFC 3161 / Bitcoin OpenTimestamps proofs; historical errata are never erased.
+2. **Transparent reporting:** Any confirmed bug, specification overstatement, citation error, or statistical issue reported via GitHub Issues or `0_0@0thernes.art` is logged here with date, scope, affected artifact, and fix commit SHA, and shipped as a new semantic version.
+3. **Withdrawal threshold:** If a flaw invalidates a headline theorem or introduces an unsound axiom, a prominent withdrawal notice will be posted at the top of `README.md`, `ERRATA.md`, and the affected release notes within 72 hours, preserving full commit history for auditability.

@@ -6,7 +6,7 @@
   2. Multi-calendar Bitcoin OpenTimestamps Proof (`CHECKSUMS.sha256.ots`) via OTS v1 HTTP calendars
 
 Usage:
-  python scripts/stamp_timestamps.py --verify   # Verify both .tsr and .ots bind current CHECKSUMS.sha256
+  python scripts/stamp_timestamps.py --verify   # Verify both .tsr (OpenSSL ASN.1 + digest) and .ots bind CHECKSUMS.sha256
   python scripts/stamp_timestamps.py --mint     # Mint fresh .tsr and .ots for current CHECKSUMS.sha256
 """
 
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import shutil
 import subprocess
 import sys
@@ -35,19 +36,22 @@ OTS_CALENDARS = (
 )
 
 
-def _find_openssl() -> str:
+def _find_openssl() -> str | None:
     for cand in (
         shutil.which("openssl"),
         r"C:\Program Files\Git\usr\bin\openssl.exe",
         "/usr/bin/openssl",
+        "/opt/homebrew/bin/openssl",
     ):
         if cand and Path(cand).exists():
             return cand
-    raise FileNotFoundError("openssl binary not found on PATH or standard install locations")
+    return None
 
 
 def mint_rfc3161() -> None:
     openssl = _find_openssl()
+    if not openssl:
+        raise FileNotFoundError("openssl binary not found on PATH or standard install locations")
     with tempfile.NamedTemporaryFile(suffix=".tsq", delete=False) as tmp:
         tsq_path = Path(tmp.name)
     try:
@@ -59,7 +63,7 @@ def mint_rfc3161() -> None:
         req = urllib.request.Request(
             DIGICERT_TSA_URL,
             data=tsq_path.read_bytes(),
-            headers={"Content-Type": "application/timestamp-query", "User-Agent": "Octonionica-TSA/1.0.0"},
+            headers={"Content-Type": "application/timestamp-query", "User-Agent": "Octonionica-TSA/1.1.0"},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -91,7 +95,7 @@ def mint_opentimestamps() -> None:
                 headers={
                     "Content-Type": "application/x-www-form-urlencoded",
                     "Accept": "application/vnd.opentimestamps.v1",
-                    "User-Agent": "Octonionica-OTS/1.0.0",
+                    "User-Agent": "Octonionica-OTS/1.1.0",
                 },
                 method="POST",
             )
@@ -116,29 +120,88 @@ def mint_opentimestamps() -> None:
     print(f"MINTED {OTS_PATH.name} ({len(buf):,} B) across {len(calendar_proofs)} OpenTimestamps Bitcoin calendars")
 
 
+def _extract_openssl_message_digest(reply_text: str) -> str:
+    """Parse OpenSSL `ts -reply -text` hex dump under `Message data:`."""
+    lines = reply_text.splitlines()
+    hex_bytes: list[str] = []
+    capture = False
+    for ln in lines:
+        if "Message data:" in ln:
+            capture = True
+            continue
+        if capture:
+            m = re.match(r"^\s*[0-9a-fA-F]{4}\s+-\s+([0-9a-fA-F -]+)", ln)
+            if not m:
+                break
+            chunk = m.group(1)[:47]
+            hex_bytes.extend(re.findall(r"[0-9a-fA-F]{2}", chunk))
+    return "".join(hex_bytes).lower()
+
+
 def verify_timestamps() -> None:
     if not CHECKSUMS_PATH.exists():
         raise FileNotFoundError(f"Missing {CHECKSUMS_PATH}")
     digest = hashlib.sha256(CHECKSUMS_PATH.read_bytes()).digest()
+    digest_hex = digest.hex().lower()
 
     if not TSR_PATH.exists() or TSR_PATH.stat().st_size < 200:
         raise AssertionError(f"Missing or truncated {TSR_PATH.name}")
     tsr_bytes = TSR_PATH.read_bytes()
     if tsr_bytes[0] != 0x30 or digest not in tsr_bytes:
-        raise AssertionError(f"{TSR_PATH.name} does not cryptographically bind current CHECKSUMS.sha256 ({digest.hex()[:16]}...)")
+        raise AssertionError(f"{TSR_PATH.name} does not cryptographically bind current CHECKSUMS.sha256 ({digest_hex[:16]}...)")
+
+    openssl_status = "binary-only"
+    openssl = _find_openssl()
+    if openssl:
+        reply = subprocess.run(
+            [openssl, "ts", "-reply", "-in", str(TSR_PATH), "-text"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        if "Status: Granted." not in reply.stdout:
+            raise AssertionError(f"{TSR_PATH.name} OpenSSL status not Granted:\n{reply.stdout}")
+        if "Hash Algorithm: sha256" not in reply.stdout:
+            raise AssertionError(f"{TSR_PATH.name} OpenSSL hash algorithm is not sha256")
+        parsed_hex = _extract_openssl_message_digest(reply.stdout)
+        if parsed_hex != digest_hex:
+            raise AssertionError(
+                f"{TSR_PATH.name} ASN.1 Message data ({parsed_hex}) != sha256(CHECKSUMS.sha256) ({digest_hex})"
+            )
+        ts_line = next((ln.strip() for ln in reply.stdout.splitlines() if "Time stamp:" in ln), "Time stamp: unknown")
+        # Attempt full X.509 signature-chain verification against system trust store if available
+        ca_cands = [
+            "/etc/ssl/certs/ca-certificates.crt",
+            "/etc/ssl/cert.pem",
+            r"C:\Program Files\Git\usr\ssl\certs\ca-bundle.crt",
+        ]
+        ca_file = next((c for c in ca_cands if Path(c).exists()), None)
+        x509_note = "ASN.1+digest OK"
+        if ca_file:
+            vproc = subprocess.run(
+                [openssl, "ts", "-verify", "-data", str(CHECKSUMS_PATH), "-in", str(TSR_PATH), "-CAfile", ca_file],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if vproc.returncode == 0 and "Verification: OK" in vproc.stdout:
+                x509_note = "X.509 Verification: OK"
+        openssl_status = f"OpenSSL {x509_note} ({ts_line})"
 
     if not OTS_PATH.exists() or OTS_PATH.stat().st_size < len(OTS_MAGIC) + 34 + 32:
         raise AssertionError(f"Missing or truncated {OTS_PATH.name}")
     ots_bytes = OTS_PATH.read_bytes()
     expected_prefix = OTS_MAGIC + b"\x01\x08" + digest
     if not ots_bytes.startswith(expected_prefix):
-        raise AssertionError(f"{OTS_PATH.name} header/digest does not bind current CHECKSUMS.sha256 ({digest.hex()[:16]}...)")
-    if b"https://" not in ots_bytes:
-        raise AssertionError(f"{OTS_PATH.name} missing OpenTimestamps calendar URI attestations")
+        raise AssertionError(f"{OTS_PATH.name} header/digest does not bind current CHECKSUMS.sha256 ({digest_hex[:16]}...)")
+    calendars_found = len(re.findall(rb"https://[a-zA-Z0-9._/-]+", ots_bytes))
+    if calendars_found < 2:
+        raise AssertionError(f"{OTS_PATH.name} expected >=2 OpenTimestamps calendar attestations, found {calendars_found}")
 
     print(
-        f"PASS: Verified dual cryptographic timestamps for CHECKSUMS.sha256 ({digest.hex()[:16]}...): "
-        f"{TSR_PATH.name} ({len(tsr_bytes):,} B RFC 3161) + {OTS_PATH.name} ({len(ots_bytes):,} B OpenTimestamps)"
+        f"PASS: Verified dual cryptographic timestamps for CHECKSUMS.sha256 ({digest_hex[:16]}...): "
+        f"{TSR_PATH.name} ({len(tsr_bytes):,} B RFC 3161; {openssl_status}) + "
+        f"{OTS_PATH.name} ({len(ots_bytes):,} B OpenTimestamps; {calendars_found} calendars)"
     )
 
 

@@ -39,7 +39,12 @@ def T2_G2AndS6Nijenhuis : Prop :=
       16 * (Vec7.normSq p * Vec7.normSq p * Vec7.normSq p) *
         (Vec7.normSq X * Vec7.normSq Y - Vec7.dot X Y * Vec7.dot X Y) -
       16 * (Vec7.normSq p * Vec7.normSq p) *
-        (Vec7.dot (Vec7.cross p X) Y * Vec7.dot (Vec7.cross p X) Y))
+        (Vec7.dot (Vec7.cross p X) Y * Vec7.dot (Vec7.cross p X) Y)) ∧
+  (∀ p X Y : Vec7,
+    Vec7.dot p X = 0 → Vec7.dot p Y = 0 →
+    Vec7.dot X Y = 0 → Vec7.dot (Vec7.cross p X) Y = 0 →
+    0 < Vec7.normSq p → 0 < Vec7.normSq X → 0 < Vec7.normSq Y →
+    0 < Vec7.normSq (Vec7.s6Nijenhuis p X Y) ∧ Vec7.s6Nijenhuis p X Y ≠ Vec7.zero)
 
 def T3_AlbertJordan27D : Prop :=
   (∀ X Y : Albert, Albert.mul2 X Y = Albert.mul2 Y X) ∧
@@ -57,8 +62,13 @@ def T3_AlbertJordan27D : Prop :=
 
 def T4_E8GolayLeechRamanujan : Prop :=
   (∀ x : Oct, IsInTwoE8 x → Oct.normSq x % 8 = 0) ∧
-  (matDetInt 8 e8Cartan = 1) ∧
-  (e8EvenRootCount + e8SpinorRootCount = 240) ∧
+  (twoE8Basis.length = 8 ∧
+   (∀ v ∈ twoE8Basis, IsInTwoE8 v ∧ Oct.normSq v = 8) ∧
+   twoE8BasisGram = e8CartanScaled4 ∧
+   matDetInt 8 e8Cartan = 1) ∧
+  (twoE8MinimalShell.length = 240 ∧
+   twoE8MinimalShell.Nodup ∧
+   (∀ x : Oct, x ∈ twoE8MinimalShell ↔ (IsInTwoE8 x ∧ Oct.normSq x = 8))) ∧
   (golayWeightSpectrum = (1, 759, 2576, 759, 1, 0)) ∧
   (let (_, w8, _, _, _, _) := golayWeightSpectrum
    128 * w8 + 24 * 4096 + 4 * (24 * 23 / 2) = 196560 ∧ 196560 + 324 = 196884) ∧
@@ -72,6 +82,8 @@ def T4_E8GolayLeechRamanujan : Prop :=
 
 def T5_FibonacciAnyonsUniversal : Prop :=
   (mat2MulCyc fibF fibF = mat2IdCyc) ∧
+  (mat3MulCyc (fibPentM2 fibF) (fibPentM1 fibF) =
+    mat3MulCyc (fibPentR3 fibF) (mat3MulCyc (fibPentM1 fibF) (fibPentM2 fibF))) ∧
   (mat2MulCyc (mat2MulCyc fibR fibF) fibR =
     mat2ScCyc (Cyc10.pow Cyc10.z 6) (mat2MulCyc (mat2MulCyc fibF fibRInv) fibF)) ∧
   (mat2MulCyc (mat2MulCyc fibRInv fibF) fibRInv =
@@ -86,7 +98,10 @@ def T6_MarkovCubicTree : Prop :=
   (∀ x y z : Int, 0 < x → 0 < y → 0 < z → IsMarkov x y z →
     x % 3 ≠ 0 ∧ y % 3 ≠ 0 ∧ z % 3 ≠ 0) ∧
   (∀ x y z : Int, 0 < x → 0 < y → 0 < z → IsMarkov x y z →
-    x % 4 ≠ 3 ∧ y % 4 ≠ 3 ∧ z % 4 ≠ 3) ∧
+    (x % 4 = 1 ∧ y % 4 = 1 ∧ z % 4 = 1) ∨
+    (x % 4 = 2 ∧ y % 4 = 1 ∧ z % 4 = 1) ∨
+    (x % 4 = 1 ∧ y % 4 = 2 ∧ z % 4 = 1) ∨
+    (x % 4 = 1 ∧ y % 4 = 1 ∧ z % 4 = 2)) ∧
   (∀ k : Nat, IsMarkov 1 (fibNat (2 * k + 1)) (fibNat (2 * k + 3))) ∧
   (∀ k : Nat, IsMarkov 2 (pellNat (2 * k + 1)) (pellNat (2 * k + 3))) ∧
   (∀ x1 y1 x2 y2 z : Int, IsMarkov x1 y1 z → IsMarkov x2 y2 z →
@@ -99,7 +114,20 @@ def T7_NonVacuityAndAdversarialRefutations : Prop :=
     Vec7.dot (Vec7.cross p X) Y = 0 ∧ Vec7.normSq (Vec7.s6Nijenhuis p X Y) = 16) ∧
   (¬ ∀ x y z : Oct, Oct.mul (Oct.mul x y) z = Oct.mul x (Oct.mul y z)) ∧
   (¬ ∀ u v : Sed, Sed.normSq (Sed.mul u v) = Sed.normSq u * Sed.normSq v) ∧
-  (¬ ∃ k : Nat, 1 ≤ k ∧ mat2PowCyc fibWordW k = mat2IdCyc)
+  (¬ ∃ k : Nat, 1 ≤ k ∧ mat2PowCyc fibWordW k = mat2IdCyc) ∧
+  (let octMulBad (x y : Oct) : Oct :=
+     let r := Oct.mul x y
+     ⟨r.e0, r.e1, r.e2, r.e3, r.e4 - 2 * x.e1 * y.e2, r.e5, r.e6, r.e7⟩
+   ∃ x y : Oct, Oct.normSq (octMulBad x y) ≠ Oct.normSq x * Oct.normSq y) ∧
+  (let sameParity (x : Oct) : Prop :=
+     x.e0 % 2 = x.e1 % 2 ∧ x.e0 % 2 = x.e2 % 2 ∧ x.e0 % 2 = x.e3 % 2 ∧
+     x.e0 % 2 = x.e4 % 2 ∧ x.e0 % 2 = x.e5 % 2 ∧ x.e0 % 2 = x.e6 % 2 ∧
+     x.e0 % 2 = x.e7 % 2
+   ∃ x : Oct, sameParity x ∧ Oct.normSq x % 8 ≠ 0) ∧
+  (let fibFBad : Mat2 Cyc10 := ⟨fibF.a00, Cyc10.neg fibF.a01, fibF.a10, fibF.a11⟩
+   mat2MulCyc fibFBad fibFBad ≠ mat2IdCyc ∧
+   mat3MulCyc (fibPentM2 fibFBad) (fibPentM1 fibFBad) ≠
+     mat3MulCyc (fibPentR3 fibFBad) (mat3MulCyc (fibPentM1 fibFBad) (fibPentM2 fibFBad)))
 
 def AllOctonionicaTheorems : Prop :=
   T1_OctonionsAndSedenions ∧

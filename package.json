@@ -1,6 +1,6 @@
 {
   "name": "octonionica",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Machine-Verified Exceptional Algebra Observatory: Fano Octonions, Sedenions, G2/S6 Nijenhuis Obstruction, 27D Albert Jordan Algebra, E8/Golay/Ramanujan tau, Fibonacci Anyons, and Markov Cubic Tree",
   "type": "module",
   "license": "Apache-2.0",

@@ -1,18 +1,20 @@
 # OCTONIONICA
 
-> Machine-verified Lean 4.35.0 formalization, safe Rust differential oracle, zero-dependency Node.js engine, live 3D WebGL2 + 48 kHz AudioWorklet Observatory, and AMS-LaTeX preprint covering six exceptional mathematical structures.
+> Zero-Mathlib Lean 4.35.0 formalization over the integers of classical identities for octonions, $S^6$, the Albert algebra, $E_8$/Golay, Ramanujan $\tau$, Fibonacci anyons, and Markov triples (108 explicit `#print axioms` + 662-decl exhaustive `Lean.collectAxioms` sweep, 6 independent kernels on the 8 comparator targets, 3 perturbed-definition tests, 3-attack live negative kernel suite), with safe Rust/Node/Python cross-checks, WCAG 2.2 AA 3D WebGL2 + AudioWorklet observatory, and AMS-LaTeX preprint (`v1.1.0`). No new mathematical theorems are claimed.
 
 - Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648), Independent Researcher
 - Repository: https://github.com/0thernes/octonionica
 - Live Observatory: https://0thernes.github.io/octonionica/
-- Lean 4 Blueprint: https://0thernes.github.io/octonionica/blueprint/
+- Interactive Lean 4 Blueprint: https://0thernes.github.io/octonionica/blueprint/
 
 ## Core Entry Points
-- [README.md](./README.md): Overview, six pillars, verbatim `#print axioms` output, quickstart
-- [CLAIMS.md](./CLAIMS.md): Claim-to-theorem-to-artifact traceability table
-- [LIMITATIONS.md](./LIMITATIONS.md): Honest epistemic scope and open frontier boundaries
+- [README.md](./README.md): Overview, six classical topics, verbatim `#print axioms` output, quickstart
+- [CLAIMS.md](./CLAIMS.md): Claim-to-theorem-to-artifact traceability table (audited)
+- [LIMITATIONS.md](./LIMITATIONS.md): Honest epistemic scope, prior formalizations, and open frontier boundaries
+- [ERRATA.md](./ERRATA.md): 2026-11-26 statement audit, `v1.1.0` resolutions, and withdrawal policy
 - [VERIFICATION.md](./VERIFICATION.md): Multi-kernel and cross-language audit ledger
 - [REPLICATION.md](./REPLICATION.md): Step-by-step clean-room reproduction commands
+- [docs/submission-packet.md](./docs/submission-packet.md): Venue-ready submission packet & provenance inventory
 - [lean/OctonionicaProofs/Spec.lean](./lean/OctonionicaProofs/Spec.lean): Pure zero-Mathlib mathematical definitions
-- [paper/main.tex](./paper/main.tex): Publication-grade AMS-LaTeX preprint source
+- [paper/main.tex](./paper/main.tex): AMS-LaTeX preprint source (`v1.1.0`)
 - [dist/Donahue_2026_Octonionica.pdf](./dist/Donahue_2026_Octonionica.pdf): Frozen compiled preprint PDF

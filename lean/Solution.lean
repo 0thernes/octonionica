@@ -42,7 +42,9 @@ theorem t2_g2_and_s6_nijenhuis : T2_G2AndS6Nijenhuis :=
    g2_derivB_leibniz,
    g2_derivs_noncommuting,
    s6_strictly_nearly_kahler,
-   s6_nijenhuis_universal_norm_obstruction⟩
+   s6_nijenhuis_universal_norm_obstruction,
+   fun p X Y hpx hpy hxy hj hp hx hy =>
+     s6_nijenhuis_nowhere_zero_on_complex_ortho p X Y hp hx hy hpx hpy hxy hj⟩
 
 theorem t3_albert_jordan_27d : T3_AlbertJordan27D :=
   ⟨albert_mul2_comm,
@@ -52,8 +54,8 @@ theorem t3_albert_jordan_27d : T3_AlbertJordan27D :=
 
 theorem t4_e8_golay_leech_ramanujan : T4_E8GolayLeechRamanujan := by
   refine ⟨two_e8_even_norm_mod8,
-          e8_cartan_det_one,
-          e8_kissing_number_240.2.2,
+          two_e8_basis_gram_eq_cartan,
+          two_e8_minimal_shell_exact_240,
           golay_exact_weight_enumerator.1,
           ?_,
           ?_⟩
@@ -65,6 +67,7 @@ theorem t4_e8_golay_leech_ramanujan : T4_E8GolayLeechRamanujan := by
 
 theorem t5_fibonacci_anyons_universal : T5_FibonacciAnyonsUniversal :=
   ⟨fib_coherence_hexagon_and_yang_baxter.1,
+   fib_mac_lane_pentagon_matrix,
    fib_coherence_hexagon_and_yang_baxter.2.2.1,
    fib_coherence_hexagon_and_yang_baxter.2.2.2.1,
    fib_coherence_hexagon_and_yang_baxter.2.2.2.2,
@@ -73,7 +76,7 @@ theorem t5_fibonacci_anyons_universal : T5_FibonacciAnyonsUniversal :=
 theorem t6_markov_cubic_tree : T6_MarkovCubicTree :=
   ⟨markov_strict_descent,
    markov_no_multiple_of_three,
-   markov_no_three_mod_four,
+   markov_positive_mod4_classification,
    markov_fibonacci_branch,
    markov_pell_branch,
    markov_uniqueness_divisor_obstruction⟩
@@ -82,7 +85,10 @@ theorem t7_non_vacuity_and_adversarial : T7_NonVacuityAndAdversarialRefutations 
   ⟨witness_pillar2_s6_nijenhuis_and_g2,
    refute_octonion_associativity,
    refute_sedenion_16_square_law,
-   refute_fibonacci_finite_order⟩
+   refute_fibonacci_finite_order,
+   refute_perturbed_fano_degen_graves,
+   refute_perturbed_twoE8_without_mod4,
+   refute_perturbed_fibF_involution_and_pentagon⟩
 
 theorem prove_all_octonionica_theorems : AllOctonionicaTheorems :=
   ⟨t1_octonions_and_sedenions,

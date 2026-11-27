@@ -250,16 +250,29 @@ def adjoint (X : Albert) : Albert :=
 end Albert
 
 -- ============================================================================
--- 4. PILLAR IV: E8 LATTICE, EXTENDED GOLAY [24,12,8], LEECH & RAMANUJAN TAU
+-- 4. PILLAR IV: E8 LATTICE, EXTENDED GOLAY [24,12,8], LEECH ARITHMETIC & RAMANUJAN TAU
 -- ============================================================================
 
-/-- Membership predicate for the scaled even unimodular lattice `2 * E8 ⊂ Z^8`:
+/-- Standard Euclidean dot product on `Z^8` (represented as `Oct`). -/
+def Oct.dot (x y : Oct) : Int :=
+  x.e0 * y.e0 + x.e1 * y.e1 + x.e2 * y.e2 + x.e3 * y.e3 +
+  x.e4 * y.e4 + x.e5 * y.e5 + x.e6 * y.e6 + x.e7 * y.e7
+
+/-- Membership predicate for the scaled even lattice `2 * E8 ⊂ Z^8`:
     all 8 coordinates share the same parity (`mod 2`) and their sum is divisible by 4. -/
 def IsInTwoE8 (x : Oct) : Prop :=
   (x.e0 % 2 = x.e1 % 2 ∧ x.e0 % 2 = x.e2 % 2 ∧ x.e0 % 2 = x.e3 % 2 ∧
    x.e0 % 2 = x.e4 % 2 ∧ x.e0 % 2 = x.e5 % 2 ∧ x.e0 % 2 = x.e6 % 2 ∧
    x.e0 % 2 = x.e7 % 2) ∧
   (x.e0 + x.e1 + x.e2 + x.e3 + x.e4 + x.e5 + x.e6 + x.e7) % 4 = 0
+
+/-- Exact decidable boolean predicate matching `IsInTwoE8`. -/
+def isInTwoE8B (x : Oct) : Bool :=
+  let p := x.e0 % 2
+  (p == x.e1 % 2) && (p == x.e2 % 2) && (p == x.e3 % 2) &&
+  (p == x.e4 % 2) && (p == x.e5 % 2) && (p == x.e6 % 2) &&
+  (p == x.e7 % 2) &&
+  ((x.e0 + x.e1 + x.e2 + x.e3 + x.e4 + x.e5 + x.e6 + x.e7) % 4 == 0)
 
 /-- Exact 8×8 Bourbaki Cartan/Gram matrix of `E8`. -/
 def e8Cartan : List (List Int) :=
@@ -271,6 +284,23 @@ def e8Cartan : List (List Int) :=
    [ 0, 0, 0, 0,-1, 2,-1, 0],
    [ 0, 0, 0, 0, 0,-1, 2, 0],
    [ 0, 0,-1, 0, 0, 0, 0, 2]]
+
+/-- Explicit 8-vector simple root basis of `2 * E8` whose Gram matrix equals `4 * e8Cartan`. -/
+def twoE8Basis : List Oct :=
+  [ ⟨ 1,-1,-1,-1,-1,-1,-1, 1⟩,
+    ⟨-2, 2, 0, 0, 0, 0, 0, 0⟩,
+    ⟨ 0,-2, 2, 0, 0, 0, 0, 0⟩,
+    ⟨ 0, 0,-2, 2, 0, 0, 0, 0⟩,
+    ⟨ 0, 0, 0,-2, 2, 0, 0, 0⟩,
+    ⟨ 0, 0, 0, 0,-2, 2, 0, 0⟩,
+    ⟨ 0, 0, 0, 0, 0,-2, 2, 0⟩,
+    ⟨ 2, 2, 0, 0, 0, 0, 0, 0⟩ ]
+
+def twoE8BasisGram : List (List Int) :=
+  twoE8Basis.map fun u => twoE8Basis.map fun v => Oct.dot u v
+
+def e8CartanScaled4 : List (List Int) :=
+  e8Cartan.map fun row => row.map fun c => 4 * c
 
 /-- Structural helper for exact integer matrix determinant via cofactor expansion along the first row. -/
 def matDetRow (detSub : List (List Int) → Int) (rest : List (List Int)) :
@@ -293,7 +323,42 @@ def matDetInt : Nat → List (List Int) → Int
     | [] => 1
     | r0 :: rest => matDetRow (matDetInt n) rest 0 r0 1 0
 
-/-- Count of norm-8 minimal roots in `2*E8`: 112 integer roots `±2 e_i ± 2 e_j` + 128 spinor roots `(±1)^8` with even minus count. -/
+/-- Construct an `Oct` from an 8-coordinate integer list (0-padded if shorter). -/
+def octOfList : List Int → Oct
+  | [a0, a1, a2, a3, a4, a5, a6, a7] => ⟨a0, a1, a2, a3, a4, a5, a6, a7⟩
+  | _ => Oct.zero
+
+/-- Exact lexicographic enumerator of all `k`-tuples over `{-2, 0, 2}` containing exactly `rem` nonzero (`±2`) entries. -/
+def enumEvenTuples : Nat → Nat → List (List Int)
+  | 0, 0 => [[]]
+  | 0, _ + 1 => []
+  | k + 1, 0 => (enumEvenTuples k 0).map (fun t => 0 :: t)
+  | k + 1, r + 1 =>
+      (enumEvenTuples k r).map (fun t => (-2 : Int) :: t) ++
+      (enumEvenTuples k (r + 1)).map (fun t => (0 : Int) :: t) ++
+      (enumEvenTuples k r).map (fun t => (2 : Int) :: t)
+
+/-- Exact lexicographic enumerator of all `k`-tuples over `{-1, 1}`. -/
+def enumOddTuples : Nat → List (List Int)
+  | 0 => [[]]
+  | k + 1 =>
+      (enumOddTuples k).map (fun t => (-1 : Int) :: t) ++
+      (enumOddTuples k).map (fun t => (1 : Int) :: t)
+
+/-- Exact 112 integer-type minimal vectors `±2 e_i ± 2 e_j` of `2 * E8` (normSq = 8). -/
+def twoE8EvenShell : List Oct :=
+  (enumEvenTuples 8 2).map octOfList
+
+/-- Exact 128 spinor-type minimal vectors `(±1)^8` of `2 * E8` with `sum % 4 = 0` (normSq = 8). -/
+def twoE8OddShell : List Oct :=
+  ((enumOddTuples 8).map octOfList).filter isInTwoE8B
+
+/-- Complete minimal shell `{x ∈ 2*E8 : normSq x = 8}` (240 pairwise distinct vectors). -/
+def twoE8MinimalShell : List Oct :=
+  twoE8EvenShell ++ twoE8OddShell
+
+/-- Closed-form binomial/parity counts `4*C(8,2) = 112` and `2^7 = 128` (retained for backward compatibility;
+    see `two_e8_minimal_shell_exact_240` for the full lattice enumeration against `IsInTwoE8` and `Oct.normSq`). -/
 def e8EvenRootCount : Nat :=
   let pairs := (List.range 8).foldl (fun acc i =>
     acc + ((List.range 8).filter (fun j => i < j)).length) 0
@@ -480,6 +545,48 @@ def mat2PowCyc (A : Mat2 Cyc10) : Nat → Mat2 Cyc10
 def fibF : Mat2 Cyc10 :=
   let pi := Cyc10.ofGolden Golden.phiInv
   ⟨pi, pi, Cyc10.one, Cyc10.neg pi⟩
+
+/-- Exact 3×3 matrix over `Cyc10` for the 3-dimensional fusion space `Hom(τ, τ^{⊗4})`. -/
+structure Mat3 (α : Type) where
+  r00 : α
+  r01 : α
+  r02 : α
+  r10 : α
+  r11 : α
+  r12 : α
+  r20 : α
+  r21 : α
+  r22 : α
+  deriving DecidableEq, Repr
+
+def mat3MulCyc (A B : Mat3 Cyc10) : Mat3 Cyc10 :=
+  let d (a0 a1 a2 b0 b1 b2 : Cyc10) :=
+    Cyc10.add (Cyc10.add (Cyc10.mul a0 b0) (Cyc10.mul a1 b1)) (Cyc10.mul a2 b2)
+  ⟨d A.r00 A.r01 A.r02 B.r00 B.r10 B.r20,
+   d A.r00 A.r01 A.r02 B.r01 B.r11 B.r21,
+   d A.r00 A.r01 A.r02 B.r02 B.r12 B.r22,
+   d A.r10 A.r11 A.r12 B.r00 B.r10 B.r20,
+   d A.r10 A.r11 A.r12 B.r01 B.r11 B.r21,
+   d A.r10 A.r11 A.r12 B.r02 B.r12 B.r22,
+   d A.r20 A.r21 A.r22 B.r00 B.r10 B.r20,
+   d A.r20 A.r21 A.r22 B.r01 B.r11 B.r21,
+   d A.r20 A.r21 A.r22 B.r02 B.r12 B.r22⟩
+
+/-- The five 3×3 Mac Lane pentagon associator steps on `Hom(τ, τ^{⊗4})` built directly from `fibF`. -/
+def fibPentM1 (F : Mat2 Cyc10) : Mat3 Cyc10 :=
+  ⟨Cyc10.one, Cyc10.zero, Cyc10.zero,
+   Cyc10.zero, F.a00, F.a01,
+   Cyc10.zero, F.a10, F.a11⟩
+
+def fibPentM2 (F : Mat2 Cyc10) : Mat3 Cyc10 :=
+  ⟨F.a00, Cyc10.zero, F.a01,
+   Cyc10.zero, Cyc10.one, Cyc10.zero,
+   F.a10, Cyc10.zero, F.a11⟩
+
+def fibPentR3 (F : Mat2 Cyc10) : Mat3 Cyc10 :=
+  ⟨Cyc10.zero, Cyc10.one, Cyc10.zero,
+   F.a00, Cyc10.zero, F.a01,
+   F.a10, Cyc10.zero, F.a11⟩
 
 /-- Exact Fibonacci anyon braiding `R`-matrix: `diag(e^{-4pi i/5}, e^{3pi i/5}) = diag(z^6, z^3)`. -/
 def fibR : Mat2 Cyc10 := ⟨Cyc10.pow Cyc10.z 6, Cyc10.zero, Cyc10.zero, Cyc10.pow Cyc10.z 3⟩

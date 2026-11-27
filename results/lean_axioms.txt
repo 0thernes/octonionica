@@ -1,3 +1,4 @@
+'Octonionica.Spec.int_sq_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.OctonionsSedenions.oct_normSq_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.OctonionsSedenions.oct_degen_graves_eight_square' depends on axioms: [propext,
  Classical.choice,
@@ -54,6 +55,8 @@
 'Octonionica.E8GolayMoonshine.two_e8_closed_neg' depends on axioms: [propext, Quot.sound]
 'Octonionica.E8GolayMoonshine.two_e8_even_norm_mod8' depends on axioms: [propext, Quot.sound]
 'Octonionica.E8GolayMoonshine.e8_cartan_det_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.two_e8_basis_gram_eq_cartan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.two_e8_minimal_shell_exact_240' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.E8GolayMoonshine.e8_kissing_number_240' does not depend on any axioms
 'Octonionica.E8GolayMoonshine.golay_generator_self_dual' depends on axioms: [propext]
 'Octonionica.E8GolayMoonshine.golay_exact_weight_enumerator' depends on axioms: [propext]
@@ -69,6 +72,7 @@
 'Octonionica.FibonacciAnyons.cyc10_ofGolden_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.FibonacciAnyons.cyc10_roots_of_unity' does not depend on any axioms
 'Octonionica.FibonacciAnyons.fib_coherence_hexagon_and_yang_baxter' does not depend on any axioms
+'Octonionica.FibonacciAnyons.fib_mac_lane_pentagon_matrix' does not depend on any axioms
 'Octonionica.FibonacciAnyons.fib_mac_lane_pentagon_exact' does not depend on any axioms
 'Octonionica.FibonacciAnyons.fib_wordW_det_and_trace' does not depend on any axioms
 'Octonionica.FibonacciAnyons.fib_wordW_pow_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -103,6 +107,17 @@
 'Octonionica.AdversarialTests.refute_markov_forbidden_residues' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Octonionica.AdversarialTests.refute_perturbed_fano_degen_graves' does not depend on any axioms
+'Octonionica.AdversarialTests.refute_perturbed_twoE8_without_mod4' does not depend on any axioms
+'Octonionica.AdversarialTests.refute_perturbed_fibF_involution_and_pentagon' does not depend on any axioms
+'Octonionica.Solution.t1_octonions_and_sedenions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.Solution.t2_g2_and_s6_nijenhuis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.Solution.t3_albert_jordan_27d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.Solution.t4_e8_golay_leech_ramanujan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.Solution.t5_fibonacci_anyons_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.Solution.t6_markov_cubic_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.Solution.t7_non_vacuity_and_adversarial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.Solution.prove_all_octonionica_theorems' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.Palomar.t1_octonions_moufang_and_sedenions' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.Palomar.t2_g2_cross_product_and_s6_nijenhuis' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.Palomar.t3_albert_jordan_and_freudenthal_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -115,3 +130,4 @@
  Quot.sound]
 'Octonionica.Palomar.t7_non_vacuity_sanity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.Palomar.prove_all_octonionica_theorems' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXHAUSTIVE_AXIOM_SWEEP_PASS: 662 Octonionica declarations checked; 0 forbidden axioms.

@@ -176,18 +176,18 @@ def strip_lean_comments_and_strings(text: str) -> str:
 
 def audit_lean_forbidden_tokens() -> dict:
     lean_dir = ROOT / "lean"
-    forbidden = re.compile(r"\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe)\b")
+    forbidden = re.compile(r"\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|partial)\b")
+    palomar_forbidden = re.compile(r"\b(admit|axiom|native_decide|implemented_by|extern|unsafe|partial)\b")
     hits = []
     files_scanned = 0
     for p in sorted(lean_dir.rglob("*.lean")):
         if ".lake" in p.parts:
             continue
-        if p.name == "PalomarChallenge.lean":
-            continue
         files_scanned += 1
         code = strip_lean_comments_and_strings(p.read_text(encoding="utf-8"))
+        rx = palomar_forbidden if p.name == "PalomarChallenge.lean" else forbidden
         for lineno, line in enumerate(code.splitlines(), 1):
-            for m in forbidden.finditer(line):
+            for m in rx.finditer(line):
                 hits.append(f"{p.relative_to(ROOT)}:{lineno}: {m.group(1)}")
     if hits:
         raise AssertionError("Forbidden Lean proof tokens found:\n" + "\n".join(hits))

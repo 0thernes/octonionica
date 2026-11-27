@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   lean-six-kernels:
-    name: Lean 4.35.0 Six-Kernel & Comparator Audit
+    name: Lean 4.35.0 Six-Kernel, Comparator & Live Negative Tamper Audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,7 +31,7 @@ jobs:
           curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat lean/lean-toolchain)"
-      - name: Build Lean 4.35.0 formal proof suite
+      - name: Build Lean 4.35.0 formal proof suite & exhaustive axiom sweep
         working-directory: lean
         run: |
           lake build
@@ -46,6 +46,8 @@ jobs:
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           lake comparator --config comparator.json --paranoid
+      - name: Live negative kernel tamper-rejection tests (false claim, sorry, native_decide)
+        run: python3 scripts/test_negative_kernel.py
       - name: Guard verbatim README axiom block
         run: python3 scripts/check_readme_axioms.py
       - name: Attest Lean axiom report provenance
@@ -55,7 +57,7 @@ jobs:
           subject-path: "results/lean_axioms.txt"
 
   rust-oracle:
-    name: Safe Rust Differential Oracle & 512 Fuzz (${{ matrix.os }})
+    name: Safe Rust Differential Oracle, Node Parity & 512 Fuzz (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -69,6 +71,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
       - name: Clippy, release tests, audit, and 512 fuzz
         working-directory: native
         run: |
@@ -76,6 +81,10 @@ jobs:
           cargo test --release
           cargo run --release -- audit
           cargo run --release -- fuzz 512
+      - name: Live cross-language Rust <-> Node.js differential parity
+        env:
+          REQUIRE_RUST_ORACLE: "1"
+        run: node test/verify.mjs
 
   node-python-matrix:
     name: Node.js & Exact Python Matrix (${{ matrix.os }})
@@ -95,12 +104,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Run exact Python falsifier, SHA-256 checksums, timestamps & README axiom guard
+      - name: Run exact Python falsifier, SHA-256 checksums, timestamps, README & integrity guards
         run: |
           PY="$(command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1 && echo python3 || echo python)"
           "$PY" scripts/verify_exact.py --check-checksums
           "$PY" scripts/stamp_timestamps.py --verify
           "$PY" scripts/check_readme_axioms.py
+          "$PY" scripts/check_repo_integrity.py
       - name: Verify Linux sha256sum compatibility
         if: runner.os == 'Linux'
         run: |
@@ -145,15 +155,21 @@ jobs:
           subject-path: "dist/*"
 
   standard-and-security:
-    name: Build Standard v1.2.0 & Security Audit (report-only)
+    name: Build Standard v1.2.0, Draft 2020-12 Schema & Security Audit (report-only)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Build Standard audit
-        run: bash scripts/audit-repo.sh --json audit.json --markdown "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Validate repo.yaml Draft 2020-12 JSON Schema & Build Standard audit
+        run: |
+          python3 -m pip install pyyaml jsonschema
+          python3 scripts/check_repo_integrity.py
+          bash scripts/audit-repo.sh --json audit.json --markdown "$GITHUB_STEP_SUMMARY" || true
       - name: gitleaks (secrets in full history)
         run: |
           curl -sSfL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz

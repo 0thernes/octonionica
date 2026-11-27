@@ -352,7 +352,7 @@ theorem sedenion_zero_divisor_collapse :
     Sed.normSq (Sed.mul sedZeroDivU sedZeroDivV) ≠ Sed.normSq sedZeroDivU * Sed.normSq sedZeroDivV := by
   decide
 
-/-- Infinite 2-parameter family of nonzero Sedenion zero divisors `(c * u) * (d * v) = 0`. -/
+/-- Nonzero integer rescalings `(c * u) * (d * v) = 0` of the explicit sedenion zero-divisor pair `(u, v)`. -/
 theorem sedenion_infinite_zero_divisor_family (c d : Int) (hc : c ≠ 0) (hd : d ≠ 0) :
     let u : Sed := ⟨Oct.smul c (Oct.basis 1), Oct.smul c (Oct.basis 2)⟩
     let v : Sed := ⟨Oct.smul d (Oct.basis 3), Oct.smul d (Oct.basis 6)⟩

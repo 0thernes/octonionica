@@ -139,8 +139,12 @@ def build_datasets() -> None:
 
 def build_root_manifests() -> None:
     tracked_patterns = [
+        "VERSION",
+        "CITATION.cff",
+        "repo.yaml",
         "lean/lean-toolchain",
         "lean/lakefile.toml",
+        "lean/lake-manifest.json",
         "lean/comparator.json",
         "lean/formalization.yaml",
         "lean/OctonionicaProofs.lean",
@@ -153,6 +157,10 @@ def build_root_manifests() -> None:
         "native/src/lib.rs",
         "native/src/main.rs",
         "src/engine/octonionica-core.js",
+        "src/web/index.html",
+        "src/web/style.css",
+        "src/web/app.js",
+        "src/web/audio-worklet.js",
         "server.mjs",
         "paper/main.tex",
         "paper/refs.bib",
@@ -163,6 +171,8 @@ def build_root_manifests() -> None:
         "results/benchmarks.json",
         "data/e8_golay_ramanujan.json",
         "data/markov_tree_table.json",
+        "data/MANIFEST.sha256",
+        "test/golden/invariants.snapshot.json",
     ]
     paths: list[pathlib.Path] = []
     for rel in tracked_patterns:
@@ -172,6 +182,14 @@ def build_root_manifests() -> None:
     for p in sorted((ROOT / "lean" / "OctonionicaProofs").glob("*.lean")):
         paths.append(p)
     for p in sorted((ROOT / "paper" / "figures").glob("*.pdf")):
+        paths.append(p)
+    for p in sorted((ROOT / "scripts").glob("*.py")):
+        paths.append(p)
+    for p in sorted((ROOT / "scripts").glob("*.mjs")):
+        paths.append(p)
+    for p in sorted((ROOT / "test").glob("*.mjs")):
+        paths.append(p)
+    for p in sorted((ROOT / "examples").glob("*.mjs")):
         paths.append(p)
 
     # Deduplicate and normalize text files to LF BEFORE hashing

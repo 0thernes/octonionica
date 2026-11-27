@@ -174,14 +174,14 @@ def fig1_fano_and_sedenion() -> None:
 
     # Right panel: Sedenion zero-divisor norm collapse vs Octonion exact preservation
     pdf.rect(275, 16, 250, 184, fill=LIGHT, stroke=GRID)
-    pdf.text(400, 186, "(b) Cayley-Dickson Norm Defect (n=20 seeds)", 9.0, True, NAVY, "center")
+    pdf.text(400, 186, "(b) Haar-Uniform Norm Defect (n=20 seeds)", 9.0, True, NAVY, "center")
     # Bar chart of mean |N(uv)-N(u)N(v)| + exact zero-divisor collapse bar
     bx0, by0, bw, bh = 310, 48, 195, 118
     pdf.line(bx0, by0, bx0 + bw, by0, SLATE, 0.8)
     pdf.line(bx0, by0, bx0, by0 + bh, SLATE, 0.8)
     bars = [
-        ("O(Z) random", 0.0, TEAL, "0.0000"),
-        ("S(Z) random", 0.1508, AMBER, "0.1508"),
+        ("O(Z) Haar S7", 0.0, TEAL, "0.0000"),
+        ("S(Z) Haar S15", 0.1410, AMBER, "0.1410"),
         ("S(Z) ZD pair", 1.0, ROSE, "1.0000"),
     ]
     for idx, (lbl, val, col, vstr) in enumerate(bars):
@@ -465,8 +465,8 @@ def generate_social_preview_svg() -> None:
   <circle cx="980" cy="320" r="80" fill="none" stroke="#34d399" stroke-opacity="0.45" stroke-width="2"/>
   <text x="84" y="160" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="24" font-weight="700" letter-spacing="4">ZERO-MATHLIB LEAN 4.35.0 · 6 INDEPENDENT KERNELS</text>
   <text x="84" y="250" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="78" font-weight="800" letter-spacing="3">OCTONIONICA</text>
-  <text x="84" y="316" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="28">Six Machine-Verified Exceptional Algebra, Geometry,</text>
-  <text x="84" y="356" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="28">Lattice, Anyon &amp; Diophantine Obstructions</text>
+  <text x="84" y="316" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="26">A Lean 4 Formalization of Classical Identities for</text>
+  <text x="84" y="356" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="26">Octonions, S6, Albert Algebra, E8/Golay, Anyons, Markov Triples</text>
   <text x="84" y="438" fill="#34d399" font-family="ui-monospace,monospace" font-size="20">I. O(Z) &amp; S(Z)  ·  II. G2 &amp; S6 Nijenhuis  ·  III. 27D Albert J3(O)</text>
   <text x="84" y="476" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="20">IV. E8 / Golay / tau(n)  ·  V. Fibonacci Anyons  ·  VI. Markov Tree</text>
   <text x="84" y="562" fill="#94a3b8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="20">Alexander Stephen Donahue · ORCID 0009-0006-8168-9648 · 0thernes/octonionica</text>

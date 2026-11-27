@@ -32,9 +32,12 @@ def find_tectonic() -> str:
     raise FileNotFoundError("tectonic executable not found on PATH or ~/.local/bin")
 
 
-def compile_tectonic(tectonic: str, tex_file: pathlib.Path, out_dir: pathlib.Path) -> None:
+def compile_tectonic(tectonic: str, tex_file: pathlib.Path, out_dir: pathlib.Path, keep_intermediates: bool = False) -> None:
+    cmd = [tectonic, "-X", "compile", str(tex_file), "--outdir", str(out_dir), "--keep-logs"]
+    if keep_intermediates:
+        cmd.append("--keep-intermediates")
     proc = subprocess.run(
-        [tectonic, "-X", "compile", str(tex_file), "--outdir", str(out_dir), "--keep-logs"],
+        cmd,
         capture_output=True,
         text=True,
         check=False,
@@ -67,16 +70,19 @@ def main() -> int:
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         tmp = pathlib.Path(td)
-        compile_tectonic(tectonic, PAPER_DIR / "main.tex", tmp)
+        compile_tectonic(tectonic, PAPER_DIR / "main.tex", tmp, keep_intermediates=True)
         pdf_src = tmp / "main.pdf"
         pdf_dst = DIST_DIR / "Donahue_2026_Octonionica.pdf"
         shutil.copy2(pdf_src, pdf_dst)
 
         # Build clean arXiv tarball (main.tex, refs.bib, main.bbl if produced, figures/*.pdf)
         tar_path = DIST_DIR / "arxiv_submission.tar.gz"
+        bbl_src = tmp / "main.bbl"
         with tarfile.open(tar_path, "w:gz") as tf:
             tf.add(PAPER_DIR / "main.tex", arcname="main.tex")
             tf.add(PAPER_DIR / "refs.bib", arcname="refs.bib")
+            if bbl_src.exists():
+                tf.add(bbl_src, arcname="main.bbl")
             for fig in sorted((PAPER_DIR / "figures").glob("*.pdf")):
                 tf.add(fig, arcname=f"figures/{fig.name}")
 

@@ -96,6 +96,34 @@ theorem refute_markov_forbidden_residues :
     have h4 := (markov_no_three_mod_four x y 7 hx hy (by omega) hm).2.2
     omega
 
+/-- Perturbed-Definition Test 1: Flipping a single Fano sign (`e1 * e2 = -e4` in the `e4` coordinate of `Oct.mul`)
+    destroys Degen–Graves 8-square norm composition `N(xy) = N(x)N(y)`. -/
+theorem refute_perturbed_fano_degen_graves :
+    let octMulBad (x y : Oct) : Oct :=
+      let r := Oct.mul x y
+      ⟨r.e0, r.e1, r.e2, r.e3, r.e4 - 2 * x.e1 * y.e2, r.e5, r.e6, r.e7⟩
+    ∃ x y : Oct, Oct.normSq (octMulBad x y) ≠ Oct.normSq x * Oct.normSq y := by
+  refine ⟨⟨1, 1, 0, 0, 0, 0, 0, 0⟩, ⟨0, 0, 1, 0, 1, 0, 0, 0⟩, by decide⟩
+
+/-- Perturbed-Definition Test 2: Dropping the `sum % 4 = 0` condition from `IsInTwoE8`
+    destroys the even-lattice norm property `Oct.normSq x % 8 = 0` (witnessed by `(2,0,0,0,0,0,0,0)`). -/
+theorem refute_perturbed_twoE8_without_mod4 :
+    let sameParity (x : Oct) : Prop :=
+      x.e0 % 2 = x.e1 % 2 ∧ x.e0 % 2 = x.e2 % 2 ∧ x.e0 % 2 = x.e3 % 2 ∧
+      x.e0 % 2 = x.e4 % 2 ∧ x.e0 % 2 = x.e5 % 2 ∧ x.e0 % 2 = x.e6 % 2 ∧
+      x.e0 % 2 = x.e7 % 2
+    ∃ x : Oct, sameParity x ∧ Oct.normSq x % 8 ≠ 0 := by
+  refine ⟨⟨2, 0, 0, 0, 0, 0, 0, 0⟩, by decide, by decide⟩
+
+/-- Perturbed-Definition Test 3: Flipping the sign of `fibF.a01` destroys BOTH the involution `F^2 = I`
+    and the 3×3 matrix Mac Lane pentagon equation on `Hom(τ, τ^{⊗4})`. -/
+theorem refute_perturbed_fibF_involution_and_pentagon :
+    let fibFBad : Mat2 Cyc10 := ⟨fibF.a00, Cyc10.neg fibF.a01, fibF.a10, fibF.a11⟩
+    mat2MulCyc fibFBad fibFBad ≠ mat2IdCyc ∧
+    mat3MulCyc (fibPentM2 fibFBad) (fibPentM1 fibFBad) ≠
+      mat3MulCyc (fibPentR3 fibFBad) (mat3MulCyc (fibPentM1 fibFBad) (fibPentM2 fibFBad)) := by
+  decide
+
 end
 
 end Octonionica.AdversarialTests

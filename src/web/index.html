@@ -8,29 +8,30 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main observatory</a>
   <header class="topbar">
     <div class="brand">
-      <h1>OCTONIONICA <span class="badge">v1.0.0 · Lean 4.35.0</span></h1>
+      <h1>OCTONIONICA <span class="badge">v1.1.0 · Lean 4.35.0</span></h1>
       <p class="subtitle">Six Machine-Verified Exceptional Algebra, Non-Integrable Geometry, Lattice, Anyon &amp; Diophantine Obstructions</p>
     </div>
     <nav class="nav-links" aria-label="External links">
       <a href="./blueprint/" class="pill">Lean 4 Blueprint</a>
       <a href="https://github.com/0thernes/octonionica" class="pill" rel="noopener">GitHub Repo</a>
-      <button id="audio-toggle" type="button" class="pill accent">Audio: OFF (48 kHz)</button>
+      <button id="audio-toggle" type="button" class="pill accent" aria-pressed="false">Audio: OFF (48 kHz)</button>
     </nav>
   </header>
 
-  <main class="workspace">
+  <main id="main-content" class="workspace">
     <aside class="sidebar" aria-label="Pillar controls">
       <section class="panel">
-        <h2>Exceptional Pillars</h2>
+        <h2>Exceptional Pillars (Keys 1–6)</h2>
         <div class="mode-grid" role="tablist" aria-label="Select pillar">
-          <button class="mode-btn active" data-mode="octonions" role="tab" aria-selected="true">I. Octonions &amp; Sedenions</button>
-          <button class="mode-btn" data-mode="s6_nijenhuis" role="tab" aria-selected="false">II. G&#8322; &amp; S&#8310; Nijenhuis</button>
-          <button class="mode-btn" data-mode="albert" role="tab" aria-selected="false">III. 27D Albert J&#8323;(O)</button>
-          <button class="mode-btn" data-mode="e8_golay" role="tab" aria-selected="false">IV. E&#8328; · Golay · &#964;(n)</button>
-          <button class="mode-btn" data-mode="fibonacci" role="tab" aria-selected="false">V. Fibonacci Anyons</button>
-          <button class="mode-btn" data-mode="markov" role="tab" aria-selected="false">VI. Markov Cubic Tree</button>
+          <button class="mode-btn active" data-mode="octonions" role="tab" aria-selected="true" tabindex="0">I. Octonions &amp; Sedenions</button>
+          <button class="mode-btn" data-mode="s6_nijenhuis" role="tab" aria-selected="false" tabindex="-1">II. G&#8322; &amp; S&#8310; Nijenhuis</button>
+          <button class="mode-btn" data-mode="albert" role="tab" aria-selected="false" tabindex="-1">III. 27D Albert J&#8323;(O)</button>
+          <button class="mode-btn" data-mode="e8_golay" role="tab" aria-selected="false" tabindex="-1">IV. E&#8328; · Golay · &#964;(n)</button>
+          <button class="mode-btn" data-mode="fibonacci" role="tab" aria-selected="false" tabindex="-1">V. Fibonacci Anyons</button>
+          <button class="mode-btn" data-mode="markov" role="tab" aria-selected="false" tabindex="-1">VI. Markov Cubic Tree</button>
         </div>
       </section>
 
@@ -52,7 +53,7 @@
 
       <section class="panel">
         <h2>Exact Algebraic Telemetry</h2>
-        <dl id="telemetry" class="telemetry"></dl>
+        <dl id="telemetry" class="telemetry" aria-live="polite"></dl>
       </section>
 
       <section class="panel">
@@ -61,7 +62,7 @@
       </section>
     </aside>
 
-    <section class="viewport-wrap">
+    <section class="viewport-wrap" aria-label="3D visualization viewport">
       <canvas id="gl-canvas" width="1200" height="800" aria-label="3D WebGL2 exceptional algebra visualization"></canvas>
       <div class="hud-overlay">
         <span id="hud-mode">Pillar I · Fano Plane &amp; 16D Sedenion Collapse</span>

@@ -298,8 +298,9 @@ theorem albert_cubic_cayley_hamilton (X : Albert) :
            h_oct_step _ _ _ _ _ _ heq.2.2.2.2.1, h_oct_step _ _ _ _ _ _ heq.2.2.2.2.2⟩
   exact hstep (Albert.det X) (Albert.quadFormS X) _ _ _ _ hm
 
-/-- Concrete rank-1 primitive idempotent on the 16D Cayley Projective Plane `OP^2` (`P# = 0`, `det P = 0`, `P² = Tr(P) P`),
-    plus non-associative Jordan witness satisfying the Exceptional Jordan Identity `(X² ∘ Y) ∘ X = X² ∘ (Y ∘ X)`. -/
+/-- Unnormalized rank-1 element `P(u,v)` in `J_3(O(Z))` satisfying `P# = 0`, `det P = 0`, and
+    `P o2 P = 2 * Tr(P) * P` (so `P / Tr(P)` is idempotent over `Q`; primitivity and the
+    parametrization of `OP^2` are not formalized here). -/
 def op2Point (u v : Oct) : Albert :=
   ⟨1, Oct.normSq u, Oct.normSq v, Oct.mul (Oct.conj u) v, Oct.conj v, u⟩
 
@@ -383,8 +384,9 @@ theorem albert_op2_primitive_idempotent (u v : Oct) :
     exact h_alb_idemp (Albert.trace (op2Point u v)) (op2Point u v) (Albert.mul2 (op2Point u v) (op2Point u v)) Albert.id hq
   exact ⟨h1, h2, h3⟩
 
-/-- Concrete non-associative Jordan witness proving the Exceptional Jordan Identity `(X² ∘ Y) ∘ X = X² ∘ (Y ∘ X)`
-    while simultaneously witnessing strict non-associativity of the Jordan product `(X ∘ Y) ∘ Z ≠ X ∘ (Y ∘ Z)`. -/
+/-- Explicit instance checking the Jordan power identity `(X² ∘ Y) ∘ X = X² ∘ (Y ∘ X)` on one concrete
+    pair `(X, Y)` while witnessing strict non-associativity `(X ∘ Y) ∘ Z ≠ X ∘ (Y ∘ Z)`.
+    (The universal Jordan identity for all `X, Y ∈ J_3(O)` is not formalized here.) -/
 theorem albert_exceptional_jordan_identity_witness :
     let X : Albert := ⟨1, -2, 3, Oct.basis 1, Oct.basis 2, Oct.basis 3⟩
     let Y : Albert := ⟨2, 1, -1, Oct.basis 4, Oct.basis 5, Oct.basis 6⟩

@@ -37,7 +37,8 @@ theorem cross7_lagrange_norm (u v : Vec7) :
   simp [Vec7.normSq, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.mul]
   grind
 
-/-- Total skew-symmetry of the `G2` associative calibrated 3-form `phi(u, v, w) = ⟨u ×_7 v, w⟩`. -/
+/-- Total skew-symmetry of the 3-form `phi(u, v, w) = ⟨u ×_7 v, w⟩` on `Z^7`
+    (calibration is not formalized here). -/
 theorem phi3_totally_skew (u v w : Vec7) :
     Vec7.phi3 u v w = -Vec7.phi3 v u w ∧ Vec7.phi3 u v w = Vec7.phi3 v w u := by
   cases u; cases v; cases w
@@ -56,7 +57,8 @@ theorem cross7_violates_jacobi :
     Vec7.jacobi ⟨1,0,0,0,0,0,0⟩ ⟨0,1,0,0,0,0,0⟩ ⟨0,0,1,0,0,0,0⟩ ≠ Vec7.zero := by
   decide
 
-/-- Explicit non-trivial `g_2 = Der(O)` Lie-algebra derivations satisfying exact Leibniz rule `D(xy) = D(x)y + xD(y)`. -/
+/-- Two explicit derivations of `O(Z)` satisfying the Leibniz rule `D(xy) = D(x)y + xD(y)`
+    (full identification `g_2 = Der(O)` and `dim g_2 = 14` are not formalized here). -/
 theorem g2_derivA_leibniz (x y : Oct) :
     g2DerivA (Oct.mul x y) = Oct.add (Oct.mul (g2DerivA x) y) (Oct.mul x (g2DerivA y)) := by
   cases x; cases y
@@ -69,12 +71,12 @@ theorem g2_derivB_leibniz (x y : Oct) :
   simp [g2DerivB, Oct.mul, Oct.add]
   grind
 
-/-- The two explicit `g_2` derivations do not commute: `[D_A, D_B](e_3) ≠ 0`, witnessing non-abelian `g_2`. -/
+/-- The two explicit derivations of `O(Z)` do not commute: `[D_A, D_B](e_3) ≠ 0`. -/
 theorem g2_derivs_noncommuting :
     g2DerivA (g2DerivB (Oct.basis 3)) ≠ g2DerivB (g2DerivA (Oct.basis 3)) := by
   decide
 
-/-- Canonical almost-complex structure `J_p(v) = p ×_7 v` on `S^6`: `J_p²(v) = -‖p‖² v` for `v ⊥ p`. -/
+/-- Integer model of `J_p(v) = p ×_7 v`: `J_p²(v) = -‖p‖² v` for `v ⊥ p`. -/
 theorem s6_almost_complex_sq (p v : Vec7) (hperp : Vec7.dot p v = 0) :
     Vec7.cross p (Vec7.cross p v) = Vec7.smul (-Vec7.normSq p) v := by
   cases p; cases v
@@ -82,7 +84,8 @@ theorem s6_almost_complex_sq (p v : Vec7) (hperp : Vec7.dot p v = 0) :
   simp [Vec7.cross, Vec7.toOct, Vec7.ofOct, Vec7.smul, Vec7.normSq, Vec7.dot, Oct.mul]
   grind
 
-/-- Strictly Nearly Kähler condition on `S^6`: `(∇_X J) X = 0` identically for all `p, X ∈ Z^7`. -/
+/-- Integer nearly Kähler identity `(∇_X J) X = 0` for the cleared-denominator expression `s6NablaJ`
+    (the smooth manifold `S^6` and Levi-Civita connection are not formalized here). -/
 theorem s6_strictly_nearly_kahler (p X : Vec7) :
     Vec7.s6NablaJ p X X = Vec7.zero := by
   cases p; cases X

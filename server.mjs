@@ -9,6 +9,13 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const APP_VERSION = (() => {
+  try {
+    return fs.readFileSync(path.join(__dirname, "VERSION"), "utf8").trim() || "1.1.0";
+  } catch {
+    return "1.1.0";
+  }
+})();
 
 const MIME_TYPES = Object.freeze({
   ".html": "text/html; charset=utf-8",
@@ -25,6 +32,7 @@ const SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "no-referrer",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
   "Content-Security-Policy":
@@ -106,7 +114,7 @@ export function createObservatoryServer(options = {}) {
     ["", webRoot],
   ];
 
-  return http.createServer((req, res) => {
+  const server = http.createServer((req, res) => {
     const method = req.method || "GET";
     const urlPath = req.url || "/";
     if (method !== "GET" && method !== "HEAD") {
@@ -119,7 +127,7 @@ export function createObservatoryServer(options = {}) {
       const payload = JSON.stringify({
         status: "ok",
         service: "octonionica-observatory",
-        version: "1.0.0",
+        version: APP_VERSION,
         pillars: 6,
       });
       res.writeHead(200, { ...SECURITY_HEADERS, "Content-Type": "application/json; charset=utf-8" });
@@ -151,6 +159,10 @@ export function createObservatoryServer(options = {}) {
       res.end(method === "HEAD" ? "" : data);
     });
   });
+  server.requestTimeout = 10_000;
+  server.headersTimeout = 5_000;
+  server.keepAliveTimeout = 5_000;
+  return server;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === __filename;

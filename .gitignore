@@ -16,6 +16,7 @@ _site/
 Thumbs.db
 .env
 !.env.example
+.venv/
 __pycache__/
 *.pyc
 results/crossref_raw.json

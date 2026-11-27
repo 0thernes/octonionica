@@ -1,50 +1,58 @@
 {
-  "schema": "octonionica-stats-v1",
+  "schema": "octonionica-stats-v2",
   "n_seeds": 20,
   "alpha_fwer": 0.01,
+  "sampler": "Box-Muller isotropic Gaussian Haar-uniform S^{d-1}",
   "permutation_method": "Exact 2^20 = 1,048,576 paired sign-flip permutation + Holm-Bonferroni",
   "hypotheses": [
     {
       "id": "H1",
-      "name": "Sedenion 16D norm-collapse defect > Octonion 8D exact preservation",
+      "kind": "monte_carlo_magnitude",
+      "name": "Haar-uniform S^15 sedenion norm defect > Haar-uniform S^7 octonion preservation",
       "n_pairs": 20,
-      "treat_mean": 0.150837,
-      "treat_sd": 0.008266,
+      "treat_mean": 0.141034,
+      "treat_sd": 0.007672,
       "ctrl_mean": 0,
       "ctrl_sd": 0,
-      "diff_mean": 0.150837,
+      "diff_mean": 0.141034,
       "diff_ci95": [
-        0.14684,
-        0.154229
+        0.137818,
+        0.144478
       ],
       "cliffs_delta": 1,
-      "hedges_g": 25.2927,
+      "hedges_g": 25.4803,
       "p_exact_raw": 9.5367431640625e-7,
+      "note": "Non-zero sign is algebraically proved in Lean (Theorem 2.3); Monte Carlo estimates exact Haar-uniform defect magnitude on S^15.",
       "p_holm": 0.000003814697265625,
       "reject_alpha_0_01": true
     },
     {
       "id": "H2",
-      "name": "S^6 Nijenhuis normalized torsion > complex-collinear zero control",
+      "kind": "monte_carlo_magnitude",
+      "name": "Haar-uniform S^6 Nijenhuis torsion (E=32/3=10.6667) > J_p-collinear zero control",
       "n_pairs": 20,
-      "treat_mean": 10.758656,
-      "treat_sd": 0.581967,
+      "treat_mean": 10.722767,
+      "treat_sd": 0.261269,
       "ctrl_mean": 0,
       "ctrl_sd": 0,
-      "diff_mean": 10.758656,
+      "diff_mean": 10.722767,
       "diff_ci95": [
-        10.51553,
-        11.010571
+        10.612547,
+        10.836095
       ],
       "cliffs_delta": 1,
-      "hedges_g": 25.6247,
+      "hedges_g": 56.8877,
       "p_exact_raw": 9.5367431640625e-7,
+      "note": "Positivity is proved universally in Lean (Theorem 3.2); Monte Carlo verifies convergence to exact analytical Haar expectation 32/3.",
+      "analytical_expectation": 10.666667,
+      "ci95_brackets_exact": true,
       "p_holm": 0.000003814697265625,
       "reject_alpha_0_01": true
     },
     {
       "id": "H3",
-      "name": "Fibonacci anyon Bloch voxel coverage > finite Ising/Clifford control",
+      "kind": "stochastic_vs_finite_group",
+      "name": "Fibonacci anyon 400-step Bloch voxel coverage > finite Ising/Clifford control",
       "n_pairs": 20,
       "treat_mean": 151.1,
       "treat_sd": 8.50325,
@@ -58,28 +66,51 @@
       "cliffs_delta": 1,
       "hedges_g": 23.6528,
       "p_exact_raw": 9.5367431640625e-7,
+      "note": "Empirical finite-horizon manifestation of infinite-order SU(2) braiding vs 6-pole octahedral Clifford subgroup.",
       "p_holm": 0.000003814697265625,
       "reject_alpha_0_01": true
     },
     {
       "id": "H4",
-      "name": "Ramanujan tau(p) Deligne-Weil safety margin > 0 across first 20 primes",
+      "kind": "two_arm_stochastic_convergence",
+      "name": "Fibonacci 400-step S^2 covering radius strictly smaller than 100-step (reduction > 0)",
       "n_pairs": 20,
-      "treat_mean": 0.624057,
-      "treat_sd": 0.207493,
-      "ctrl_mean": 0,
-      "ctrl_sd": 0,
-      "diff_mean": 0.624057,
+      "treat_mean": 0.562363,
+      "treat_sd": 0.112263,
+      "ctrl_mean": 0.266466,
+      "ctrl_sd": 0.021153,
+      "diff_mean": 0.295897,
       "diff_ci95": [
-        0.533554,
-        0.712088
+        0.250964,
+        0.343586
       ],
       "cliffs_delta": 1,
-      "hedges_g": 4.1689,
+      "hedges_g": 3.5903,
       "p_exact_raw": 9.5367431640625e-7,
+      "note": "Both arms are genuinely stochastic with nonzero variance; positive diff = radius(100) - radius(400) quantifies empirical density convergence.",
       "p_holm": 0.000003814697265625,
       "reject_alpha_0_01": true
     }
   ],
+  "negative_control": {
+    "id": "H0_null",
+    "kind": "true_null_negative_control",
+    "name": "Independent Haar S^15 sedenion batch A vs batch B (two-sided true null: E[diff] = 0)",
+    "n_pairs": 20,
+    "batch_a_mean": 0.141034,
+    "batch_a_sd": 0.007672,
+    "batch_b_mean": 0.143977,
+    "batch_b_sd": 0.008037,
+    "diff_mean": -0.002943,
+    "diff_ci95": [
+      -0.006831,
+      0.00118
+    ],
+    "cliffs_delta": -0.245,
+    "hedges_g": -0.3671,
+    "p_exact_two_sided": 0.183002,
+    "reject_alpha_0_01": false,
+    "null_calibration_pass": true
+  },
   "all_confirmed": true
 }

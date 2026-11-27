@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 Alexander Stephen Donahue
-// OCTONIONICA — Live 6-Mode 3D WebGL2 + 48 kHz AudioWorklet Observatory
+// OCTONIONICA — Live 6-Mode 3D WebGL2 (+ 2D Canvas Fallback) & 48 kHz AudioWorklet Observatory
 
 import {
   FANO_TRIPLES,
@@ -22,6 +22,11 @@ import {
   ramanujanTauTable,
   fibonacciAnyonMatrices,
   fibonacciBlochOrbit,
+  mat2Mul,
+  mat2Eq,
+  mat2Det,
+  MAT2_ID,
+  cycEq,
   generateMarkovTree,
   createRng,
 } from "./engine/octonionica-core.js";
@@ -38,6 +43,7 @@ const paramAVal = document.getElementById("paramA-val");
 const paramBVal = document.getElementById("paramB-val");
 const speedVal = document.getElementById("speed-val");
 const audioBtn = document.getElementById("audio-toggle");
+const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
 
 const MODE_META = {
   octonions: {
@@ -72,15 +78,32 @@ let audioCtx = null;
 let workletNode = null;
 let audioOn = false;
 
-// Precompute static exact datasets once
+// Precompute exact datasets once and compute live algebraic checks
 const e8Points = e8PetrieProjection3D(0);
 const golayHist = golayWeightHistogram();
 const tau20 = ramanujanTauTable(20);
 const fibMats = fibonacciAnyonMatrices();
+const fibLiveF2 = mat2Eq(mat2Mul(fibMats.F, fibMats.F), MAT2_ID);
+const fibLiveYB = mat2Eq(
+  mat2Mul(mat2Mul(fibMats.sigma1, fibMats.sigma2), fibMats.sigma1),
+  mat2Mul(mat2Mul(fibMats.sigma2, fibMats.sigma1), fibMats.sigma2),
+);
+const fibLiveDet = cycEq(mat2Det(fibMats.W), [1n, 0n, 0n, 0n]);
 const markovData = generateMarkovTree(20000n);
 
-// WebGL2 setup (graceful 2D canvas fallback if headless/no-WebGL)
-const gl = canvas.getContext("webgl2", { antialias: true });
+// Precompute exact Vieta parent index for every Markov triple (sorted(x, y, 3xy - z))
+const markovIndex = new Map();
+markovData.triples.forEach((t, i) => markovIndex.set(`${t[0]},${t[1]},${t[2]}`, i));
+const markovParents = markovData.triples.map(([x, y, z], i) => {
+  if (i === 0) return -1;
+  const cand = [x, y, 3n * x * y - z].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const pidx = markovIndex.get(`${cand[0]},${cand[1]},${cand[2]}`);
+  return pidx !== undefined ? pidx : 0;
+});
+
+// WebGL2 setup with explicit compile/link error checks + real 2D Canvas fallback
+let gl = canvas.getContext("webgl2", { antialias: true });
+let ctx2d = null;
 let prog = null;
 let posBuf = null;
 let colBuf = null;
@@ -111,17 +134,35 @@ if (gl) {
     }`;
   const compile = (type, src) => {
     const sh = gl.createShader(type);
+    if (!sh) return null;
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      gl.deleteShader(sh);
+      return null;
+    }
     return sh;
   };
-  prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-  gl.linkProgram(prog);
-  posBuf = gl.createBuffer();
-  colBuf = gl.createBuffer();
-  gl.enable(gl.DEPTH_TEST);
+  const vs = compile(gl.VERTEX_SHADER, vsSrc);
+  const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+  if (vs && fs) {
+    prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      gl.deleteProgram(prog);
+      prog = null;
+    } else {
+      posBuf = gl.createBuffer();
+      colBuf = gl.createBuffer();
+      gl.enable(gl.DEPTH_TEST);
+    }
+  }
+  if (!prog) gl = null;
+}
+if (!gl) {
+  ctx2d = canvas.getContext("2d");
 }
 
 function buildGeometry(mode, paramA, paramB) {
@@ -140,7 +181,6 @@ function buildGeometry(mode, paramA, paramB) {
   };
 
   if (mode === "octonions") {
-    // 7 Fano imaginary units in 3D + 16D Sedenion dual ring
     const fanoCoords = [];
     for (let i = 0; i < 7; i++) {
       const th = (2 * Math.PI * i) / 7;
@@ -154,16 +194,14 @@ function buildGeometry(mode, paramA, paramB) {
       pushEdge(fanoCoords[b - 1], fanoCoords[c - 1], 0.96, 0.62, 0.04);
       pushEdge(fanoCoords[c - 1], fanoCoords[a - 1], 0.96, 0.62, 0.04);
     }
-    // Outer Sedenion 16-ring showing zero-divisor collapse pairs
     for (let k = 0; k < 16; k++) {
       const th = (2 * Math.PI * k) / 16;
       const collapse = 1.45 - 0.35 * paramA;
-      const p = [collapse * Math.cos(th), collapse * Math.sin(th), (k < 8 ? -0.55 : 0.55)];
+      const p = [collapse * Math.cos(th), collapse * Math.sin(th), k < 8 ? -0.55 : 0.55];
       const isZD = k === 1 || k === 10 || k === 3 || k === 14;
       pushPt(p[0], p[1], p[2], isZD ? 0.98 : 0.2, isZD ? 0.44 : 0.83, isZD ? 0.52 : 0.6);
     }
   } else if (mode === "s6_nijenhuis") {
-    // Unit sphere wireframe + Nijenhuis torsion vectors
     const rings = Math.min(20, Math.max(8, Math.floor(paramB / 2)));
     for (let i = 1; i < rings; i++) {
       const phi = (Math.PI * i) / rings;
@@ -177,7 +215,6 @@ function buildGeometry(mode, paramA, paramB) {
       }
     }
   } else if (mode === "albert") {
-    // 27D Albert J_3(O) crystal: 3 diagonal real nodes + 3 octonion 8-shells
     const centers = [
       [0, 0.95, 0],
       [-0.85, -0.55, 0.25],
@@ -199,7 +236,6 @@ function buildGeometry(mode, paramA, paramB) {
       }
     }
   } else if (mode === "e8_golay") {
-    // 240 E8 roots in 3D Coxeter-Petrie projection
     const scale = 1.25;
     for (const p of e8Points) {
       const col = p.isSpinor ? [0.22, 0.74, 0.97] : [0.96, 0.62, 0.04];
@@ -212,7 +248,6 @@ function buildGeometry(mode, paramA, paramB) {
       pushEdge([a.x * scale, a.y * scale, a.z * scale], [b.x * scale, b.y * scale, b.z * scale], 0.25, 0.45, 0.78);
     }
   } else if (mode === "fibonacci") {
-    // Dense SU(2) Fibonacci anyon braiding trajectory on Bloch sphere
     const rng = createRng(2026017 + Math.floor(paramA * 100));
     const len = paramB * 8;
     const word = Array.from({ length: len }, () => rng.nextInt(0, 3));
@@ -231,11 +266,11 @@ function buildGeometry(mode, paramA, paramB) {
       }
     }
   } else if (mode === "markov") {
-    // 3D Hyperbolic Markov cubic tree
+    // True Vieta Markov cubic tree: every triple connects to its exact Vieta parent sorted(x, y, 3xy - z)
     const n = Math.min(markovData.triples.length, paramB * 4);
     const coords = [];
     for (let i = 0; i < n; i++) {
-      const [x, y, z] = markovData.triples[i];
+      const [x, , z] = markovData.triples[i];
       const lz = Math.log10(Number(z) + 1);
       const th = i * 2.399963229728653;
       const rad = 0.25 + 0.28 * lz;
@@ -244,9 +279,9 @@ function buildGeometry(mode, paramA, paramB) {
       const isFib = x === 1n;
       const isPell = x === 2n;
       pushPt(pos[0], pos[1], pos[2], isFib ? 0.96 : isPell ? 0.22 : 0.2, isFib ? 0.62 : isPell ? 0.74 : 0.83, isFib ? 0.04 : 0.97);
-      if (i > 0) {
-        const parent = Math.floor((i - 1) / 2);
-        pushEdge(coords[parent], pos, 0.35, 0.55, 0.88);
+      const pIdx = markovParents[i];
+      if (pIdx >= 0 && pIdx < coords.length) {
+        pushEdge(coords[pIdx], pos, 0.35, 0.55, 0.88);
       }
     }
   }
@@ -257,6 +292,17 @@ function buildGeometry(mode, paramA, paramB) {
     ptPos: new Float32Array(ptPos),
     ptCol: new Float32Array(ptCol),
   };
+}
+
+function renderTelemetryRows(rows) {
+  telemetryEl.replaceChildren();
+  for (const [k, v] of rows) {
+    const dt = document.createElement("dt");
+    dt.textContent = k;
+    const dd = document.createElement("dd");
+    dd.textContent = v;
+    telemetryEl.append(dt, dd);
+  }
 }
 
 function updateTelemetry(mode, paramA, paramB) {
@@ -278,7 +324,7 @@ function updateTelemetry(mode, paramA, paramB) {
     const njNorm = v7NormSq(s6Nijenhuis(p, X, Y));
     const sinSq = Math.sin(paramA * Math.PI * 0.5) ** 2;
     rows.push(["Exact ||N_J(e₁;e₂,e₃)||²", `${njNorm} (strictly > 0)`]);
-    rows.push(["(∇_X J) X", "0 (Nearly Kähler)"][0] ? ["(∇_X J) X", "0 (Strictly Nearly Kähler)"] : []);
+    rows.push(["(∇_X J) X", "0 (Strictly Nearly Kähler)"]);
     rows.push(["Angle sweep ||N_J||²", `${(16 * sinSq).toFixed(3)}`]);
     rows.push(["dim(g₂ = Der(O))", "14 (non-abelian)"]);
     freqs = [220, 261.6, 329.6, 392, 440 * (1 + 0.12 * sinSq), 523.3, 659.3, 784];
@@ -300,8 +346,8 @@ function updateTelemetry(mode, paramA, paramB) {
     freqs = [174.6, 220, 261.6, 329.6, 392, 440, 523.3, 659.3];
   } else if (mode === "fibonacci") {
     rows.push(["Ring", "Z[φ] ↪ Z[ζ₁₀] (exact)"]);
-    rows.push(["F²=I, Hex 1&2, B₃", "VERIFIED"]);
-    rows.push(["Tr(W = σ₁σ₂⁻¹)", "2 - φ (det = 1)"]);
+    rows.push(["Live F²=I / B₃ YB", `${fibLiveF2 ? "PASS" : "FAIL"} / ${fibLiveYB ? "PASS" : "FAIL"}`]);
+    rows.push(["Live det(W = σ₁σ₂⁻¹)", `${fibLiveDet ? "1" : "ERR"} · Tr = 2 - φ`]);
     rows.push(["Galois σ(Tr(W))", "1 + φ = φ² > 2 → W^k ≠ I"]);
     const phi = 1.61803398875;
     freqs = [200, 200 * phi, 200 * phi * 1.25, 323.6, 400, 523.6, 647.2, 847.2];
@@ -315,7 +361,7 @@ function updateTelemetry(mode, paramA, paramB) {
     freqs = [180, 225, 270, 360, 405, 450, 540, 675];
   }
 
-  telemetryEl.innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  renderTelemetryRows(rows);
   theoremNoteEl.textContent = MODE_META[mode].note;
   hudModeEl.textContent = MODE_META[mode].label;
 
@@ -337,18 +383,42 @@ function refreshScene() {
   updateTelemetry(currentMode, a, b);
 }
 
-for (const btn of document.querySelectorAll(".mode-btn")) {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".mode-btn").forEach((b) => {
-      b.classList.remove("active");
-      b.setAttribute("aria-selected", "false");
-    });
-    btn.classList.add("active");
-    btn.setAttribute("aria-selected", "true");
-    currentMode = btn.dataset.mode;
-    refreshScene();
+function selectMode(btn) {
+  modeButtons.forEach((b) => {
+    b.classList.remove("active");
+    b.setAttribute("aria-selected", "false");
+    b.setAttribute("tabindex", "-1");
+  });
+  btn.classList.add("active");
+  btn.setAttribute("aria-selected", "true");
+  btn.setAttribute("tabindex", "0");
+  currentMode = btn.dataset.mode;
+  refreshScene();
+}
+
+for (let i = 0; i < modeButtons.length; i++) {
+  const btn = modeButtons[i];
+  btn.addEventListener("click", () => selectMode(btn));
+  btn.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const next = modeButtons[(i + 1) % modeButtons.length];
+      selectMode(next);
+      next.focus();
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const prev = modeButtons[(i - 1 + modeButtons.length) % modeButtons.length];
+      selectMode(prev);
+      prev.focus();
+    }
   });
 }
+
+window.addEventListener("keydown", (e) => {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  const idx = Number(e.key) - 1;
+  if (idx >= 0 && idx < modeButtons.length) selectMode(modeButtons[idx]);
+});
 
 paramAEl.addEventListener("input", refreshScene);
 paramBEl.addEventListener("input", refreshScene);
@@ -370,6 +440,7 @@ audioBtn.addEventListener("click", async () => {
       audioOn = true;
     }
     audioBtn.textContent = audioOn ? "Audio: ON (48 kHz)" : "Audio: OFF (48 kHz)";
+    audioBtn.setAttribute("aria-pressed", String(audioOn));
     audioBtn.classList.toggle("on", audioOn);
     refreshScene();
   } catch {
@@ -381,8 +452,19 @@ let lastTs = performance.now();
 let frames = 0;
 let fpsAcc = 0;
 
+function project2d(x, y, z, w, h, ang) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const c2 = Math.cos(ang * 0.43), s2 = Math.sin(ang * 0.43);
+  const rx = x * c - z * s;
+  const rz1 = x * s + z * c;
+  const ry = y * c2 - rz1 * s2;
+  const rz = y * s2 + rz1 * c2 + 3.4;
+  const scale = Math.min(w, h) * 0.9;
+  return [w * 0.5 + (rx / rz) * scale, h * 0.5 - (ry / rz) * scale];
+}
+
 function render(ts) {
-  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
   lastTs = ts;
   frames++;
   fpsAcc += dt;
@@ -393,13 +475,14 @@ function render(ts) {
   }
   angle += dt * Number(speedEl.value);
 
+  const w = canvas.clientWidth || 960;
+  const h = canvas.clientHeight || 600;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+
   if (gl && prog) {
-    const w = canvas.clientWidth || 960;
-    const h = canvas.clientHeight || 600;
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0.016, 0.028, 0.059, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -427,6 +510,26 @@ function render(ts) {
 
     drawArray(geom.linePos, geom.lineCol, gl.LINES);
     drawArray(geom.ptPos, geom.ptCol, gl.POINTS);
+  } else if (ctx2d) {
+    ctx2d.fillStyle = "#04070f";
+    ctx2d.fillRect(0, 0, w, h);
+    ctx2d.lineWidth = 1;
+    for (let i = 0; i < geom.linePos.length; i += 6) {
+      const a = project2d(geom.linePos[i], geom.linePos[i + 1], geom.linePos[i + 2], w, h, angle);
+      const b = project2d(geom.linePos[i + 3], geom.linePos[i + 4], geom.linePos[i + 5], w, h, angle);
+      ctx2d.strokeStyle = `rgba(${Math.round(geom.lineCol[i] * 255)},${Math.round(geom.lineCol[i + 1] * 255)},${Math.round(geom.lineCol[i + 2] * 255)},0.75)`;
+      ctx2d.beginPath();
+      ctx2d.moveTo(a[0], a[1]);
+      ctx2d.lineTo(b[0], b[1]);
+      ctx2d.stroke();
+    }
+    for (let i = 0; i < geom.ptPos.length; i += 3) {
+      const p = project2d(geom.ptPos[i], geom.ptPos[i + 1], geom.ptPos[i + 2], w, h, angle);
+      ctx2d.fillStyle = `rgb(${Math.round(geom.ptCol[i] * 255)},${Math.round(geom.ptCol[i + 1] * 255)},${Math.round(geom.ptCol[i + 2] * 255)})`;
+      ctx2d.beginPath();
+      ctx2d.arc(p[0], p[1], 3.2, 0, Math.PI * 2);
+      ctx2d.fill();
+    }
   }
   requestAnimationFrame(render);
 }

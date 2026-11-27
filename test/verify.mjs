@@ -224,10 +224,10 @@ test("Regression: Octonion associator sign [e1,e2,e3] = -2*e6 and Sedenion conju
   assert.equal(octConj(octMul(octBasis(1), octBasis(2)))[4], -1n);
 });
 
-test("Cross-language Rust differential oracle parity (when binary present)", () => {
-  const exeName = process.platform === "win32" ? "octonionica-native.exe" : "octonionica-native";
-  const binPath = path.join(ROOT, "native", "target", "release", exeName);
-  if (fs.existsSync(binPath)) {
+const exeName = process.platform === "win32" ? "octonionica-native.exe" : "octonionica-native";
+const binPath = path.join(ROOT, "native", "target", "release", exeName);
+if (fs.existsSync(binPath)) {
+  test("Cross-language Rust differential oracle parity (live binary verified)", () => {
     const out = JSON.parse(execFileSync(binPath, ["audit"], { encoding: "utf8" }));
     assert.equal(out.status, "PASS");
     assert.equal(out.pillar1_octonions_sedenions.oct_nonassociative_2e6, true);
@@ -238,7 +238,11 @@ test("Cross-language Rust differential oracle parity (when binary present)", () 
     assert.equal(out.pillar4_e8_golay_ramanujan.tau_12, -370944);
     assert.equal(out.pillar5_fibonacci_anyons.infinite_order_and_trace_1_to_40, true);
     assert.equal(out.pillar6_markov_tree.uniqueness_verified_up_to_bound, true);
-  }
-});
+  });
+} else if (process.env.REQUIRE_RUST_ORACLE === "1") {
+  throw new Error(`REQUIRE_RUST_ORACLE=1 set, but compiled Rust binary not found at ${binPath}`);
+} else {
+  console.log("  [SKIP] Cross-language Rust differential oracle parity (binary not built in this job; verified in rust-oracle job)");
+}
 
-console.log(`ALL ${passed} core tests PASSED.`);
+console.log(`ALL ${passed} executed core tests PASSED.`);

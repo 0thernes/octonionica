@@ -4,7 +4,7 @@
 3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 540.00 230.00] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
 4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
 5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
-6 0 obj << /Length 4447 >>
+6 0 obj << /Length 4448 >>
 stream
 q
 1.000 1.000 1.000 rg
@@ -163,7 +163,7 @@ B
 Q
 q
 0.090 0.160 0.300 rg
-BT /F2 9.0 Tf 1 0 0 1 295.51 186.00 Tm (\(b\) Cayley-Dickson Norm Defect \(n=20 seeds\)) Tj ET
+BT /F2 9.0 Tf 1 0 0 1 300.37 186.00 Tm (\(b\) Haar-Uniform Norm Defect \(n=20 seeds\)) Tj ET
 Q
 q
 0.360 0.420 0.500 RG 0.80 w
@@ -184,20 +184,20 @@ BT /F2 7.5 Tf 1 0 0 1 333.85 54.00 Tm (0.0000) Tj ET
 Q
 q
 0.090 0.160 0.300 rg
-BT /F1 7.2 Tf 1 0 0 1 326.20 36.00 Tm (O\(Z\) random) Tj ET
+BT /F1 7.2 Tf 1 0 0 1 324.40 36.00 Tm (O\(Z\) Haar S7) Tj ET
 Q
 q
 0.840 0.490 0.050 rg
-388.00 48.00 36.00 15.08 re
+388.00 48.00 36.00 14.10 re
 f
 Q
 q
 0.840 0.490 0.050 rg
-BT /F2 7.5 Tf 1 0 0 1 393.85 67.08 Tm (0.1508) Tj ET
+BT /F2 7.5 Tf 1 0 0 1 393.85 66.10 Tm (0.1410) Tj ET
 Q
 q
 0.090 0.160 0.300 rg
-BT /F1 7.2 Tf 1 0 0 1 386.20 36.00 Tm (S\(Z\) random) Tj ET
+BT /F1 7.2 Tf 1 0 0 1 382.60 36.00 Tm (S\(Z\) Haar S15) Tj ET
 Q
 q
 0.780 0.180 0.280 rg
@@ -237,5 +237,5 @@ xref
 0000000402 00000 n 
 trailer << /Size 7 /Root 1 0 R >>
 startxref
-4901
+4902
 %%EOF

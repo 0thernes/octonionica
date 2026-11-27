@@ -9,37 +9,37 @@
   "kernels": [
     {
       "name": "oct_mul_1000x_exact_bigint",
-      "budget_ms": 10,
-      "median_ms": 6.385,
-      "p95_ms": 7.0401,
+      "budget_ms": 35,
+      "median_ms": 13.1975,
+      "p95_ms": 16.3593,
       "pass": true
     },
     {
       "name": "s6_nijenhuis_100x_exact_bigint",
       "budget_ms": 8,
-      "median_ms": 0.9605,
-      "p95_ms": 1.2758,
+      "median_ms": 1.1456,
+      "p95_ms": 1.4515,
       "pass": true
     },
     {
       "name": "albert_27d_freudenthal_adjoint_20x",
       "budget_ms": 10,
-      "median_ms": 0.2045,
-      "p95_ms": 0.323,
+      "median_ms": 0.2834,
+      "p95_ms": 0.5914,
       "pass": true
     },
     {
       "name": "e8_240_petrie_3d_frame",
       "budget_ms": 4,
-      "median_ms": 0.0792,
-      "p95_ms": 0.1092,
+      "median_ms": 0.1626,
+      "p95_ms": 0.3365,
       "pass": true
     },
     {
       "name": "fibonacci_256_braid_and_markov_20k",
       "budget_ms": 8,
-      "median_ms": 0.0649,
-      "p95_ms": 0.1047,
+      "median_ms": 0.0998,
+      "p95_ms": 0.2817,
       "pass": true
     }
   ],

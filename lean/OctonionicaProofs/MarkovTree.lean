@@ -392,7 +392,8 @@ theorem markov_uniqueness_divisor_obstruction (x1 y1 x2 y2 z : Int)
   refine ⟨(3 * x1 * y1 - z) * y2 * y2 - (3 * x2 * y2 - z) * y1 * y1, ?_⟩
   grind
 
-/-- Exact Hurwitz-Markov Lagrange Spectrum Barrier: `0 < 9 m² - 4 < 9 m²` for all `m ≥ 1` (`m = 1 ↦ √5`). -/
+/-- Elementary integer inequality `0 < 9 m² - 4 < 9 m²` for all `m ≥ 1`
+    (no Markov hypothesis, `√5`, or Lagrange spectrum is formalized here; retained for compatibility). -/
 theorem markov_hurwitz_lagrange_barrier (m : Int) (hm : 1 ≤ m) :
     0 < 9 * m * m - 4 ∧ 9 * m * m - 4 < 9 * m * m := by
   have hm2 : 1 ≤ m * m := Int.mul_le_mul hm hm (by omega) (by omega)

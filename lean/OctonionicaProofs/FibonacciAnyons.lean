@@ -99,10 +99,16 @@ theorem fib_coherence_hexagon_and_yang_baxter :
   · rw [fibR_val, fibRInv_val, cycZ_pow4]; decide
   · unfold fibSigma1; rw [fibR_val, fibSigma2_val]; decide
 
-/-- Exact Mac Lane / Moore-Seiberg Pentagon Coherence over `Z[phi]` for the Fibonacci fusion category `τ ⊗ τ = 1 ⊕ τ`:
-    in the exact algebraic gauge `F^{τττ}_τ = [[φ⁻¹, φ⁻¹], [1, -φ⁻¹]]` (gauge-equivalent to the unitary symmetric gauge),
-    all five non-trivial pentagon identities on `Hom(τ, τ^{⊗4})` hold identically, including the cubic pentagon law
-    `F_{ττ}² = F_{1τ} F_{τ1} + F_{ττ}³`. -/
+/-- Exact 3×3 Matrix Mac Lane Pentagon Coherence on `Hom(τ, τ^{⊗4})` built DIRECTLY from `fibF`:
+    the 2-step associator path `M2(fibF) * M1(fibF)` equals the 3-step associator path
+    `R3(fibF) * M1(fibF) * M2(fibF)` identically over `Z[zeta_10]`. -/
+theorem fib_mac_lane_pentagon_matrix :
+    mat3MulCyc (fibPentM2 fibF) (fibPentM1 fibF) =
+      mat3MulCyc (fibPentR3 fibF) (mat3MulCyc (fibPentM1 fibF) (fibPentM2 fibF)) := by
+  decide
+
+/-- Five scalar pentagon component identities over `Z[phi]` for `p = φ⁻¹` (retained alongside the
+    direct 3×3 matrix equation `fib_mac_lane_pentagon_matrix` built from `fibF` above). -/
 theorem fib_mac_lane_pentagon_exact :
     let p := Golden.phiInv
     let np := Golden.neg p
