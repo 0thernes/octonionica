@@ -11,9 +11,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const APP_VERSION = (() => {
   try {
-    return fs.readFileSync(path.join(__dirname, "VERSION"), "utf8").trim() || "1.1.0";
+    return fs.readFileSync(path.join(__dirname, "VERSION"), "utf8").trim() || "1.2.0";
   } catch {
-    return "1.1.0";
+    return "1.2.0";
   }
 })();
 
@@ -36,7 +36,7 @@ const SECURITY_HEADERS = Object.freeze({
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
 });
 
 export function logLine(level, event, fields = {}) {
@@ -85,12 +85,23 @@ export function resolveSafeFile(roots, rawUrlPath) {
       return { status: 403, error: "Path escapes root jail" };
     }
     try {
+      const realBase = fs.realpathSync(base);
       const stat = fs.statSync(full);
-      if (stat.isFile()) return { status: 200, filePath: full };
+      if (stat.isFile()) {
+        const realFull = fs.realpathSync(full);
+        if (realFull !== realBase && !realFull.startsWith(realBase + sep)) {
+          return { status: 403, error: "Symlink escapes root jail" };
+        }
+        return { status: 200, filePath: realFull };
+      }
       if (stat.isDirectory()) {
         const idx = path.join(full, "index.html");
         if (fs.existsSync(idx) && fs.statSync(idx).isFile()) {
-          return { status: 200, filePath: idx };
+          const realIdx = fs.realpathSync(idx);
+          if (realIdx !== realBase && !realIdx.startsWith(realBase + sep)) {
+            return { status: 403, error: "Symlink escapes root jail" };
+          }
+          return { status: 200, filePath: realIdx };
         }
       }
     } catch (err) {

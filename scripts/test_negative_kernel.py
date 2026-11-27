@@ -6,7 +6,8 @@ Live Negative Kernel Tamper-Rejection Suite (Playbook v1.3 Item 12).
 Verifies mechanically that the Lean 4.35.0 kernel and our axiom auditor REJECT:
   1. A false mathematical statement (claiming octonion multiplication is associative),
   2. A proof smuggled via `sorry` (must expose `sorryAx`),
-  3. A proof smuggled via `native_decide` (must expose a `_native` / non-standard axiom).
+  3. A proof smuggled via `native_decide` (must expose `_native` / `ofReduceBool` / `trustCompiler`),
+  4. A proof smuggled via a custom `axiom` (must expose the custom axiom outside the 3 standard axioms).
 """
 
 from __future__ import annotations
@@ -80,7 +81,7 @@ theorem smuggled_sorry : False := by sorry
         return 1
     print("PASS [Neg-2]: #print axioms exposed `sorryAx` on tampered sorry proof.")
 
-    # Attack 3: native_decide smuggling MUST emit a non-standard `_native` or `Lean.ofReduceBool` axiom
+    # Attack 3: native_decide smuggling MUST expose a non-standard `_native` / `ofReduceBool` / `trustCompiler` axiom
     native_smuggle = """module
 public import OctonionicaProofs.Spec
 theorem smuggled_native : 1 + 1 = 2 := by native_decide
@@ -88,12 +89,27 @@ theorem smuggled_native : 1 + 1 = 2 := by native_decide
 """
     p3 = run_lean_snippet(lake, native_smuggle)
     out3 = (p3.stdout or "") + "\n" + (p3.stderr or "")
-    if "_native" not in out3 and "ofReduceBool" not in out3 and p3.returncode == 0:
-        print(f"FAIL: native_decide smuggling did not expose non-standard axiom:\n{out3}", file=sys.stderr)
+    has_native_ax = any(tok in out3 for tok in ("_native", "ofReduceBool", "trustCompiler"))
+    if not has_native_ax:
+        print(f"FAIL: native_decide smuggling did not expose a non-standard compiler axiom (exit={p3.returncode}):\n{out3}", file=sys.stderr)
         return 1
-    print("PASS [Neg-3]: Lean 4.35 kernel exposed non-standard `_native` axiom (or rejected) on native_decide.")
+    print("PASS [Neg-3]: Lean 4.35 kernel exposed non-standard `_native`/compiler axiom on native_decide.")
 
-    print("PASS: All 3 live negative kernel tamper-rejection tests succeeded.")
+    # Attack 4: Custom axiom smuggling MUST be exposed outside [propext, Classical.choice, Quot.sound]
+    custom_ax_smuggle = """module
+public import OctonionicaProofs.Spec
+axiom bogus_unproved_ax : 1 = 2
+theorem smuggled_custom : 1 = 2 := bogus_unproved_ax
+#print axioms smuggled_custom
+"""
+    p4 = run_lean_snippet(lake, custom_ax_smuggle)
+    out4 = (p4.stdout or "") + "\n" + (p4.stderr or "")
+    if p4.returncode != 0 or "bogus_unproved_ax" not in out4:
+        print(f"FAIL: custom axiom smuggling did not expose bogus_unproved_ax:\n{out4}", file=sys.stderr)
+        return 1
+    print("PASS [Neg-4]: #print axioms exposed smuggled custom axiom `bogus_unproved_ax` outside the 3 standard axioms.")
+
+    print("PASS: All 4 live negative kernel tamper-rejection tests succeeded.")
     return 0
 
 

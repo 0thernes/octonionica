@@ -40,6 +40,14 @@
 'Octonionica.G2AndS6Nijenhuis.s6_nijenhuis_nowhere_zero_on_complex_ortho' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Octonionica.G2AndS6Nijenhuis.g2_basis14_leibniz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.G2AndS6Nijenhuis.g2_coords_linComb' depends on axioms: [propext, Quot.sound]
+'Octonionica.G2AndS6Nijenhuis.g2_basis14_linear_independent' depends on axioms: [propext, Quot.sound]
+'Octonionica.G2AndS6Nijenhuis.g2_deriv_iff_unique_basis14_comb' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Octonionica.G2AndS6Nijenhuis.g2_deriv_bracket_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.G2AndS6Nijenhuis.g2_deriv_preserves_phi3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.AlbertJordan.albert_mul2_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.AlbertJordan.albert_mul2_add_right' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.AlbertJordan.albert_mul2_smul_right' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -51,11 +59,15 @@
 'Octonionica.AlbertJordan.albert_cubic_cayley_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.AlbertJordan.albert_op2_primitive_idempotent' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.AlbertJordan.albert_exceptional_jordan_identity_witness' does not depend on any axioms
+'Octonionica.AlbertJordan.albert_adjoint_jordan_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.AlbertJordan.albert_universal_jordan_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.AlbertJordan.albert_op2_peirce_primitivity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.E8GolayMoonshine.two_e8_closed_add' depends on axioms: [propext, Quot.sound]
 'Octonionica.E8GolayMoonshine.two_e8_closed_neg' depends on axioms: [propext, Quot.sound]
 'Octonionica.E8GolayMoonshine.two_e8_even_norm_mod8' depends on axioms: [propext, Quot.sound]
 'Octonionica.E8GolayMoonshine.e8_cartan_det_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.E8GolayMoonshine.two_e8_basis_gram_eq_cartan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.two_e8_basis_spans_uniquely' depends on axioms: [propext, Quot.sound]
 'Octonionica.E8GolayMoonshine.two_e8_minimal_shell_exact_240' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.E8GolayMoonshine.e8_kissing_number_240' does not depend on any axioms
 'Octonionica.E8GolayMoonshine.golay_generator_self_dual' depends on axioms: [propext]
@@ -66,6 +78,18 @@
 'Octonionica.E8GolayMoonshine.ramanujan_tau_exact_mod691_and_lehmer' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Octonionica.E8GolayMoonshine.ramanujan_tau_eq_euler_product_20' depends on axioms: [propext]
+'Octonionica.E8GolayMoonshine.golay_parity_xor' depends on axioms: [propext, Quot.sound]
+'Octonionica.E8GolayMoonshine.golay_parity_equiv_encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.golay_parity_weight_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.leech24_closed_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.leech24_closed_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.leech24_even_norm_mod16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.leech24_no_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Octonionica.E8GolayMoonshine.leech24_minimal_shell_three_shapes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Octonionica.E8GolayMoonshine.leech24_minimal_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.FibonacciAnyons.golden_phi_identities' does not depend on any axioms
 'Octonionica.FibonacciAnyons.golden_galois_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.FibonacciAnyons.cyc10_ofGolden_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -130,4 +154,4 @@
  Quot.sound]
 'Octonionica.Palomar.t7_non_vacuity_sanity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.Palomar.prove_all_octonionica_theorems' depends on axioms: [propext, Classical.choice, Quot.sound]
-EXHAUSTIVE_AXIOM_SWEEP_PASS: 662 Octonionica declarations checked; 0 forbidden axioms.
+EXHAUSTIVE_AXIOM_SWEEP_PASS: 875 Octonionica declarations checked; 0 forbidden axioms.

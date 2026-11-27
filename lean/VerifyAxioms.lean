@@ -10,7 +10,7 @@ public import PalomarSolution
 /-!
 # Exhaustive Kernel Axiom Audit (`VerifyAxioms.lean`)
 
-1. Prints exact kernel axiom dependencies (`#print axioms`) for ALL 108 non-private theorems
+1. Prints exact kernel axiom dependencies (`#print axioms`) for ALL 128 non-private theorems
    across `Spec`, Pillars I–VI, `NonVacuity` (7), `AdversarialTests` (10), `Solution` (8),
    and `PalomarSolution` (8).
 2. Runs an exhaustive metaprogrammatic `Lean.collectAxioms` sweep over EVERY declaration
@@ -37,7 +37,7 @@ public import PalomarSolution
 #print axioms Octonionica.OctonionsSedenions.sedenion_zero_divisor_collapse
 #print axioms Octonionica.OctonionsSedenions.sedenion_infinite_zero_divisor_family
 
--- Pillar II: 7D Cross Product, G2 3-Form & Derivations, S^6 Nijenhuis Obstruction (17)
+-- Pillar II: 7D Cross Product, G2 3-Form & Full Rank-14 Derivations, S^6 Nijenhuis Obstruction (23)
 #print axioms Octonionica.G2AndS6Nijenhuis.cross7_skew
 #print axioms Octonionica.G2AndS6Nijenhuis.cross7_ortho_left
 #print axioms Octonionica.G2AndS6Nijenhuis.cross7_ortho_right
@@ -55,8 +55,14 @@ public import PalomarSolution
 #print axioms Octonionica.G2AndS6Nijenhuis.s6_nablaJ_normSq
 #print axioms Octonionica.G2AndS6Nijenhuis.s6_nijenhuis_universal_norm_obstruction
 #print axioms Octonionica.G2AndS6Nijenhuis.s6_nijenhuis_nowhere_zero_on_complex_ortho
+#print axioms Octonionica.G2AndS6Nijenhuis.g2_basis14_leibniz
+#print axioms Octonionica.G2AndS6Nijenhuis.g2_coords_linComb
+#print axioms Octonionica.G2AndS6Nijenhuis.g2_basis14_linear_independent
+#print axioms Octonionica.G2AndS6Nijenhuis.g2_deriv_iff_unique_basis14_comb
+#print axioms Octonionica.G2AndS6Nijenhuis.g2_deriv_bracket_closed
+#print axioms Octonionica.G2AndS6Nijenhuis.g2_deriv_preserves_phi3
 
--- Pillar III: 27D Exceptional Albert Jordan Algebra J_3(O) & OP^2 (9)
+-- Pillar III: 27D Exceptional Albert Jordan Algebra J_3(O), Universal Jordan Identity & Peirce Primitivity (12)
 #print axioms Octonionica.AlbertJordan.albert_mul2_comm
 #print axioms Octonionica.AlbertJordan.albert_mul2_add_right
 #print axioms Octonionica.AlbertJordan.albert_mul2_smul_right
@@ -66,19 +72,33 @@ public import PalomarSolution
 #print axioms Octonionica.AlbertJordan.albert_cubic_cayley_hamilton
 #print axioms Octonionica.AlbertJordan.albert_op2_primitive_idempotent
 #print axioms Octonionica.AlbertJordan.albert_exceptional_jordan_identity_witness
+#print axioms Octonionica.AlbertJordan.albert_adjoint_jordan_assoc
+#print axioms Octonionica.AlbertJordan.albert_universal_jordan_identity
+#print axioms Octonionica.AlbertJordan.albert_op2_peirce_primitivity
 
--- Pillar IV: E8 Lattice, Extended Golay [24,12,8], Leech Arithmetic & Ramanujan tau (11)
+-- Pillar IV: 2E8 Z-Basis, Extended Golay [24,12,8], 24D Conway Leech Lattice sqrt(8)*Lambda_24 & Ramanujan tau (22)
 #print axioms Octonionica.E8GolayMoonshine.two_e8_closed_add
 #print axioms Octonionica.E8GolayMoonshine.two_e8_closed_neg
 #print axioms Octonionica.E8GolayMoonshine.two_e8_even_norm_mod8
 #print axioms Octonionica.E8GolayMoonshine.e8_cartan_det_one
 #print axioms Octonionica.E8GolayMoonshine.two_e8_basis_gram_eq_cartan
+#print axioms Octonionica.E8GolayMoonshine.two_e8_basis_spans_uniquely
 #print axioms Octonionica.E8GolayMoonshine.two_e8_minimal_shell_exact_240
 #print axioms Octonionica.E8GolayMoonshine.e8_kissing_number_240
 #print axioms Octonionica.E8GolayMoonshine.golay_generator_self_dual
 #print axioms Octonionica.E8GolayMoonshine.golay_exact_weight_enumerator
 #print axioms Octonionica.E8GolayMoonshine.leech_kissing_number_and_moonshine
 #print axioms Octonionica.E8GolayMoonshine.ramanujan_tau_exact_mod691_and_lehmer
+#print axioms Octonionica.E8GolayMoonshine.ramanujan_tau_eq_euler_product_20
+#print axioms Octonionica.E8GolayMoonshine.golay_parity_xor
+#print axioms Octonionica.E8GolayMoonshine.golay_parity_equiv_encode
+#print axioms Octonionica.E8GolayMoonshine.golay_parity_weight_allowed
+#print axioms Octonionica.E8GolayMoonshine.leech24_closed_add
+#print axioms Octonionica.E8GolayMoonshine.leech24_closed_neg
+#print axioms Octonionica.E8GolayMoonshine.leech24_even_norm_mod16
+#print axioms Octonionica.E8GolayMoonshine.leech24_no_roots
+#print axioms Octonionica.E8GolayMoonshine.leech24_minimal_shell_three_shapes
+#print axioms Octonionica.E8GolayMoonshine.leech24_minimal_witnesses
 
 -- Pillar V: Non-Abelian Fibonacci Anyons over Z[phi] ⊂ Z[zeta_10] (13)
 #print axioms Octonionica.FibonacciAnyons.golden_phi_identities

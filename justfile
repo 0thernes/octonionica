@@ -34,7 +34,7 @@ lean:
     cd lean && lake build && lake env lean VerifyAxioms.lean
 
 comparator:
-    cd lean && lake comparator --config comparator.json --paranoid
+    cd lean && lake comparator --config comparator.json --paranoid && lake check --paranoid
 
 negtest:
     python3 scripts/test_negative_kernel.py

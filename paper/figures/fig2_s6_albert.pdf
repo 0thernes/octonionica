@@ -4,7 +4,7 @@
 3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 540.00 225.00] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
 4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
 5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
-6 0 obj << /Length 4239 >>
+6 0 obj << /Length 4244 >>
 stream
 q
 1.000 1.000 1.000 rg
@@ -247,7 +247,7 @@ BT /F2 7.4 Tf 1 0 0 1 336.03 38.00 Tm (Generic J3\(O\)) Tj ET
 Q
 q
 0.060 0.560 0.490 rg
-BT /F2 7.4 Tf 1 0 0 1 436.02 38.00 Tm (OP2 Rank-1) Tj ET
+BT /F2 7.4 Tf 1 0 0 1 430.03 38.00 Tm (Rank-1 P\(u,v\)) Tj ET
 Q
 q
 0.360 0.420 0.500 rg
@@ -266,5 +266,5 @@ xref
 0000000402 00000 n 
 trailer << /Size 7 /Root 1 0 R >>
 startxref
-4693
+4698
 %%EOF

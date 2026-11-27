@@ -7,7 +7,7 @@ public import OctonionicaProofs.Spec
 /-!
 # Pillar VI — The Markov Cubic Tree `x² + y² + z² = 3xyz`, Vieta Involution Completeness,
   Modular Obstructions, Infinite Fibonacci & Pell Branches, Quadratic-Residue Uniqueness
-  Divisor Theorem, and Hurwitz `√5` Barrier (`NT-083`)
+  Divisor Theorem, and Exact Integer Root-Gap Lower Bound (`NT-083`)
 -/
 
 namespace Octonionica.MarkovTree

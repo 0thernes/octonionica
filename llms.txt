@@ -1,6 +1,6 @@
 # OCTONIONICA
 
-> Zero-Mathlib Lean 4.35.0 formalization over the integers of classical identities for octonions, $S^6$, the Albert algebra, $E_8$/Golay, Ramanujan $\tau$, Fibonacci anyons, and Markov triples (108 explicit `#print axioms` + 662-decl exhaustive `Lean.collectAxioms` sweep, 6 independent kernels on the 8 comparator targets, 3 perturbed-definition tests, 3-attack live negative kernel suite), with safe Rust/Node/Python cross-checks, WCAG 2.2 AA 3D WebGL2 + AudioWorklet observatory, and AMS-LaTeX preprint (`v1.1.0`). No new mathematical theorems are claimed.
+> Zero-Mathlib Lean 4.35.0 formalization over the integers of classical identities for octonions, 14D $\mathfrak{g}_2$/$S^6$, the 27D Albert Jordan algebra, $2E_8$/Golay/24D Conway Leech lattice $\sqrt{8}\,\Lambda_{24}$, Ramanujan $\tau$, Fibonacci anyons, and Markov triples (128 explicit `#print axioms` + 875-decl exhaustive `Lean.collectAxioms` sweep, 6 independent kernels via `lake comparator --paranoid` + `lake check --paranoid`, 3 perturbed-definition tests, 4-attack live negative kernel suite), with safe Rust/Node/Python cross-checks, WCAG 2.2 AA 3D WebGL2 + AudioWorklet observatory, and AMS-LaTeX preprint (`v1.2.0`). No new mathematical theorems are claimed.
 
 - Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648), Independent Researcher
 - Repository: https://github.com/0thernes/octonionica
@@ -11,10 +11,12 @@
 - [README.md](./README.md): Overview, six classical topics, verbatim `#print axioms` output, quickstart
 - [CLAIMS.md](./CLAIMS.md): Claim-to-theorem-to-artifact traceability table (audited)
 - [LIMITATIONS.md](./LIMITATIONS.md): Honest epistemic scope, prior formalizations, and open frontier boundaries
-- [ERRATA.md](./ERRATA.md): 2026-11-26 statement audit, `v1.1.0` resolutions, and withdrawal policy
+- [ERRATA.md](./ERRATA.md): Statement audit, `v1.1.0`/`v1.2.0` resolutions, and withdrawal policy
+- [docs/DEVIATIONS.md](./docs/DEVIATIONS.md): Append-only preregistration deviation log (`DEV-01`–`DEV-04`)
+- [docs/literature-search.md](./docs/literature-search.md): Dated literature & prior-formalization audit
 - [VERIFICATION.md](./VERIFICATION.md): Multi-kernel and cross-language audit ledger
 - [REPLICATION.md](./REPLICATION.md): Step-by-step clean-room reproduction commands
 - [docs/submission-packet.md](./docs/submission-packet.md): Venue-ready submission packet & provenance inventory
 - [lean/OctonionicaProofs/Spec.lean](./lean/OctonionicaProofs/Spec.lean): Pure zero-Mathlib mathematical definitions
-- [paper/main.tex](./paper/main.tex): AMS-LaTeX preprint source (`v1.1.0`)
+- [paper/main.tex](./paper/main.tex): AMS-LaTeX preprint source (`v1.2.0`)
 - [dist/Donahue_2026_Octonionica.pdf](./dist/Donahue_2026_Octonionica.pdf): Frozen compiled preprint PDF

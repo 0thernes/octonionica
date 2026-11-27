@@ -23,6 +23,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+APP_VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").exists() else "1.2.0"
 CHECKSUMS_PATH = ROOT / "CHECKSUMS.sha256"
 TSR_PATH = ROOT / "CHECKSUMS.sha256.tsr"
 OTS_PATH = ROOT / "CHECKSUMS.sha256.ots"
@@ -63,7 +64,7 @@ def mint_rfc3161() -> None:
         req = urllib.request.Request(
             DIGICERT_TSA_URL,
             data=tsq_path.read_bytes(),
-            headers={"Content-Type": "application/timestamp-query", "User-Agent": "Octonionica-TSA/1.1.0"},
+            headers={"Content-Type": "application/timestamp-query", "User-Agent": f"Octonionica-TSA/{APP_VERSION}"},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -95,7 +96,7 @@ def mint_opentimestamps() -> None:
                 headers={
                     "Content-Type": "application/x-www-form-urlencoded",
                     "Accept": "application/vnd.opentimestamps.v1",
-                    "User-Agent": "Octonionica-OTS/1.1.0",
+                    "User-Agent": f"Octonionica-OTS/{APP_VERSION}",
                 },
                 method="POST",
             )
@@ -176,7 +177,7 @@ def verify_timestamps() -> None:
             r"C:\Program Files\Git\usr\ssl\certs\ca-bundle.crt",
         ]
         ca_file = next((c for c in ca_cands if Path(c).exists()), None)
-        x509_note = "ASN.1+digest OK"
+        x509_note = "ASN.1+digest OK (no local CA bundle)"
         if ca_file:
             vproc = subprocess.run(
                 [openssl, "ts", "-verify", "-data", str(CHECKSUMS_PATH), "-in", str(TSR_PATH), "-CAfile", ca_file],
@@ -184,8 +185,12 @@ def verify_timestamps() -> None:
                 text=True,
                 check=False,
             )
-            if vproc.returncode == 0 and "Verification: OK" in vproc.stdout:
-                x509_note = "X.509 Verification: OK"
+            if vproc.returncode != 0 or "Verification: OK" not in vproc.stdout:
+                detail = (vproc.stderr or vproc.stdout or "").strip()
+                raise AssertionError(
+                    f"{TSR_PATH.name} X.509 signature verification FAILED against {ca_file}: {detail}"
+                )
+            x509_note = "X.509 Verification: OK"
         openssl_status = f"OpenSSL {x509_note} ({ts_line})"
 
     if not OTS_PATH.exists() or OTS_PATH.stat().st_size < len(OTS_MAGIC) + 34 + 32:

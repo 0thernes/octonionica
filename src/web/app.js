@@ -51,16 +51,16 @@ const MODE_META = {
     note: "Octonions satisfy Degen-Graves N(xy)=N(x)N(y) and all 3 Moufang laws while violating associativity ([e1,e2,e3]=-2e6). Doubling to 16D Sedenions triggers zero divisors (e1+e10)(e3+e14)=0.",
   },
   s6_nijenhuis: {
-    label: "Pillar II · S⁶ Strictly Nearly Kähler & Nijenhuis Torsion",
-    note: "Canonical G₂-invariant J_p(v)=p×₇v satisfies (∇_X J)X=0 identically and ||N_J(p;X,Y)||² = 16||p||⁶(||X||²||Y||²-⟨X,Y⟩²) - 16||p||⁴⟨J_p X,Y⟩² > 0 on every complex-orthogonal pair.",
+    label: "Pillar II · 14D g₂ = Der(O) & Pointwise S⁶ Nijenhuis Torsion",
+    note: "Unimodular rank-14 g₂(Z)=Der(O(Z)) is closed under Lie bracket and preserves the 3-form φ universally. Pointwise J_p(v)=p×₇v satisfies (∇_X J)X=0 and ||N_J(p;X,Y)||² = 16||p||⁶(||X||²||Y||²-⟨X,Y⟩²) - 16||p||⁴⟨J_p X,Y⟩² > 0.",
   },
   albert: {
-    label: "Pillar III · 27D Albert Jordan Algebra J₃(O) & OP²",
-    note: "Every X ∈ J₃(O) obeys Freudenthal adjoint X∘₂X#=2det(X)I₃ and the exact 27-component Cubic Cayley-Hamilton law; rank-1 idempotents parameterize the 16D Cayley Projective Plane OP².",
+    label: "Pillar III · 27D Albert Jordan Algebra J₃(O) & Peirce Primitivity",
+    note: "Universal 27D Jordan identity ((X∘₂X)∘₂Y)∘₂X=(X∘₂X)∘₂(Y∘₂X), Freudenthal adjoint X∘₂X#=2det(X)I₃, Cubic Cayley-Hamilton, and universal Peirce primitivity of rank-1 idempotents P(u,v) (affine OP² chart).",
   },
   e8_golay: {
-    label: "Pillar IV · E₈ 240 Roots, Golay [24,12,8] & Ramanujan τ(n)",
-    note: "Even unimodular E₈ (det=1, 240 roots = 112 integer + 128 spinor) couples to the Extended Golay [24,12,8] weight enumerator (759 octads → Leech 196,560) and τ(n) ≡ σ₁₁(n) (mod 691).",
+    label: "Pillar IV · 2E₈ Z-Basis, Golay [24,12,8], 24D Leech √8·Λ₂₄ & τ(n)",
+    note: "Exact 2E₈ Z-basis (det=1, 240 roots), Extended Golay [24,12,8] (759 octads), 24D Conway Leech lattice √8·Λ₂₄ (additive closure, evenness, rootlessness, 3-shape minimal shell), and τ(n) Euler product & mod 691.",
   },
   fibonacci: {
     label: "Pillar V · Fibonacci Anyons Z[φ] ⊂ Z[ζ₁₀] Dense Braiding",
@@ -107,6 +107,16 @@ let ctx2d = null;
 let prog = null;
 let posBuf = null;
 let colBuf = null;
+let uAngleLoc = null;
+let uAspectLoc = null;
+let aPosLoc = -1;
+let aColLoc = -1;
+
+// Honor OS/browser reduced-motion accessibility preference by defaulting rotation speed to 0.
+if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  speedEl.value = "0";
+  speedVal.textContent = "0.00";
+}
 
 if (gl) {
   const vsSrc = `#version 300 es
@@ -156,6 +166,10 @@ if (gl) {
     } else {
       posBuf = gl.createBuffer();
       colBuf = gl.createBuffer();
+      uAngleLoc = gl.getUniformLocation(prog, "uAngle");
+      uAspectLoc = gl.getUniformLocation(prog, "uAspect");
+      aPosLoc = gl.getAttribLocation(prog, "aPos");
+      aColLoc = gl.getAttribLocation(prog, "aCol");
       gl.enable(gl.DEPTH_TEST);
     }
   }
@@ -324,24 +338,24 @@ function updateTelemetry(mode, paramA, paramB) {
     const njNorm = v7NormSq(s6Nijenhuis(p, X, Y));
     const sinSq = Math.sin(paramA * Math.PI * 0.5) ** 2;
     rows.push(["Exact ||N_J(e₁;e₂,e₃)||²", `${njNorm} (strictly > 0)`]);
-    rows.push(["(∇_X J) X", "0 (Strictly Nearly Kähler)"]);
+    rows.push(["Pointwise (∇_X J) X", "0 (integer model on Z⁷)"]);
     rows.push(["Angle sweep ||N_J||²", `${(16 * sinSq).toFixed(3)}`]);
-    rows.push(["dim(g₂ = Der(O))", "14 (non-abelian)"]);
+    rows.push(["dim(g₂ = Der(O(Z)))", "14 (exact Z-basis + φ-inv)"]);
     freqs = [220, 261.6, 329.6, 392, 440 * (1 + 0.12 * sinSq), 523.3, 659.3, 784];
   } else if (mode === "albert") {
     const k = Math.max(1, Math.round(paramA * 4));
     const P = albertOp2Point([1n, BigInt(k), 0n, 0n, 0n, 0n, 0n, 0n], [0n, 1n, 1n, 0n, 0n, 0n, 0n, 0n]);
     const eigs = albertEigenvalues(P);
-    rows.push(["dim J₃(O)", "27 (3 real + 3×8 O)"]);
-    rows.push(["OP² Tr(P), det(P)", `${albertTrace(P)}, ${albertDet(P)}`]);
-    rows.push(["OP² Spectrum", `[${eigs.map((v) => v.toFixed(2)).join(", ")}]`]);
-    rows.push(["Cayley-Hamilton", "0 (exact 27-comp)"]);
+    rows.push(["dim J₃(O)", "27 (universal Jordan ID)"]);
+    rows.push(["Rank-1 P(u,v) Tr, det", `${albertTrace(P)}, ${albertDet(P)}`]);
+    rows.push(["Rank-1 Spectrum", `[${eigs.map((v) => v.toFixed(2)).join(", ")}]`]);
+    rows.push(["Cayley-Hamilton + Peirce", "0 (exact 27-comp)"]);
     freqs = [165, 220, 275, 330 + 30 * k, 440, 495, 550, 660];
   } else if (mode === "e8_golay") {
     const nIdx = Math.min(20, Math.max(1, Math.floor(paramB / 2)));
     rows.push(["E₈ det / Kissing", "1 / 240 (112 + 128)"]);
     rows.push(["Golay [24,12,8]", `w₈=${golayHist[8]}, w₁₂=${golayHist[12]}, w₄=0`]);
-    rows.push(["Leech / Moonshine", "196,560 / 196,884"]);
+    rows.push(["Leech √8·Λ₂₄", "min ‖x‖²=32 · 196,560"]);
     rows.push([`Ramanujan τ(${nIdx})`, `${tau20[nIdx]} (≡ σ₁₁ mod 691)`]);
     freqs = [174.6, 220, 261.6, 329.6, 392, 440, 523.3, 659.3];
   } else if (mode === "fibonacci") {
@@ -357,7 +371,7 @@ function updateTelemetry(mode, paramA, paramB) {
     rows.push(["Triples ≤ 20,000", `${markovData.triples.length} (100% unique)`]);
     rows.push(["Selected Triple", `(${t[0]}, ${t[1]}, ${t[2]})`]);
     rows.push(["Forbidden Residues", "3 ∤ m and m ≢ 3 (mod 4)"]);
-    rows.push(["Hurwitz Barrier", "√5 ≈ 2.236068 (m = 1)"]);
+    rows.push(["Hurwitz Scale (m=1)", "√(9-4/m²) = √5 ≈ 2.236"]);
     freqs = [180, 225, 270, 360, 405, 450, 540, 675];
   }
 
@@ -487,23 +501,20 @@ function render(ts) {
     gl.clearColor(0.016, 0.028, 0.059, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(prog);
-    gl.uniform1f(gl.getUniformLocation(prog, "uAngle"), angle);
-    gl.uniform1f(gl.getUniformLocation(prog, "uAspect"), canvas.width / Math.max(1, canvas.height));
-
-    const aPos = gl.getAttribLocation(prog, "aPos");
-    const aCol = gl.getAttribLocation(prog, "aCol");
+    gl.uniform1f(uAngleLoc, angle);
+    gl.uniform1f(uAspectLoc, canvas.width / Math.max(1, canvas.height));
 
     const drawArray = (pos, col, modeGl) => {
-      if (pos.length === 0) return;
+      if (pos.length === 0 || aPosLoc < 0 || aColLoc < 0) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
       gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
-      gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(aPosLoc);
+      gl.vertexAttribPointer(aPosLoc, 3, gl.FLOAT, false, 0, 0);
 
       gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
       gl.bufferData(gl.ARRAY_BUFFER, col, gl.DYNAMIC_DRAW);
-      gl.enableVertexAttribArray(aCol);
-      gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(aColLoc);
+      gl.vertexAttribPointer(aColLoc, 3, gl.FLOAT, false, 0, 0);
 
       gl.drawArrays(modeGl, 0, pos.length / 3);
     };

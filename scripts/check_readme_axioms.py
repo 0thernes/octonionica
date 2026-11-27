@@ -43,8 +43,8 @@ def main() -> int:
                 return 1
         elif "does not depend on any axioms" in s:
             audited += 1
-    if audited < 108:
-        print(f"FAIL: expected >= 108 audited declarations, got {audited}", file=sys.stderr)
+    if audited < 128:
+        print(f"FAIL: expected >= 128 audited declarations, got {audited}", file=sys.stderr)
         return 1
 
     if "EXHAUSTIVE_AXIOM_SWEEP_PASS:" not in axioms:

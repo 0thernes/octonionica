@@ -5,8 +5,10 @@ module
 public import OctonionicaProofs.Spec
 
 /-!
-# Pillar IV — `E8` Even Unimodular Lattice (`det = 1`, `240` Roots), Extended Binary Golay Code `[24,12,8]`,
-  Exact Leech Kissing Number `196,560`, Moonshine `196,884`, and Ramanujan `tau(n)` (`mod 691`, Lehmer)
+# Pillar IV — `2*E8` Even Unimodular Lattice (`Z`-Basis, `det = 1`, `240` Roots), Extended Binary
+  Golay Code `[24,12,8]`, 24D Conway Leech Lattice `sqrt(8)*Lambda_24` (Additive Closure, Evenness,
+  Rootlessness, 3-Shape Minimal-Shell Partition & Arithmetic Formula `196,560`), and Ramanujan
+  `tau(n)` (Euler Product Identity, `mod 691`, Hecke Multiplicativity, Lehmer `1 ≤ n ≤ 20`)
   (`ALG-058`, `NT-028`)
 -/
 
@@ -93,6 +95,67 @@ theorem two_e8_basis_gram_eq_cartan :
   have hb := List.all_eq_true.mp hall v hv
   simp only [Bool.and_eq_true, beq_iff_eq] at hb
   exact ⟨(isInTwoE8B_iff v).mp hb.1, hb.2⟩
+
+private theorem twoE8Comb_inj {c0 c1 c2 c3 c4 c5 c6 c7 d0 d1 d2 d3 d4 d5 d6 d7 : Int}
+    (h : twoE8Comb c0 c1 c2 c3 c4 c5 c6 c7 = twoE8Comb d0 d1 d2 d3 d4 d5 d6 d7) :
+    d0 = c0 ∧ d1 = c1 ∧ d2 = c2 ∧ d3 = c3 ∧ d4 = c4 ∧ d5 = c5 ∧ d6 = c6 ∧ d7 = c7 := by
+  simp only [twoE8Comb, Oct.mk.injEq] at h
+  rcases h with ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩
+  have hd0 : d0 = c0 := h7.symm
+  subst hd0
+  have hd6 : d6 = c6 := by omega
+  subst hd6
+  have hd5 : d5 = c5 := by omega
+  subst hd5
+  have hd4 : d4 = c4 := by omega
+  subst hd4
+  have hd3 : d3 = c3 := by omega
+  subst hd3
+  have hd2 : d2 = c2 := by omega
+  subst hd2
+  have hd7 : d7 = c7 := by omega
+  have hd1 : d1 = c1 := by omega
+  exact ⟨rfl, hd1, rfl, rfl, rfl, rfl, rfl, hd7⟩
+
+/-- **True `Z`-Basis Spanning & Uniqueness Theorem for `2 * E8`:**
+    An integer vector `x ∈ Z^8` lies in `2 * E8` IF AND ONLY IF there exist UNIQUE integer
+    coordinates `(c0, ..., c7)` such that `x = twoE8Comb c0 c1 c2 c3 c4 c5 c6 c7`
+    (the exact linear combination `∑ c_i • twoE8Basis[i]`). -/
+theorem two_e8_basis_spans_uniquely (x : Oct) :
+    IsInTwoE8 x ↔
+      ∃ c0 c1 c2 c3 c4 c5 c6 c7 : Int,
+        x = twoE8Comb c0 c1 c2 c3 c4 c5 c6 c7 ∧
+        ∀ d0 d1 d2 d3 d4 d5 d6 d7 : Int,
+          x = twoE8Comb d0 d1 d2 d3 d4 d5 d6 d7 →
+          d0 = c0 ∧ d1 = c1 ∧ d2 = c2 ∧ d3 = c3 ∧ d4 = c4 ∧ d5 = c5 ∧ d6 = c6 ∧ d7 = c7 := by
+  constructor
+  · intro hx
+    rcases x with ⟨x0, x1, x2, x3, x4, x5, x6, x7⟩
+    rcases hx with ⟨⟨p1, p2, p3, p4, p5, p6, p7⟩, hsum⟩
+    simp only at p1 p2 p3 p4 p5 p6 p7 hsum
+    have hpar : x0 % 2 = 0 ∨ x0 % 2 = 1 := by omega
+    let c0 := x7
+    let c1 := (-x0 + x1 + x2 + x3 + x4 + x5 + x6 + 7 * x7) / 4
+    let c2 := (x2 + x3 + x4 + x5 + x6 + 5 * x7) / 2
+    let c3 := (x3 + x4 + x5 + x6 + 4 * x7) / 2
+    let c4 := (x4 + x5 + x6 + 3 * x7) / 2
+    let c5 := (x5 + x6 + 2 * x7) / 2
+    let c6 := (x6 + x7) / 2
+    let c7 := (x0 + x1 + x2 + x3 + x4 + x5 + x6 + 5 * x7) / 4
+    have hdiv1 : (-x0 + x1 + x2 + x3 + x4 + x5 + x6 + 7 * x7) % 4 = 0 := by rcases hpar with h | h <;> omega
+    have hdiv2 : (x2 + x3 + x4 + x5 + x6 + 5 * x7) % 2 = 0 := by rcases hpar with h | h <;> omega
+    have hdiv3 : (x3 + x4 + x5 + x6 + 4 * x7) % 2 = 0 := by rcases hpar with h | h <;> omega
+    have hdiv4 : (x4 + x5 + x6 + 3 * x7) % 2 = 0 := by rcases hpar with h | h <;> omega
+    have hdiv5 : (x5 + x6 + 2 * x7) % 2 = 0 := by rcases hpar with h | h <;> omega
+    have hdiv6 : (x6 + x7) % 2 = 0 := by rcases hpar with h | h <;> omega
+    have hdiv7 : (x0 + x1 + x2 + x3 + x4 + x5 + x6 + 5 * x7) % 4 = 0 := by rcases hpar with h | h <;> omega
+    have heq : Oct.mk x0 x1 x2 x3 x4 x5 x6 x7 = twoE8Comb c0 c1 c2 c3 c4 c5 c6 c7 := by
+      simp only [twoE8Comb, Oct.mk.injEq, c0, c1, c2, c3, c4, c5, c6, c7]
+      refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, trivial⟩
+    exact ⟨c0, c1, c2, c3, c4, c5, c6, c7, heq, fun d0 d1 d2 d3 d4 d5 d6 d7 hd => twoE8Comb_inj (heq.symm.trans hd)⟩
+  · rintro ⟨c0, c1, c2, c3, c4, c5, c6, c7, rfl, _⟩
+    simp only [IsInTwoE8, twoE8Comb]
+    refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩, by omega⟩
 
 private theorem list_nodup_map {α β : Type} (f : α → β) (hinj : ∀ x y, f x = f y → x = y) :
     ∀ {L : List α}, L.Nodup → (L.map f).Nodup
@@ -515,6 +578,1258 @@ theorem ramanujan_tau_exact_mod691_and_lehmer :
     t.getD 4 0 = t.getD 2 0 * t.getD 2 0 - (2 : Int) ^ 11 ∧
     t.getD 9 0 = t.getD 3 0 * t.getD 3 0 - (3 : Int) ^ 11 := by
   decide
+
+/-- Exact equality of the Eisenstein discriminant `(E_4(q)^3 - E_6(q)^2) / 1728` and
+    Ramanujan's Euler product `q * ∏_{m≥1} (1 - q^m)^24` through `q^20` (zero axioms). -/
+theorem ramanujan_tau_eq_euler_product_20 :
+    ramanujanTauSeries 21 = ramanujanEulerSeries 21 := by
+  have htau : ramanujanTauSeries 21 =
+      [0, 1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920,
+       534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661420, -7109760] := by decide
+  have s1  : iterNat 24 (polyMulOneMinusQPow 21 1)  [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] =
+      [1, -24, 276, -2024, 10626, -42504, 134596, -346104, 735471, -1307504, 1961256, -2496144, 2704156, -2496144, 1961256, -1307504, 735471, -346104, 134596, -42504, 10626] := by decide
+  have s2  : iterNat 24 (polyMulOneMinusQPow 21 2)  [1, -24, 276, -2024, 10626, -42504, 134596, -346104, 735471, -1307504, 1961256, -2496144, 2704156, -2496144, 1961256, -1307504, 735471, -346104, 134596, -42504, 10626] =
+      [1, -24, 252, -1448, 4278, -552, -46276, 163944, -110055, -890560, 2841696, -1099584, -12482928, 28204992, 5146848, -119174592, 160104564, 173555424, -729510320, 419089440, 1466770536] := by decide
+  have s3  : iterNat 24 (polyMulOneMinusQPow 21 3)  [1, -24, 252, -1448, 4278, -552, -46276, 163944, -110055, -890560, 2841696, -1099584, -12482928, 28204992, 5146848, -119174592, 160104564, 173555424, -729510320, 419089440, 1466770536] =
+      [1, -24, 252, -1472, 4854, -6600, -11248, 54648, -27255, -181608, 136344, 879336, -940286, -3660864, 4956684, 12854792, -17851680, -47279352, 57836812, 166571520, -164535606] := by decide
+  have s4  : iterNat 24 (polyMulOneMinusQPow 21 4)  [1, -24, 252, -1472, 4854, -6600, -11248, 54648, -27255, -181608, 136344, 879336, -940286, -3660864, 4956684, 12854792, -17851680, -47279352, 57836812, 166571520, -164535606] =
+      [1, -24, 252, -1472, 4830, -6024, -17296, 89976, -143475, -29832, 475848, -838488, 1051514, -1075296, -1930068, 9812904, -12621066, 3560952, 1951044, -25495776, 111085998] := by decide
+  have s5  : iterNat 24 (polyMulOneMinusQPow 21 5)  [1, -24, 252, -1472, 4830, -6024, -17296, 89976, -143475, -29832, 475848, -838488, 1051514, -1075296, -1930068, 9812904, -12621066, 3560952, 1951044, -25495776, 111085998] =
+      [1, -24, 252, -1472, 4830, -6048, -16720, 83928, -108147, -145752, 620700, -430008, -1038358, 1961832, 118980, -3272096, 2777526, 2647944, -8861624, 2816304, 19113552] := by decide
+  have s6  : iterNat 24 (polyMulOneMinusQPow 21 6)  [1, -24, 252, -1472, 4830, -6048, -16720, 83928, -108147, -145752, 620700, -430008, -1038358, 1961832, 118980, -3272096, 2777526, 2647944, -8861624, 2816304, 19113552] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84504, -114195, -110424, 504780, -284856, -636802, -59064, 2784060, -180320, -10786194, 11298888, 11442224, -21054960, -14100588] := by decide
+  have s7  : iterNat 24 (polyMulOneMinusQPow 21 7)  [1, -24, 252, -1472, 4830, -6048, -16744, 84504, -114195, -110424, 504780, -284856, -636802, -59064, 2784060, -180320, -10786194, 11298888, 11442224, -21054960, -14100588] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113619, -116472, 540108, -400776, -491650, 342792, 756240, 2553736, -8066466, -1222104, 19611848, -7440960, -17304396] := by decide
+  have s8  : iterNat 24 (polyMulOneMinusQPow 21 8)  [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113619, -116472, 540108, -400776, -491650, 342792, 756240, 2553736, -8066466, -1222104, 19611848, -7440960, -17304396] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115896, 534060, -365448, -607570, 487944, 1158096, 526216, -5339334, 1566600, 6718808, 1771392, -4171716] := by decide
+  have s9  : iterNat 24 (polyMulOneMinusQPow 21 9)  [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115896, 534060, -365448, -607570, 487944, 1158096, 526216, -5339334, 1566600, 6718808, 1771392, -4171716] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534636, -371496, -572242, 372024, 1303248, 928072, -7366854, 4294032, 9500588, -11052672, 4668588] := by decide
+  have s10 : iterNat 24 (polyMulOneMinusQPow 21 10) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534636, -371496, -572242, 372024, 1303248, 928072, -7366854, 4294032, 9500588, -11052672, 4668588] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370920, -578290, 407352, 1187328, 1073224, -6964998, 2266512, 12228020, -8270592, -8162400] := by decide
+  have s11 : iterNat 24 (polyMulOneMinusQPow 21 11) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370920, -578290, 407352, 1187328, 1073224, -6964998, 2266512, 12228020, -8270592, -8162400] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577714, 401304, 1222656, 957304, -6819846, 2668368, 10200500, -5543160, -5380320] := by decide
+  have s12 : iterNat 24 (polyMulOneMinusQPow 21 12) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577714, 401304, 1222656, 957304, -6819846, 2668368, 10200500, -5543160, -5380320] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401880, 1216608, 992632, -6935766, 2813520, 10602356, -7570680, -2652888] := by decide
+  have s13 : iterNat 24 (polyMulOneMinusQPow 21 13) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401880, 1216608, 992632, -6935766, 2813520, 10602356, -7570680, -2652888] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217184, 986584, -6900438, 2697600, 10747508, -7168824, -4680408] := by decide
+  have s14 : iterNat 24 (polyMulOneMinusQPow 21 14) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217184, 986584, -6900438, 2697600, 10747508, -7168824, -4680408] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987160, -6906486, 2732928, 10631588, -7023672, -4278552] := by decide
+  have s15 : iterNat 24 (polyMulOneMinusQPow 21 15) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987160, -6906486, 2732928, 10631588, -7023672, -4278552] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905910, 2726880, 10666916, -7139592, -4133400] := by decide
+  have s16 : iterNat 24 (polyMulOneMinusQPow 21 16) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905910, 2726880, 10666916, -7139592, -4133400] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727456, 10660868, -7104264, -4249320] := by decide
+  have s17 : iterNat 24 (polyMulOneMinusQPow 21 17) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727456, 10660868, -7104264, -4249320] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661444, -7110312, -4213992] := by decide
+  have s18 : iterNat 24 (polyMulOneMinusQPow 21 18) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661444, -7110312, -4213992] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661420, -7109736, -4220040] := by decide
+  have s19 : iterNat 24 (polyMulOneMinusQPow 21 19) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661420, -7109736, -4220040] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661420, -7109760, -4219464] := by decide
+  have s20 : iterNat 24 (polyMulOneMinusQPow 21 20) [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661420, -7109760, -4219464] =
+      [1, -24, 252, -1472, 4830, -6048, -16744, 84480, -113643, -115920, 534612, -370944, -577738, 401856, 1217160, 987136, -6905934, 2727432, 10661420, -7109760, -4219488] := by decide
+  have hrange : List.range 20 = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] := by decide
+  have hinit : (1 : Int) :: List.replicate 20 0 = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] := by decide
+  rw [htau]
+  unfold ramanujanEulerSeries
+  dsimp only
+  rw [hrange, hinit]
+  simp only [List.foldl_cons, List.foldl_nil, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10,
+             s11, s12, s13, s14, s15, s16, s17, s18, s19, s20]
+  decide
+
+-- ============================================================================
+-- ACTUAL 24-DIMENSIONAL CONWAY LEECH LATTICE `sqrt(8) * Lambda_24 ⊂ Z^24`
+-- ============================================================================
+
+private def popN : Nat → Nat → Nat
+  | 0, _ => 0
+  | k + 1, v => (v &&& 1) + popN k (v >>> 1)
+
+private theorem popcount24_go_eq (k v acc : Nat) :
+    popcount24.go k v acc = acc + popN k v := by
+  induction k generalizing v acc with
+  | zero => simp [popcount24.go, popN]
+  | succ k ih =>
+    simp only [popcount24.go, popN]
+    rw [ih]
+    omega
+
+private theorem popcount24_eq_popN (x : Nat) : popcount24 x = popN 24 x := by
+  unfold popcount24
+  rw [popcount24_go_eq]
+  omega
+
+private theorem and_one_eq_ite_testBit (x : Nat) :
+    (x &&& 1) = if x.testBit 0 then 1 else 0 := by
+  rw [Nat.and_one_is_mod, Nat.testBit_zero]
+  by_cases h : x % 2 = 1
+  · simp [h]
+  · simp [h]; omega
+
+private theorem popN_xor_and_mod2 (k a b r : Nat) :
+    popN k ((a ^^^ b) &&& r) % 2 = (popN k (a &&& r) + popN k (b &&& r)) % 2 := by
+  induction k generalizing a b r with
+  | zero => rfl
+  | succ k ih =>
+    simp only [popN]
+    have hshift : (((a ^^^ b) &&& r) >>> 1) = (((a >>> 1) ^^^ (b >>> 1)) &&& (r >>> 1)) := by
+      apply Nat.eq_of_testBit_eq; intro i
+      simp [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_xor]
+    have hshiftA : ((a &&& r) >>> 1) = ((a >>> 1) &&& (r >>> 1)) := by
+      apply Nat.eq_of_testBit_eq; intro i
+      simp [Nat.testBit_shiftRight, Nat.testBit_and]
+    have hshiftB : ((b &&& r) >>> 1) = ((b >>> 1) &&& (r >>> 1)) := by
+      apply Nat.eq_of_testBit_eq; intro i
+      simp [Nat.testBit_shiftRight, Nat.testBit_and]
+    have hbit : (((a ^^^ b) &&& r) &&& 1) % 2 = (((a &&& r) &&& 1) + ((b &&& r) &&& 1)) % 2 := by
+      rw [and_one_eq_ite_testBit, and_one_eq_ite_testBit, and_one_eq_ite_testBit]
+      simp only [Nat.testBit_and, Nat.testBit_xor]
+      cases a.testBit 0 <;> cases b.testBit 0 <;> cases r.testBit 0 <;> decide
+    rw [hshift, hshiftA, hshiftB]
+    have hih := ih (a >>> 1) (b >>> 1) (r >>> 1)
+    omega
+
+private theorem popN_and_xor_mod2 (k u r1 r2 : Nat) :
+    popN k (u &&& (r1 ^^^ r2)) % 2 = (popN k (u &&& r1) + popN k (u &&& r2)) % 2 := by
+  have h1 : u &&& (r1 ^^^ r2) = (r1 ^^^ r2) &&& u := Nat.and_comm _ _
+  have h2 : u &&& r1 = r1 &&& u := Nat.and_comm _ _
+  have h3 : u &&& r2 = r2 &&& u := Nat.and_comm _ _
+  rw [h1, h2, h3]
+  exact popN_xor_and_mod2 k r1 r2 u
+
+private theorem popN_zero (k : Nat) : popN k 0 = 0 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp [popN, ih]
+
+private theorem testBit_one_succ (n : Nat) : (1 : Nat).testBit (n + 1) = false := by
+  apply Nat.testBit_lt_two_pow
+  have h : 2 ^ 1 ≤ 2 ^ (n + 1) := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
+  omega
+
+private theorem popN_and_pow2 (k : Nat) (j : Nat) (hj : j < k) (u : Nat) :
+    popN k (u &&& (1 <<< j)) = if u.testBit j then 1 else 0 := by
+  induction k generalizing j u with
+  | zero => omega
+  | succ k ih =>
+    simp only [popN]
+    cases j with
+    | zero =>
+      have h0 : (u &&& (1 <<< 0)) >>> 1 = 0 := by
+        apply Nat.eq_of_testBit_eq; intro i
+        simp only [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft, Nat.zero_testBit, Nat.sub_zero]
+        have h1 : (1 : Nat).testBit (1 + i) = false := by rw [Nat.add_comm 1 i]; exact testBit_one_succ i
+        simp [h1]
+      have h1 : (u &&& (1 <<< 0)) &&& 1 = u &&& 1 := by
+        apply Nat.eq_of_testBit_eq; intro i
+        simp
+      rw [h0, popN_zero, Nat.add_zero, h1]
+      exact and_one_eq_ite_testBit u
+    | succ j' =>
+      have hb0 : (u &&& (1 <<< (j' + 1))) &&& 1 = 0 := by
+        rw [and_one_eq_ite_testBit]
+        simp
+      have hsh : (u &&& (1 <<< (j' + 1))) >>> 1 = (u >>> 1) &&& (1 <<< j') := by
+        apply Nat.eq_of_testBit_eq; intro i
+        simp only [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft]
+        by_cases hi : j' ≤ i
+        · have h1 : j' + 1 ≤ 1 + i := by omega
+          have h2 : 1 + i - (j' + 1) = i - j' := by omega
+          simp [hi, h1, h2]
+        · have h1 : ¬ (j' + 1 ≤ 1 + i) := by omega
+          simp [hi, h1]
+      rw [hb0, Nat.zero_add, hsh, ih j' (by omega) (u >>> 1)]
+      have htb : (u >>> 1).testBit j' = u.testBit (j' + 1) := by
+        rw [Nat.testBit_shiftRight]; congr 1; omega
+      rw [htb]
+
+/-- Extended Golay parity-check space is closed under bitwise XOR (`F_2`-linear). -/
+theorem golay_parity_xor (a b : Nat) (ha : golayParityCheck a = true) (hb : golayParityCheck b = true) :
+    golayParityCheck (a ^^^ b) = true := by
+  unfold golayParityCheck at ha hb ⊢
+  rw [List.all_eq_true] at ha hb ⊢
+  intro r hr
+  have ha' := ha r hr
+  have hb' := hb r hr
+  simp only [beq_iff_eq, popcount24_eq_popN] at ha' hb' ⊢
+  rw [popN_xor_and_mod2]
+  omega
+
+private theorem golay_parity_zero : golayParityCheck 0 = true := by decide
+private theorem golay_parity_allOnes : golayParityCheck 16777215 = true := by decide
+
+private def golayB : List Nat := golayRows.map (fun r => r >>> 12)
+
+private def xorMask (rows : List Nat) (m : Nat) : Nat :=
+  let rec go (i : Nat) : List Nat → Nat → Nat
+    | [], acc => acc
+    | r :: rs, acc =>
+      let acc' := if ((m >>> i) &&& 1) == 1 then acc ^^^ r else acc
+      go (i + 1) rs acc'
+  go 0 rows 0
+
+private def golayColMask (j : Nat) : Nat :=
+  (List.range 12).foldl (fun acc i =>
+    if ((golayB.getD i 0 >>> j) &&& 1) == 1 then acc ||| (1 <<< i) else acc) 0
+
+private theorem xorMask_golayB_ortho :
+    (List.range 12).all (fun j => xorMask golayB (golayColMask j) == (1 <<< j)) = true := by
+  decide
+
+private theorem golayEncode_props (mask : Nat) :
+    golayParityCheck (golayEncode mask) = true ∧
+    golayEncode mask < 16777216 ∧
+    (golayEncode mask &&& 4095) = (mask &&& 4095) := by
+  have hrows : (golayRows.all fun r => golayParityCheck r && decide (r < 16777216)) = true := by decide
+  have hlow : (List.range 12).all (fun i => (golayRows.getD i 0 &&& 4095) == (1 <<< i)) = true := by decide
+  have hgo : ∀ (i : Nat) (rs : List Nat) (acc : Nat),
+      (∀ r ∈ rs, golayParityCheck r = true ∧ r < 16777216) →
+      (∀ k, k < rs.length → (rs.getD k 0 &&& 4095) = (1 <<< (i + k))) →
+      golayParityCheck acc = true → acc < 16777216 →
+      golayParityCheck (golayEncode.go mask i rs acc) = true ∧
+      golayEncode.go mask i rs acc < 16777216 ∧
+      (∀ b : Nat, b < 12 →
+        (golayEncode.go mask i rs acc).testBit b =
+          (acc.testBit b ^^ (decide (i ≤ b ∧ b < i + rs.length) && mask.testBit b))) := by
+    intro i rs
+    induction rs generalizing i with
+    | nil =>
+      intro acc _ _ hpa hlt
+      refine ⟨hpa, hlt, fun b _ => ?_⟩
+      by_cases h : i ≤ b
+      · have hlt2 : ¬ (b < i) := by omega
+        simp [golayEncode.go, h, hlt2]
+      · simp [golayEncode.go, h]
+    | cons r rs ih =>
+      intro acc hr hrl hpa hlt
+      have ⟨hpr, hltr⟩ := hr r (List.mem_cons_self ..)
+      have hr0 : (r &&& 4095) = (1 <<< i) := by
+        simpa using hrl 0 (by simp)
+      have hcond_eq : (((mask >>> i) &&& 1) == 1) = mask.testBit i := by
+        rw [and_one_eq_ite_testBit, Nat.testBit_shiftRight, Nat.add_zero]
+        cases mask.testBit i <;> rfl
+      let acc' := if ((mask >>> i) &&& 1) == 1 then acc ^^^ r else acc
+      have hpa' : golayParityCheck acc' = true := by
+        dsimp only [acc']; split
+        · exact golay_parity_xor acc r hpa hpr
+        · exact hpa
+      have hlt' : acc' < 16777216 := by
+        dsimp only [acc']; split
+        · exact Nat.xor_lt_two_pow (n := 24) hlt hltr
+        · exact hlt
+      have hrec := ih (i + 1) acc'
+        (fun x hx => hr x (List.mem_cons_of_mem r hx))
+        (fun k hk => by
+          have h := hrl (k + 1) (by simp; omega)
+          simpa [Nat.add_assoc, Nat.add_comm 1 k] using h)
+        hpa' hlt'
+      refine ⟨hrec.1, hrec.2.1, fun b hb => ?_⟩
+      simp only [golayEncode.go]
+      rw [hrec.2.2 b hb]
+      have hrb : r.testBit b = decide (b = i) := by
+        have h4095 : (4095 : Nat).testBit b = true := by
+          have : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨
+                 b = 6 ∨ b = 7 ∨ b = 8 ∨ b = 9 ∨ b = 10 ∨ b = 11 := by omega
+          rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+        have htb := congrArg (fun n => n.testBit b) hr0
+        simp only [Nat.testBit_and, h4095, Bool.and_true, Nat.testBit_shiftLeft] at htb
+        rw [htb]
+        by_cases hbi : b = i
+        · subst hbi; simp
+        · by_cases hle : i ≤ b
+          · have h1 : (1 : Nat).testBit (b - i) = false := by
+              cases hm : b - i with
+              | zero => omega
+              | succ m => exact testBit_one_succ m
+            simp [hbi, hle, h1]
+          · simp [hbi, hle]
+      dsimp only [acc']
+      rw [hcond_eq]
+      by_cases hbi : b = i
+      · subst hbi
+        have hlt1 : ¬ (b + 1 ≤ b) := by omega
+        have hlt2 : b ≤ b ∧ b < b + (rs.length + 1) := by omega
+        simp only [List.length_cons, hlt1, false_and, decide_false, Bool.false_and, Bool.xor_false,
+                   hlt2]
+        cases mask.testBit b <;> simp [Nat.testBit_xor, hrb]
+      · have heq_range : decide (i + 1 ≤ b ∧ b < i + 1 + rs.length) = decide (i ≤ b ∧ b < i + (rs.length + 1)) := by
+          by_cases h1 : i + 1 ≤ b ∧ b < i + 1 + rs.length
+          · have h2 : i ≤ b ∧ b < i + (rs.length + 1) := by omega
+            simp [h1, h2]
+          · have h2 : ¬ (i ≤ b ∧ b < i + (rs.length + 1)) := by omega
+            simp [h1, h2]
+        simp only [List.length_cons, heq_range]
+        cases mask.testBit i <;> simp [Nat.testBit_xor, hrb, hbi]
+  have h1 := hgo 0 golayRows 0
+    (fun r hr => by
+      have h := List.all_eq_true.mp hrows r hr
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact h)
+    (fun k hk => by
+      have hk12 : k < 12 := by simpa [golay_generator_self_dual.1] using hk
+      have h := List.all_eq_true.mp hlow k (List.mem_range.mpr hk12)
+      simpa [beq_iff_eq] using h)
+    golay_parity_zero (by decide)
+  refine ⟨h1.1, h1.2.1, ?_⟩
+  apply Nat.eq_of_testBit_eq; intro b
+  by_cases hb : b < 12
+  · have h4095 : (4095 : Nat).testBit b = true := by
+      have : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨
+             b = 6 ∨ b = 7 ∨ b = 8 ∨ b = 9 ∨ b = 10 ∨ b = 11 := by omega
+      rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+    have htb := h1.2.2 b hb
+    simp only [Nat.testBit_and, h4095, Bool.and_true]
+    rw [golayEncode, htb]
+    simp [golay_generator_self_dual.1, hb]
+  · have h4095 : (4095 : Nat).testBit b = false := by
+      apply Nat.testBit_lt_two_pow; have : 4095 < 2 ^ 12 := by decide
+      exact Nat.lt_of_lt_of_le this (Nat.pow_le_pow_right (by decide) (by omega))
+    simp [Nat.testBit_and, h4095]
+
+private theorem popN12_shift12 (u r : Nat) :
+    popN 24 ((u <<< 12) &&& r) = popN 12 (u &&& (r >>> 12)) := by
+  have hgo : ∀ (k : Nat) (a : Nat), popN (12 + k) (a <<< 12) = popN k a := by
+    intro k a
+    have hstep : ∀ (m : Nat) (x : Nat), popN (m + k) (x <<< m) = popN k x := by
+      intro m
+      induction m with
+      | zero => intro x; simp
+      | succ m ih =>
+        intro x
+        have heq : m + 1 + k = (m + k) + 1 := by omega
+        rw [heq, popN]
+        have hb0 : (x <<< (m + 1)) &&& 1 = 0 := by
+          rw [and_one_eq_ite_testBit]; simp
+        have hsh : (x <<< (m + 1)) >>> 1 = x <<< m := by
+          apply Nat.eq_of_testBit_eq; intro i
+          simp only [Nat.testBit_shiftRight, Nat.testBit_shiftLeft]
+          by_cases h : m ≤ i
+          · have h1 : m + 1 ≤ 1 + i := by omega
+            have h2 : 1 + i - (m + 1) = i - m := by omega
+            simp [h, h1, h2]
+          · have h1 : ¬ (m + 1 ≤ 1 + i) := by omega
+            simp [h, h1]
+        rw [hb0, Nat.zero_add, hsh]
+        exact ih x
+    exact hstep 12 a
+  have hand : (u <<< 12) &&& r = (u &&& (r >>> 12)) <<< 12 := by
+    apply Nat.eq_of_testBit_eq; intro i
+    simp only [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_shiftRight]
+    by_cases h : 12 ≤ i
+    · have h1 : 12 + (i - 12) = i := by omega
+      simp [h, h1]
+    · simp [h]
+  rw [hand]
+  exact hgo 12 (u &&& (r >>> 12))
+
+/-- **Exact Parity-Check / Systematic-Encoder Equivalence for Extended Binary Golay `[24, 12, 8]`:**
+    For every 24-bit word `c < 2^24`, `c` passes the 12 self-dual parity checks IF AND ONLY IF
+    `c = golayEncode (c &&& 4095)`. Proved algebraically via `B^T B = I_12 (mod 2)`! -/
+theorem golay_parity_equiv_encode (c : Nat) (hc : c < 16777216) :
+    golayParityCheck c = true ↔ c = golayEncode (c &&& 4095) := by
+  constructor
+  · intro hpc
+    have ⟨hpe, hlte, hlow⟩ := golayEncode_props (c &&& 4095)
+    let d := c ^^^ golayEncode (c &&& 4095)
+    have hpd : golayParityCheck d = true := golay_parity_xor c _ hpc hpe
+    have hltd : d < 16777216 := Nat.xor_lt_two_pow (n := 24) hc hlte
+    have hdlow : d &&& 4095 = 0 := by
+      apply Nat.eq_of_testBit_eq; intro i
+      have htb := congrArg (fun n => n.testBit i) hlow
+      simp only [d, Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit] at htb ⊢
+      by_cases hi : (4095 : Nat).testBit i = true
+      · simp [hi] at htb ⊢; exact htb.symm
+      · simp [hi]
+    let u := d >>> 12
+    have hdu : d = u <<< 12 := by
+      apply Nat.eq_of_testBit_eq; intro i
+      simp only [u, Nat.testBit_shiftLeft, Nat.testBit_shiftRight]
+      by_cases h : 12 ≤ i
+      · have h1 : 12 + (i - 12) = i := by omega
+        simp [h, h1]
+      · have h4095 : (4095 : Nat).testBit i = true := by
+          have : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨
+                 i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 ∨ i = 10 ∨ i = 11 := by omega
+          rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+        have htb := congrArg (fun n => n.testBit i) hdlow
+        simp [h, h4095, Nat.testBit_and] at htb ⊢; exact htb
+    have hu_rows : ∀ b ∈ golayB, popN 12 (u &&& b) % 2 = 0 := by
+      intro b hb
+      rcases List.mem_map.mp hb with ⟨r, hr, rfl⟩
+      have hpr := List.all_eq_true.mp hpd r hr
+      simp only [beq_iff_eq, popcount24_eq_popN, hdu, popN12_shift12] at hpr
+      exact hpr
+    have hu_xor : ∀ (m : Nat), popN 12 (u &&& xorMask golayB m) % 2 = 0 := by
+      intro m
+      have hgo : ∀ (i : Nat) (bs : List Nat) (acc : Nat),
+          (∀ b ∈ bs, popN 12 (u &&& b) % 2 = 0) →
+          popN 12 (u &&& acc) % 2 = 0 →
+          popN 12 (u &&& xorMask.go m i bs acc) % 2 = 0 := by
+        intro i bs
+        induction bs generalizing i with
+        | nil => intro acc _ hacc; exact hacc
+        | cons b bs ih =>
+          intro acc hbs hacc
+          simp only [xorMask.go]
+          apply ih (i + 1) _ (fun x hx => hbs x (List.mem_cons_of_mem b hx))
+          split
+          · rw [popN_and_xor_mod2]
+            have hb := hbs b (List.mem_cons_self ..)
+            omega
+          · exact hacc
+      exact hgo 0 golayB 0 hu_rows (by simp [popN_zero])
+    have hu0 : u = 0 := by
+      apply Nat.eq_of_testBit_eq; intro j
+      simp only [Nat.zero_testBit]
+      by_cases hj : j < 12
+      · have horth := List.all_eq_true.mp xorMask_golayB_ortho j (List.mem_range.mpr hj)
+        simp only [beq_iff_eq] at horth
+        have hz := hu_xor (golayColMask j)
+        rw [horth, popN_and_pow2 12 j hj u] at hz
+        cases htb : u.testBit j
+        · rfl
+        · simp [htb] at hz
+      · apply Nat.testBit_lt_two_pow
+        have hult : u < 2 ^ 12 := by
+          have : d < 4096 * 4096 := hltd
+          change d >>> 12 < 2 ^ 12
+          rw [Nat.shiftRight_eq_div_pow]; omega
+        exact Nat.lt_of_lt_of_le hult (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega))
+    have hd0 : d = 0 := by rw [hdu, hu0]; rfl
+    have heq : c = golayEncode (c &&& 4095) := by
+      have hx : c ^^^ golayEncode (c &&& 4095) = 0 := hd0
+      have h2 := congrArg (fun t => t ^^^ golayEncode (c &&& 4095)) hx
+      simp only [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, Nat.zero_xor] at h2
+      exact h2
+    exact heq
+  · intro heq
+    rw [heq]
+    exact (golayEncode_props (c &&& 4095)).1
+
+private theorem golayWeightSpectrumRec_other_zero (rs : List Nat) (code : Nat)
+    (hother : (golayWeightSpectrumRec rs code).2.2.2.2.2 = 0) :
+    ∀ (i : Nat) (mask : Nat),
+      let w := popcount24 (golayEncode.go mask i rs code)
+      w = 0 ∨ w = 8 ∨ w = 12 ∨ w = 16 ∨ w = 24 := by
+  induction rs generalizing code with
+  | nil =>
+    intro i mask
+    dsimp only [golayEncode.go]
+    unfold golayWeightSpectrumRec at hother
+    split at hother
+    · exact Or.inl ‹_›
+    · exact Or.inr (Or.inl ‹_›)
+    · exact Or.inr (Or.inr (Or.inl ‹_›))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl ‹_›)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr ‹_›)))
+    · simp at hother
+  | cons r rs ih =>
+    intro i mask
+    unfold golayWeightSpectrumRec at hother
+    rcases hA : golayWeightSpectrumRec rs code with ⟨a0, a8, a12, a16, a24, aO⟩
+    rcases hB : golayWeightSpectrumRec rs (code ^^^ r) with ⟨b0, b8, b12, b16, b24, bO⟩
+    rw [hA, hB] at hother
+    dsimp only at hother
+    have h0 : (golayWeightSpectrumRec rs code).2.2.2.2.2 = 0 := by rw [hA]; dsimp only; omega
+    have h1 : (golayWeightSpectrumRec rs (code ^^^ r)).2.2.2.2.2 = 0 := by rw [hB]; dsimp only; omega
+    dsimp only [golayEncode.go]
+    split
+    · exact ih (code ^^^ r) h1 (i + 1) mask
+    · exact ih code h0 (i + 1) mask
+
+/-- **Allowed Weights of All Golay Codewords:**
+    Every 24-bit word `c < 2^24` passing `golayParityCheck` has Hamming weight in `{0, 8, 12, 16, 24}`! -/
+theorem golay_parity_weight_allowed (c : Nat) (hc : c < 16777216) (hg : golayParityCheck c = true) :
+    popcount24 c = 0 ∨ popcount24 c = 8 ∨ popcount24 c = 12 ∨ popcount24 c = 16 ∨ popcount24 c = 24 := by
+  have heq := (golay_parity_equiv_encode c hc).mp hg
+  rw [heq]
+  have hs := golay_exact_weight_enumerator.1
+  unfold golayWeightSpectrum at hs
+  have hother : (golayWeightSpectrumRec golayRows 0).2.2.2.2.2 = 0 := by rw [hs]
+  exact golayWeightSpectrumRec_other_zero golayRows 0 hother 0 (c &&& 4095)
+
+-- Structural lemmas for `fin24Fold` (generalized over prefix `k ≤ 24`)
+private theorem fin24Fold_go_add_init (g : Fin 24 → Int) (k : Nat) (hk : k ≤ 24) (init : Int) :
+    fin24Fold.go (fun acc i => acc + g i) k hk init =
+      init + fin24Fold.go (fun acc i => acc + g i) k hk 0 := by
+  induction k generalizing init with
+  | zero => simp [fin24Fold.go]
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    rw [ih (by omega) (init + g ⟨n, by omega⟩), ih (by omega) (0 + g ⟨n, by omega⟩)]
+    omega
+
+private theorem fin24Fold_go_add_fn (g h : Fin 24 → Int) (k : Nat) (hk : k ≤ 24) :
+    fin24Fold.go (fun acc i => acc + (g i + h i)) k hk 0 =
+      fin24Fold.go (fun acc i => acc + g i) k hk 0 +
+      fin24Fold.go (fun acc i => acc + h i) k hk 0 := by
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    rw [fin24Fold_go_add_init (fun i => g i + h i) n (by omega),
+        fin24Fold_go_add_init g n (by omega),
+        fin24Fold_go_add_init h n (by omega), ih (by omega)]
+    omega
+
+private theorem fin24Sum_add_fn (g h : Fin 24 → Int) :
+    fin24Fold (fun acc i => acc + (g i + h i)) 0 =
+      fin24Fold (fun acc i => acc + g i) 0 + fin24Fold (fun acc i => acc + h i) 0 :=
+  fin24Fold_go_add_fn g h 24 (Nat.le_refl 24)
+
+private theorem fin24Fold_go_scale (c : Int) (g : Fin 24 → Int) (k : Nat) (hk : k ≤ 24) :
+    fin24Fold.go (fun acc i => acc + c * g i) k hk 0 =
+      c * fin24Fold.go (fun acc i => acc + g i) k hk 0 := by
+  induction k with
+  | zero => simp [fin24Fold.go]
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    rw [fin24Fold_go_add_init (fun i => c * g i) n (by omega),
+        fin24Fold_go_add_init g n (by omega), ih (by omega)]
+    grind
+
+private theorem fin24Sum_scale (c : Int) (g : Fin 24 → Int) :
+    fin24Fold (fun acc i => acc + c * g i) 0 = c * fin24Fold (fun acc i => acc + g i) 0 :=
+  fin24Fold_go_scale c g 24 (Nat.le_refl 24)
+
+private theorem fin24Fold_go_const (c : Int) (k : Nat) (hk : k ≤ 24) :
+    fin24Fold.go (fun acc _ => acc + c) k hk 0 = Int.ofNat k * c := by
+  induction k with
+  | zero => simp [fin24Fold.go]
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    rw [fin24Fold_go_add_init (fun _ => c) n (by omega), ih (by omega)]
+    grind
+
+private theorem fin24Sum_const (c : Int) :
+    fin24Fold (fun acc _ => acc + c) 0 = 24 * c :=
+  fin24Fold_go_const c 24 (Nat.le_refl 24)
+
+private theorem fin24Fold_go_congr (g h : Fin 24 → Int) (k : Nat) (hk : k ≤ 24)
+    (heq : ∀ i : Fin 24, i.val < k → g i = h i) :
+    fin24Fold.go (fun acc i => acc + g i) k hk 0 = fin24Fold.go (fun acc i => acc + h i) k hk 0 := by
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    rw [fin24Fold_go_add_init g n (by omega), fin24Fold_go_add_init h n (by omega),
+        heq ⟨n, by omega⟩ (by simp), ih (by omega) (fun i hi => heq i (by omega))]
+
+private theorem fin24Sum_congr (g h : Fin 24 → Int) (heq : ∀ i, g i = h i) :
+    fin24Fold (fun acc i => acc + g i) 0 = fin24Fold (fun acc i => acc + h i) 0 :=
+  fin24Fold_go_congr g h 24 (Nat.le_refl 24) (fun i _ => heq i)
+
+private theorem fin24Fold_go_congr_mod (M : Int) (g h : Fin 24 → Int) (k : Nat) (hk : k ≤ 24)
+    (hM : ∀ i : Fin 24, i.val < k → g i % M = h i % M) :
+    fin24Fold.go (fun acc i => acc + g i) k hk 0 % M =
+      fin24Fold.go (fun acc i => acc + h i) k hk 0 % M := by
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    rw [fin24Fold_go_add_init g n (by omega), fin24Fold_go_add_init h n (by omega)]
+    have h1 := hM ⟨n, by omega⟩ (by simp)
+    have h2 := ih (by omega) (fun i hi => hM i (by omega))
+    rw [Int.add_emod, Int.add_emod (0 + h ⟨n, by omega⟩), Int.zero_add, Int.zero_add, h1, h2]
+
+private theorem fin24Sum_congr_mod (M : Int) (g h : Fin 24 → Int) (hM : ∀ i, g i % M = h i % M) :
+    fin24Fold (fun acc i => acc + g i) 0 % M = fin24Fold (fun acc i => acc + h i) 0 % M :=
+  fin24Fold_go_congr_mod M g h 24 (Nat.le_refl 24) (fun i _ => hM i)
+
+private theorem fin24Fold_go_le (g h : Fin 24 → Int) (k : Nat) (hk : k ≤ 24)
+    (hle : ∀ i : Fin 24, i.val < k → g i ≤ h i) :
+    fin24Fold.go (fun acc i => acc + g i) k hk 0 ≤ fin24Fold.go (fun acc i => acc + h i) k hk 0 := by
+  induction k with
+  | zero => exact Int.le_refl 0
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    rw [fin24Fold_go_add_init g n (by omega), fin24Fold_go_add_init h n (by omega)]
+    have h1 := hle ⟨n, by omega⟩ (by simp)
+    have h2 := ih (by omega) (fun i hi => hle i (by omega))
+    omega
+
+private theorem fin24Sum_le (g h : Fin 24 → Int) (hle : ∀ i, g i ≤ h i) :
+    fin24Fold (fun acc i => acc + g i) 0 ≤ fin24Fold (fun acc i => acc + h i) 0 :=
+  fin24Fold_go_le g h 24 (Nat.le_refl 24) (fun i _ => hle i)
+
+private theorem fin24Fold_go_ge_single (g : Fin 24 → Int) (k : Nat) (hk : k ≤ 24)
+    (hnn : ∀ i : Fin 24, i.val < k → 0 ≤ g i) (j : Fin 24) (hj : j.val < k) :
+    g j ≤ fin24Fold.go (fun acc i => acc + g i) k hk 0 := by
+  induction k with
+  | zero => omega
+  | succ n ih =>
+    simp only [fin24Fold.go]
+    rw [fin24Fold_go_add_init g n (by omega)]
+    have hrest_nn : 0 ≤ fin24Fold.go (fun acc i => acc + g i) n (by omega) 0 := by
+      have := fin24Fold_go_le (fun _ => 0) g n (by omega) (fun i hi => hnn i (by omega))
+      rw [fin24Fold_go_const] at this; omega
+    by_cases hjn : j.val = n
+    · have hjeq : j = ⟨n, by omega⟩ := Fin.ext hjn
+      rw [hjeq]; omega
+    · have hsub := ih (by omega) (fun i hi => hnn i (by omega)) (by omega)
+      have hn_nn := hnn ⟨n, by omega⟩ (by simp)
+      omega
+
+private theorem fin24Sum_ge_single (g : Fin 24 → Int) (hnn : ∀ i, 0 ≤ g i) (j : Fin 24) :
+    g j ≤ fin24Fold (fun acc i => acc + g i) 0 :=
+  fin24Fold_go_ge_single g 24 (Nat.le_refl 24) (fun i _ => hnn i) j j.isLt
+
+private theorem fin24Sum_eq_zero_imp (g : Fin 24 → Int) (hnn : ∀ i, 0 ≤ g i)
+    (hz : fin24Fold (fun acc i => acc + g i) 0 = 0) : ∀ i, g i = 0 := by
+  intro i
+  have h1 := hnn i
+  have h2 := fin24Sum_ge_single g hnn i
+  omega
+
+private theorem fin24Count_eq_sum (p : Fin 24 → Bool) :
+    Int.ofNat (fin24Fold (fun acc i => if p i then acc + 1 else acc) 0) =
+      fin24Fold (fun acc i => acc + if p i then 1 else 0) 0 := by
+  have hgo : ∀ (k : Nat) (hk : k ≤ 24) (acc : Nat),
+      Int.ofNat (fin24Fold.go (fun a i => if p i then a + 1 else a) k hk acc) =
+        fin24Fold.go (fun a i => a + if p i then 1 else 0) k hk (Int.ofNat acc) := by
+    intro k
+    induction k with
+    | zero => intro _ acc; rfl
+    | succ n ih =>
+      intro hk acc
+      simp only [fin24Fold.go]
+      cases hp : p ⟨n, by omega⟩
+      · simp only [Bool.false_eq_true, ↓reduceIte, Int.add_zero]
+        exact ih (by omega) acc
+      · simp only [↓reduceIte]
+        have h := ih (by omega) (acc + 1)
+        simpa [Int.natCast_add] using h
+  exact hgo 24 (Nat.le_refl 24) 0
+
+private theorem vec24Bits_go_spec (m : Int) (x : Vec24) (k : Nat) (hk : k ≤ 24) (acc : Nat)
+    (hacc_lt : acc < 16777216) (hacc_low : ∀ j : Nat, j < k → acc.testBit j = false) :
+    let res := fin24Fold.go
+      (fun a i => if ((x i - m) / 2) % 2 == 1 then a ||| (1 <<< i.val) else a) k hk acc
+    res < 16777216 ∧
+    (∀ j : Nat, res.testBit j =
+      if hjk : j < k then (((x ⟨j, by omega⟩ - m) / 2) % 2 == 1) else acc.testBit j) := by
+  induction k generalizing acc with
+  | zero =>
+    dsimp only [fin24Fold.go]
+    refine ⟨hacc_lt, fun j => by simp⟩
+  | succ n ih =>
+    dsimp only [fin24Fold.go]
+    let bitn := (((x ⟨n, by omega⟩ - m) / 2) % 2 == 1)
+    let acc' := if bitn then acc ||| (1 <<< n) else acc
+    have hpow_lt : (1 <<< n) < 16777216 := by
+      rw [Nat.shiftLeft_eq, Nat.one_mul]
+      exact Nat.lt_of_lt_of_le (Nat.pow_lt_pow_right (by decide) (by omega : n < 24)) (by decide)
+    have hacc'_lt : acc' < 16777216 := by
+      dsimp only [acc']; split
+      · exact Nat.or_lt_two_pow (n := 24) hacc_lt hpow_lt
+      · exact hacc_lt
+    have hacc'_low : ∀ j, j < n → acc'.testBit j = false := by
+      intro j hj
+      dsimp only [acc']; split
+      · simp only [Nat.testBit_or, hacc_low j (by omega), Bool.false_or, Nat.testBit_shiftLeft]
+        have hlt : ¬ (n ≤ j) := by omega
+        simp [hlt]
+      · exact hacc_low j (by omega)
+    have hrec := ih (by omega) acc' hacc'_lt hacc'_low
+    refine ⟨hrec.1, fun j => ?_⟩
+    rw [hrec.2 j]
+    by_cases hjn : j < n
+    · have hjn1 : j < n + 1 := by omega
+      simp [hjn, hjn1]
+    · by_cases hjeq : j = n
+      · subst hjeq
+        have h1 : ¬ (j < j) := by omega
+        have h2 : j < j + 1 := by omega
+        simp only [h1, ↓reduceDIte, h2, acc']
+        cases hb : bitn
+        · simp only [Bool.false_eq_true, ↓reduceIte]
+          dsimp only [bitn] at hb
+          rw [hacc_low j (by omega), hb]
+        · simp only [↓reduceIte, Nat.testBit_or, Nat.testBit_shiftLeft, hacc_low j (by omega), Bool.false_or]
+          dsimp only [bitn] at hb
+          rw [hb]; simp
+      · have h1 : ¬ (j < n) := hjn
+        have h2 : ¬ (j < n + 1) := by omega
+        simp only [h1, h2, ↓reduceDIte, acc']
+        split
+        · simp only [Nat.testBit_or, Nat.testBit_shiftLeft]
+          have hle : n ≤ j := by omega
+          have hne : j - n ≠ 0 := by omega
+          simp [hle, Nat.testBit_one_eq_true_iff_self_eq_zero, hne]
+        · rfl
+
+private theorem vec24Bits_lt (m : Int) (x : Vec24) : vec24Bits m x < 16777216 :=
+  (vec24Bits_go_spec m x 24 (Nat.le_refl 24) 0 (by decide) (fun _ _ => by simp)).1
+
+private theorem vec24Bits_testBit (m : Int) (x : Vec24) (j : Nat) :
+    (vec24Bits m x).testBit j =
+      if hj : j < 24 then (((x ⟨j, hj⟩ - m) / 2) % 2 == 1) else false := by
+  have h := (vec24Bits_go_spec m x 24 (Nat.le_refl 24) 0 (by decide) (fun _ _ => by simp)).2 j
+  rw [Nat.zero_testBit] at h
+  exact h
+
+private theorem popN_eq_fin24Sum (c : Nat) :
+    Int.ofNat (popcount24 c) = fin24Fold (fun acc i => acc + if c.testBit i.val then 1 else 0) 0 := by
+  rw [popcount24_eq_popN]
+  have hgo : ∀ (k : Nat) (hk : k ≤ 24),
+      Int.ofNat (popN k c) = fin24Fold.go (fun acc i => acc + if c.testBit i.val then 1 else 0) k hk 0 := by
+    intro k
+    induction k with
+    | zero => intro _; rfl
+    | succ n ih =>
+      intro hk
+      have hpop : popN (n + 1) c = popN n c + (if c.testBit n then 1 else 0) := by
+        have hsplit : ∀ (m : Nat) (v : Nat), popN (m + 1) v = popN m v + (if v.testBit m then 1 else 0) := by
+          intro m
+          induction m with
+          | zero =>
+            intro v
+            simp only [popN, Nat.add_zero, Nat.zero_add]
+            exact and_one_eq_ite_testBit v
+          | succ m ihm =>
+            intro v
+            change (v &&& 1) + popN (m + 1) (v >>> 1) = (v &&& 1) + popN m (v >>> 1) + (if v.testBit (m + 1) then 1 else 0)
+            rw [ihm (v >>> 1)]
+            have htb : (v >>> 1).testBit m = v.testBit (m + 1) := by
+              rw [Nat.testBit_shiftRight]; congr 1; omega
+            rw [htb]; omega
+        exact hsplit n c
+      simp only [fin24Fold.go]
+      rw [fin24Fold_go_add_init (fun i => if c.testBit i.val then 1 else 0) n (by omega),
+          ← ih (by omega), hpop]
+      have hcast : ∀ a b : Nat, Int.ofNat (a + b) = Int.ofNat a + Int.ofNat b := fun _ _ => rfl
+      rw [hcast]
+      cases c.testBit n <;> simp <;> omega
+  exact hgo 24 (Nat.le_refl 24)
+
+private theorem popcount24_vec24Bits_eq_sum (m : Int) (x : Vec24) :
+    Int.ofNat (popcount24 (vec24Bits m x)) =
+      fin24Fold (fun acc i => acc + if ((x i - m) / 2) % 2 == 1 then 1 else 0) 0 := by
+  rw [popN_eq_fin24Sum]
+  apply fin24Sum_congr; intro i
+  simp only [vec24Bits_testBit, i.isLt, ↓reduceDIte]
+
+private theorem ediv2_mod2_eq1_iff (a m : Int) (hm : m = 0 ∨ m = 1) (hp : a % 2 = m) :
+    (((a - m) / 2) % 2 == 1) = ((a - m) % 4 == 2) := by
+  have h1 : ((a - m) / 2) % 2 = 1 ↔ (a - m) % 4 = 2 := by
+    rcases hm with rfl | rfl <;> omega
+  by_cases h : (a - m) % 4 = 2
+  · have h2 := h1.mpr h
+    have ht1 : (((a - m) / 2) % 2 == 1) = true := beq_iff_eq.mpr h2
+    have ht2 : ((a - m) % 4 == 2) = true := beq_iff_eq.mpr h
+    rw [ht1, ht2]
+  · have h2 : ((a - m) / 2) % 2 ≠ 1 := fun hc => h (h1.mp hc)
+    have hf1 : (((a - m) / 2) % 2 == 1) = false := beq_eq_false_iff_ne.mpr h2
+    have hf2 : ((a - m) % 4 == 2) = false := beq_eq_false_iff_ne.mpr h
+    rw [hf1, hf2]
+
+/-- **Additive Closure of the 24D Conway Leech Lattice `sqrt(8) * Lambda_24`:**
+    For any `x, y ∈ sqrt(8) * Lambda_24`, their sum `x + y` lies in `sqrt(8) * Lambda_24`. -/
+theorem leech24_closed_add (x y : Vec24) (hx : IsInLeech24 x) (hy : IsInLeech24 y) :
+    IsInLeech24 (vec24Add x y) := by
+  rcases hx with ⟨mx, hmx, hxpar, hxsum, hxgol⟩
+  rcases hy with ⟨my, hmy, hypar, hysum, hygol⟩
+  let mxy : Int := if mx = my then 0 else 1
+  have hmxy : mxy = 0 ∨ mxy = 1 := by dsimp only [mxy]; split <;> simp
+  have hxypar : ∀ i : Fin 24, vec24Add x y i % 2 = mxy := by
+    intro i; have hxi := hxpar i; have hyi := hypar i
+    simp only [vec24Add, mxy]
+    rcases hmx with rfl | rfl <;> rcases hmy with rfl | rfl <;> simp <;> omega
+  refine ⟨mxy, hmxy, hxypar, ?_, ?_⟩
+  · have hsum : vec24Sum (vec24Add x y) = vec24Sum x + vec24Sum y := fin24Sum_add_fn x y
+    rw [hsum]; dsimp only [mxy]
+    rcases hmx with rfl | rfl <;> rcases hmy with rfl | rfl <;> simp at hxsum hysum ⊢ <;> omega
+  · have hbits : vec24Bits mxy (vec24Add x y) =
+        vec24Bits mx x ^^^ vec24Bits my y ^^^ (if mx = 1 ∧ my = 1 then 16777215 else 0) := by
+      apply Nat.eq_of_testBit_eq; intro j
+      rw [vec24Bits_testBit, Nat.testBit_xor, Nat.testBit_xor, vec24Bits_testBit, vec24Bits_testBit]
+      by_cases hj : j < 24
+      · simp only [hj, ↓reduceDIte]
+        have hxi := hxpar ⟨j, hj⟩
+        have hyi := hypar ⟨j, hj⟩
+        have hxyi := hxypar ⟨j, hj⟩
+        rw [ediv2_mod2_eq1_iff (vec24Add x y ⟨j, hj⟩) mxy hmxy hxyi,
+            ediv2_mod2_eq1_iff (x ⟨j, hj⟩) mx hmx hxi,
+            ediv2_mod2_eq1_iff (y ⟨j, hj⟩) my hmy hyi]
+        have hall : (16777215 : Nat).testBit j = true := by
+          have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨
+                 j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 ∨ j = 12 ∨ j = 13 ∨ j = 14 ∨ j = 15 ∨
+                 j = 16 ∨ j = 17 ∨ j = 18 ∨ j = 19 ∨ j = 20 ∨ j = 21 ∨ j = 22 ∨ j = 23 := by omega
+          rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|
+                           rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+        simp only [vec24Add, mxy]
+        rcases hmx with rfl | rfl <;> rcases hmy with rfl | rfl
+        · simp only [Int.reduceEq, ↓reduceIte, Int.sub_zero, and_self, Nat.zero_testBit, Bool.xor_false]
+          cases h1 : (x ⟨j, hj⟩ % 4 == 2) <;> cases h2 : (y ⟨j, hj⟩ % 4 == 2) <;>
+            (simp only [Bool.false_xor, Bool.true_xor, Bool.not_false, Bool.not_true, beq_iff_eq, beq_eq_false_iff_ne] at h1 h2 ⊢; omega)
+        · simp only [Int.reduceEq, false_and, ↓reduceIte, Int.sub_zero, Nat.zero_testBit, Bool.xor_false]
+          cases h1 : (x ⟨j, hj⟩ % 4 == 2) <;> cases h2 : ((y ⟨j, hj⟩ - 1) % 4 == 2) <;>
+            (simp only [Bool.false_xor, Bool.true_xor, Bool.not_false, Bool.not_true, beq_iff_eq, beq_eq_false_iff_ne] at h1 h2 ⊢; omega)
+        · simp only [Int.reduceEq, and_false, ↓reduceIte, Int.sub_zero, Nat.zero_testBit, Bool.xor_false]
+          cases h1 : ((x ⟨j, hj⟩ - 1) % 4 == 2) <;> cases h2 : (y ⟨j, hj⟩ % 4 == 2) <;>
+            (simp only [Bool.false_xor, Bool.true_xor, Bool.not_false, Bool.not_true, beq_iff_eq, beq_eq_false_iff_ne] at h1 h2 ⊢; omega)
+        · simp only [↓reduceIte, Int.sub_zero, and_self, hall]
+          cases h1 : ((x ⟨j, hj⟩ - 1) % 4 == 2) <;> cases h2 : ((y ⟨j, hj⟩ - 1) % 4 == 2) <;>
+            (simp only [Bool.false_xor, Bool.true_xor, Bool.not_false, Bool.not_true, beq_iff_eq, beq_eq_false_iff_ne] at h1 h2 ⊢; omega)
+      · simp only [hj, ↓reduceDIte, Bool.xor_false]
+        split
+        · have hall : (16777215 : Nat).testBit j = false := by
+            apply Nat.testBit_lt_two_pow
+            exact Nat.lt_of_lt_of_le (by decide : 16777215 < 2 ^ 24) (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega))
+          simp [hall]
+        · simp
+    rw [hbits]
+    have hxy := golay_parity_xor _ _ hxgol hygol
+    split
+    · exact golay_parity_xor _ _ hxy golay_parity_allOnes
+    · exact golay_parity_xor _ _ hxy golay_parity_zero
+
+/-- **Negation Closure of the 24D Conway Leech Lattice `sqrt(8) * Lambda_24`.** -/
+theorem leech24_closed_neg (x : Vec24) (hx : IsInLeech24 x) :
+    IsInLeech24 (vec24Neg x) := by
+  rcases hx with ⟨mx, hmx, hxpar, hxsum, hxgol⟩
+  have hnegpar : ∀ i : Fin 24, vec24Neg x i % 2 = mx := by
+    intro i; have hxi := hxpar i; simp only [vec24Neg]
+    rcases hmx with rfl | rfl <;> omega
+  refine ⟨mx, hmx, hnegpar, ?_, ?_⟩
+  · have hsum : vec24Sum (vec24Neg x) = -vec24Sum x := by
+      have h := fin24Sum_scale (-1) x
+      have hc : fin24Fold (fun acc i => acc + (-1) * x i) 0 = vec24Sum (vec24Neg x) := by
+        apply fin24Sum_congr; intro i; simp [vec24Neg]
+      rw [← hc, h]; change -1 * vec24Sum x = -vec24Sum x; omega
+    rw [hsum]; rcases hmx with rfl | rfl <;> simp at hxsum ⊢ <;> omega
+  · have hbits : vec24Bits mx (vec24Neg x) =
+        vec24Bits mx x ^^^ (if mx = 1 then 16777215 else 0) := by
+      apply Nat.eq_of_testBit_eq; intro j
+      rw [vec24Bits_testBit, Nat.testBit_xor, vec24Bits_testBit]
+      by_cases hj : j < 24
+      · simp only [hj, ↓reduceDIte]
+        have hxi := hxpar ⟨j, hj⟩
+        have hni := hnegpar ⟨j, hj⟩
+        rw [ediv2_mod2_eq1_iff (vec24Neg x ⟨j, hj⟩) mx hmx hni,
+            ediv2_mod2_eq1_iff (x ⟨j, hj⟩) mx hmx hxi]
+        simp only [vec24Neg]
+        have hall : (16777215 : Nat).testBit j = true := by
+          have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨
+                 j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 ∨ j = 12 ∨ j = 13 ∨ j = 14 ∨ j = 15 ∨
+                 j = 16 ∨ j = 17 ∨ j = 18 ∨ j = 19 ∨ j = 20 ∨ j = 21 ∨ j = 22 ∨ j = 23 := by omega
+          rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|
+                           rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+        rcases hmx with rfl | rfl
+        · simp only [Int.reduceEq, ↓reduceIte, Int.sub_zero, Nat.zero_testBit, Bool.xor_false]
+          cases h1 : (x ⟨j, hj⟩ % 4 == 2) <;>
+            (simp only [beq_iff_eq, beq_eq_false_iff_ne] at h1 ⊢; omega)
+        · simp only [↓reduceIte, hall]
+          cases h1 : ((x ⟨j, hj⟩ - 1) % 4 == 2) <;>
+            (simp only [Bool.false_xor, Bool.true_xor, Bool.not_true, beq_iff_eq, beq_eq_false_iff_ne] at h1 ⊢; omega)
+      · simp only [hj, ↓reduceDIte]
+        split
+        · have hall : (16777215 : Nat).testBit j = false := by
+            apply Nat.testBit_lt_two_pow
+            exact Nat.lt_of_lt_of_le (by decide : 16777215 < 2 ^ 24) (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega))
+          simp [hall]
+        · simp
+    rw [hbits]
+    split
+    · exact golay_parity_xor _ _ hxgol golay_parity_allOnes
+    · exact golay_parity_xor _ _ hxgol golay_parity_zero
+
+/-- **Evenness of the 24D Conway Leech Lattice:**
+    Every vector `x ∈ sqrt(8) * Lambda_24` has squared norm divisible by `16` (`‖v‖² ∈ 2Z` in `Lambda_24`). -/
+theorem leech24_even_norm_mod16 (x : Vec24) (hx : IsInLeech24 x) :
+    vec24NormSq x % 16 = 0 := by
+  rcases hx with ⟨m, hm, hpar, hsum, hgol⟩
+  have hw := golay_parity_weight_allowed (vec24Bits m x) (vec24Bits_lt m x) hgol
+  have hw4 : Int.ofNat (popcount24 (vec24Bits m x)) % 4 = 0 := by
+    rcases hw with h | h | h | h | h <;> (rw [h]; decide)
+  rcases hm with rfl | rfl
+  · -- m = 0: x_i^2 ≡ 4 * bit_0(x_i) (mod 16)
+    have hpt : ∀ i : Fin 24, (x i * x i) % 16 = (4 * (if ((x i - 0) / 2) % 2 == 1 then (1 : Int) else 0)) % 16 := by
+      intro i
+      have hi := hpar i
+      have hm4 : x i % 4 = 0 ∨ x i % 4 = 2 := by omega
+      have hsq_mod : (x i * x i) % 16 = ((x i % 16) * (x i % 16)) % 16 := Int.mul_emod _ _ _
+      have hcases : x i % 16 = 0 ∨ x i % 16 = 2 ∨ x i % 16 = 4 ∨ x i % 16 = 6 ∨
+                    x i % 16 = 8 ∨ x i % 16 = 10 ∨ x i % 16 = 12 ∨ x i % 16 = 14 := by omega
+      rcases hcases with h | h | h | h | h | h | h | h <;>
+        (rw [hsq_mod, h]; cases hb : (((x i - 0) / 2) % 2 == 1) <;> simp_all [beq_iff_eq] <;> omega)
+    have hmod := fin24Sum_congr_mod 16 (fun i => x i * x i)
+      (fun i => 4 * (if ((x i - 0) / 2) % 2 == 1 then (1 : Int) else 0)) hpt
+    change vec24NormSq x % 16 = _ at hmod
+    rw [fin24Sum_scale, ← popcount24_vec24Bits_eq_sum 0 x] at hmod
+    omega
+  · -- m = 1: x_i^2 ≡ 2 * x_i - 1 + 4 * bit_1(x_i) (mod 16)
+    have hpt : ∀ i : Fin 24,
+        (x i * x i) % 16 = (2 * x i + (-1) + 4 * (if ((x i - 1) / 2) % 2 == 1 then (1 : Int) else 0)) % 16 := by
+      intro i
+      have hi := hpar i
+      have hsq_mod : (x i * x i) % 16 = ((x i % 16) * (x i % 16)) % 16 := Int.mul_emod _ _ _
+      have hcases : x i % 16 = 1 ∨ x i % 16 = 3 ∨ x i % 16 = 5 ∨ x i % 16 = 7 ∨
+                    x i % 16 = 9 ∨ x i % 16 = 11 ∨ x i % 16 = 13 ∨ x i % 16 = 15 := by omega
+      rcases hcases with h | h | h | h | h | h | h | h <;>
+        (rw [hsq_mod, h]; cases hb : (((x i - 1) / 2) % 2 == 1) <;> simp_all [beq_iff_eq] <;> omega)
+    have hmod := fin24Sum_congr_mod 16 (fun i => x i * x i)
+      (fun i => (2 * x i + (-1)) + 4 * (if ((x i - 1) / 2) % 2 == 1 then (1 : Int) else 0)) hpt
+    change vec24NormSq x % 16 = _ at hmod
+    rw [fin24Sum_add_fn, fin24Sum_add_fn, fin24Sum_scale, fin24Sum_const, fin24Sum_scale,
+        ← popcount24_vec24Bits_eq_sum 1 x] at hmod
+    change vec24NormSq x % 16 = (2 * vec24Sum x + 24 * -1 + 4 * Int.ofNat (popcount24 (vec24Bits 1 x))) % 16 at hmod
+    omega
+
+private theorem int_sq_ge_of_ne_zero (a : Int) (ha : a ≠ 0) : 1 ≤ a * a := by
+  by_cases h : 0 < a
+  · have : 1 ≤ a := by omega
+    have := Int.mul_le_mul this this (by omega) (by omega); omega
+  · have : 1 ≤ -a := by omega
+    have h1 := Int.mul_le_mul this this (by omega) (by omega)
+    have h2 : (-a) * (-a) = a * a := by grind
+    omega
+
+private theorem int_sq_ge_4_of_mod4_eq2 (a : Int) (h : a % 4 = 2) : 4 ≤ a * a := by
+  by_cases hpos : 0 ≤ a
+  · have : 2 ≤ a := by omega
+    have := Int.mul_le_mul this this (by omega) (by omega); omega
+  · have : 2 ≤ -a := by omega
+    have h1 := Int.mul_le_mul this this (by omega) (by omega)
+    have h2 : (-a) * (-a) = a * a := by grind
+    omega
+
+private theorem int_sq_ge_16_of_mod4_zero_ne (a : Int) (hm : a % 4 = 0) (hne : a ≠ 0) : 16 ≤ a * a := by
+  by_cases hpos : 0 ≤ a
+  · have : 4 ≤ a := by omega
+    have := Int.mul_le_mul this this (by omega) (by omega); omega
+  · have : 4 ≤ -a := by omega
+    have h1 := Int.mul_le_mul this this (by omega) (by omega)
+    have h2 : (-a) * (-a) = a * a := by grind
+    omega
+
+private theorem int_sq_ge_25_of_abs_ge5 (a : Int) (h : 5 ≤ a ∨ a ≤ -5) : 25 ≤ a * a := by
+  rcases h with h1 | h2
+  · have := Int.mul_le_mul h1 h1 (by omega) (by omega); omega
+  · have h3 : 5 ≤ -a := by omega
+    have h4 := Int.mul_le_mul h3 h3 (by omega) (by omega)
+    have h5 : (-a) * (-a) = a * a := by grind
+    omega
+
+private theorem int_sq_ge_64_of_abs_ge8 (a : Int) (h : 8 ≤ a ∨ a ≤ -8) : 64 ≤ a * a := by
+  rcases h with h1 | h2
+  · have := Int.mul_le_mul h1 h1 (by omega) (by omega); omega
+  · have h3 : 8 ≤ -a := by omega
+    have h4 := Int.mul_le_mul h3 h3 (by omega) (by omega)
+    have h5 : (-a) * (-a) = a * a := by grind
+    omega
+
+/-- **Rootlessness of the 24D Conway Leech Lattice (`min ‖v‖² = 4` in `Lambda_24`):**
+    Every nonzero vector `x ∈ sqrt(8) * Lambda_24` satisfies `vec24NormSq x ≥ 32`!
+    There are ZERO vectors of squared norm `16` (i.e. ZERO roots of norm² `2` in `Lambda_24`). -/
+theorem leech24_no_roots (x : Vec24) (hx : IsInLeech24 x) (hnz : ∃ j : Fin 24, x j ≠ 0) :
+    32 ≤ vec24NormSq x := by
+  have heven := leech24_even_norm_mod16 x hx
+  rcases hnz with ⟨j, hj⟩
+  have hge1 : 1 ≤ vec24NormSq x := by
+    have := fin24Sum_ge_single (fun i => x i * x i) (fun i => int_sq_nonneg (x i)) j
+    have hsq := int_sq_ge_of_ne_zero (x j) hj
+    change x j * x j ≤ vec24NormSq x at this
+    omega
+  by_cases h16 : vec24NormSq x = 16
+  · exfalso
+    rcases hx with ⟨m, hm, hpar, hsum, hgol⟩
+    rcases hm with rfl | rfl
+    · -- m = 0: check Golay codeword weight w = popcount24 (vec24Bits 0 x)
+      have hw := golay_parity_weight_allowed (vec24Bits 0 x) (vec24Bits_lt 0 x) hgol
+      rcases hw with hw0 | hw8 | hw12 | hw16 | hw24
+      · -- w = 0: every coordinate is divisible by 4, and x j ≠ 0 gives x j^2 ≥ 16
+        have hdiv4 : ∀ i : Fin 24, x i % 4 = 0 := by
+          intro i
+          have hsum0 := popcount24_vec24Bits_eq_sum 0 x
+          rw [hw0] at hsum0
+          have hzi := fin24Sum_eq_zero_imp (fun k => if ((x k - 0) / 2) % 2 == 1 then (1 : Int) else 0)
+            (fun k => by split <;> omega) hsum0.symm i
+          have hpi := hpar i
+          cases hb : (((x i - 0) / 2) % 2 == 1)
+          · simp only [beq_eq_false_iff_ne] at hb; omega
+          · rw [hb] at hzi; simp at hzi
+        have hxj16 : 16 ≤ x j * x j := int_sq_ge_16_of_mod4_zero_ne (x j) (hdiv4 j) hj
+        -- All other coordinates must be 0, and x j = ±4!
+        have hrest0 : ∀ i : Fin 24, i ≠ j → x i = 0 := by
+          intro i hij
+          by_cases hne : x i = 0
+          · exact hne
+          · exfalso
+            have hxi16 := int_sq_ge_16_of_mod4_zero_ne (x i) (hdiv4 i) hne
+            have hle := fin24Sum_le (fun k => if k = i ∨ k = j then (16 : Int) else 0) (fun k => x k * x k)
+              (fun k => by
+                by_cases hk1 : k = i
+                · subst hk1; simp [hxi16]
+                · by_cases hk2 : k = j
+                  · subst hk2; simp [hxj16]
+                  · simp [hk1, hk2, int_sq_nonneg])
+            have hsum32 : fin24Fold (fun acc k => acc + if k = i ∨ k = j then (16 : Int) else 0) 0 = 32 := by
+              have hdecomp : ∀ k : Fin 24,
+                  (if k = i ∨ k = j then (16 : Int) else 0) =
+                  (if k = i then 16 else 0) + (if k = j then 16 else 0) := by
+                intro k
+                by_cases hki : k = i
+                · subst hki; simp [hij]
+                · by_cases hkj : k = j <;> simp [hki, hkj, Ne.symm hij]
+              rw [fin24Sum_congr _ _ hdecomp, fin24Sum_add_fn]
+              have hsingle : ∀ (t : Fin 24), fin24Fold (fun acc k => acc + if k = t then (16 : Int) else 0) 0 = 16 := by
+                intro t
+                have hgo : ∀ (k : Nat) (hk : k ≤ 24),
+                    fin24Fold.go (fun acc r => acc + if r = t then (16 : Int) else 0) k hk 0 =
+                      if t.val < k then 16 else 0 := by
+                  intro k; induction k with
+                  | zero => intro _; simp [fin24Fold.go]
+                  | succ n ih =>
+                    intro hk; simp only [fin24Fold.go]
+                    rw [fin24Fold_go_add_init (fun r => if r = t then (16 : Int) else 0) n (by omega), ih (by omega)]
+                    by_cases htn : t.val = n
+                    · have hteq : (⟨n, by omega⟩ : Fin 24) = t := Fin.ext htn.symm
+                      have hlt1 : ¬ (t.val < n) := by omega
+                      have hlt2 : t.val < n + 1 := by omega
+                      simp [hteq, hlt1, hlt2]
+                    · have hne' : (⟨n, by omega⟩ : Fin 24) ≠ t := fun he => htn (congrArg Fin.val he).symm
+                      by_cases hlt : t.val < n
+                      · have hlt2 : t.val < n + 1 := by omega
+                        simp [hne', hlt, hlt2]
+                      · have hlt2 : ¬ (t.val < n + 1) := by omega
+                        simp [hne', hlt, hlt2]
+                unfold fin24Fold; simpa [t.isLt] using hgo 24 (Nat.le_refl 24)
+              rw [hsingle i, hsingle j]; rfl
+            change _ ≤ vec24NormSq x at hle
+            omega
+        have hxj_eq : x j = 4 ∨ x j = -4 := by
+          have hle := fin24Sum_ge_single (fun k => x k * x k) (fun k => int_sq_nonneg (x k)) j
+          change x j * x j ≤ vec24NormSq x at hle
+          have hdiv := hdiv4 j
+          by_cases hok : x j = 4 ∨ x j = -4
+          · exact hok
+          · exfalso
+            have hge8 : 8 ≤ x j ∨ x j ≤ -8 := by omega
+            have := int_sq_ge_64_of_abs_ge8 (x j) hge8; omega
+        have hsum_j : vec24Sum x = x j := by
+          have hcongr : ∀ k : Fin 24, x k = if k = j then x j else 0 := by
+            intro k; by_cases hkj : k = j
+            · subst hkj; simp
+            · simp [hkj, hrest0 k hkj]
+          change fin24Fold (fun acc k => acc + x k) 0 = x j
+          rw [fin24Sum_congr x _ hcongr]
+          have hgo : ∀ (k : Nat) (hk : k ≤ 24),
+              fin24Fold.go (fun acc r => acc + if r = j then x j else 0) k hk 0 =
+                if j.val < k then x j else 0 := by
+            intro k; induction k with
+            | zero => intro _; simp [fin24Fold.go]
+            | succ n ih =>
+              intro hk; simp only [fin24Fold.go]
+              rw [fin24Fold_go_add_init (fun r => if r = j then x j else 0) n (by omega), ih (by omega)]
+              by_cases hjn : j.val = n
+              · have hjeq : (⟨n, by omega⟩ : Fin 24) = j := Fin.ext hjn.symm
+                have h1 : ¬ (j.val < n) := by omega
+                have h2 : j.val < n + 1 := by omega
+                simp [hjeq, h1, h2]
+              · have hne : (⟨n, by omega⟩ : Fin 24) ≠ j := fun he => hjn (congrArg Fin.val he).symm
+                by_cases hlt : j.val < n
+                · have h2 : j.val < n + 1 := by omega
+                  simp [hne, hlt, h2]
+                · have h2 : ¬ (j.val < n + 1) := by omega
+                  simp [hne, hlt, h2]
+          unfold fin24Fold; simpa [j.isLt] using hgo 24 (Nat.le_refl 24)
+        rw [hsum_j] at hsum
+        rcases hxj_eq with h4 | hm4
+        · rw [h4] at hsum; omega
+        · rw [hm4] at hsum; omega
+      all_goals
+        have hle := fin24Sum_le
+          (fun i => 4 * (if ((x i - 0) / 2) % 2 == 1 then (1 : Int) else 0))
+          (fun i => x i * x i)
+          (fun i => by
+            cases hb : (((x i - 0) / 2) % 2 == 1)
+            · simp [int_sq_nonneg]
+            · simp only [↓reduceIte, Int.mul_one]
+              have hi := hpar i
+              have hmod2 : x i % 4 = 2 := by simp [beq_iff_eq] at hb; omega
+              exact int_sq_ge_4_of_mod4_eq2 (x i) hmod2)
+        rw [fin24Sum_scale, ← popcount24_vec24Bits_eq_sum 0 x, Int.ofNat_eq_natCast] at hle
+        change _ ≤ vec24NormSq x at hle
+        omega
+    · -- m = 1: all 24 coordinates are odd, so normSq ≥ 24 > 16!
+      have hle := fin24Sum_le (fun _ => (1 : Int)) (fun i => x i * x i)
+        (fun i => int_sq_ge_of_ne_zero (x i) (by have := hpar i; omega))
+      rw [fin24Sum_const] at hle
+      change 24 * 1 ≤ vec24NormSq x at hle
+      omega
+  · omega
+
+/-- **Complete 3-Shape Minimal-Shell Classification of the 24D Conway Leech Lattice (`normSq = 32`):**
+    Every minimal vector `x ∈ sqrt(8) * Lambda_24` (`vec24NormSq x = 32`) belongs to EXACTLY ONE
+    of Conway's three disjoint geometric shapes:
+    1. `LeechShape42 x` (`(±4)^2 0^22`),
+    2. `LeechShape28 x` (`(±2)^8 0^16`, support = Golay octad), or
+    3. `LeechShape31 x` (`(±3)^1 (±1)^23`). -/
+theorem leech24_minimal_shell_three_shapes (x : Vec24) (hx : IsInLeech24 x) (h32 : vec24NormSq x = 32) :
+    LeechShape42 x ∨ LeechShape28 x ∨ LeechShape31 x := by
+  rcases hx with ⟨m, hm, hpar, _, hgol⟩
+  rcases hm with rfl | rfl
+  · -- m = 0: check Golay weight w ∈ {0, 8, 12, 16, 24}
+    have h4w_le : 4 * (popcount24 (vec24Bits 0 x) : Int) ≤ 32 := by
+      have hle := fin24Sum_le
+        (fun i => 4 * (if ((x i - 0) / 2) % 2 == 1 then (1 : Int) else 0))
+        (fun i => x i * x i)
+        (fun i => by
+          cases hb : (((x i - 0) / 2) % 2 == 1)
+          · simp [int_sq_nonneg]
+          · simp only [↓reduceIte, Int.mul_one]
+            have hi := hpar i
+            have hmod2 : x i % 4 = 2 := by simp [beq_iff_eq] at hb; omega
+            exact int_sq_ge_4_of_mod4_eq2 (x i) hmod2)
+      rw [fin24Sum_scale, ← popcount24_vec24Bits_eq_sum 0 x, Int.ofNat_eq_natCast] at hle
+      change _ ≤ vec24NormSq x at hle
+      omega
+    have hw := golay_parity_weight_allowed (vec24Bits 0 x) (vec24Bits_lt 0 x) hgol
+    rcases hw with hw0 | hw8 | hw12 | hw16 | hw24
+    · -- Shape 42: w = 0 -> every coordinate divisible by 4 -> x_i ∈ {-4, 0, 4} and count(|x_i|=4) = 2!
+      left
+      have hdiv4 : ∀ i : Fin 24, x i % 4 = 0 := by
+        intro i
+        have hsum0 := popcount24_vec24Bits_eq_sum 0 x
+        rw [hw0] at hsum0
+        have hzi := fin24Sum_eq_zero_imp (fun k => if ((x k - 0) / 2) % 2 == 1 then (1 : Int) else 0)
+          (fun k => by split <;> omega) hsum0.symm i
+        have hpi := hpar i
+        cases hb : (((x i - 0) / 2) % 2 == 1)
+        · simp only [beq_eq_false_iff_ne] at hb; omega
+        · rw [hb] at hzi; simp at hzi
+      have hvals : ∀ i : Fin 24, x i = -4 ∨ x i = 0 ∨ x i = 4 := by
+        intro i
+        have hle := fin24Sum_ge_single (fun k => x k * x k) (fun k => int_sq_nonneg (x k)) i
+        change x i * x i ≤ vec24NormSq x at hle
+        have hd := hdiv4 i
+        by_cases hok : x i = -4 ∨ x i = 0 ∨ x i = 4
+        · exact hok
+        · exfalso
+          have hge8 : 8 ≤ x i ∨ x i ≤ -8 := by omega
+          have := int_sq_ge_64_of_abs_ge8 (x i) hge8; omega
+      refine ⟨hvals, ?_⟩
+      have hsq : ∀ i : Fin 24, x i * x i = 16 * (if x i == 4 || x i == -4 then (1 : Int) else 0) := by
+        intro i; rcases hvals i with h | h | h <;> (rw [h]; decide)
+      have hsum_eq : vec24NormSq x = 16 * (vec24CountAbs 4 x : Int) := by
+        change fin24Fold (fun acc i => acc + x i * x i) 0 = _
+        rw [fin24Sum_congr _ _ hsq, fin24Sum_scale, ← fin24Count_eq_sum, Int.ofNat_eq_natCast]
+        rfl
+      omega
+    · -- Shape 28: w = 8 -> bit-1 coords are ±2, bit-0 coords are 0!
+      right; left
+      have hdiff_nn : ∀ i : Fin 24,
+          0 ≤ x i * x i - 4 * (if ((x i - 0) / 2) % 2 == 1 then (1 : Int) else 0) := by
+        intro i
+        cases hb : (((x i - 0) / 2) % 2 == 1)
+        · simp [int_sq_nonneg]
+        · simp only [↓reduceIte, Int.mul_one]
+          have hi := hpar i
+          have hmod2 : x i % 4 = 2 := by simp [beq_iff_eq] at hb; omega
+          have := int_sq_ge_4_of_mod4_eq2 (x i) hmod2; omega
+      have hdiff_zero : fin24Fold (fun acc i => acc + (x i * x i + (-4) * (if ((x i - 0) / 2) % 2 == 1 then (1 : Int) else 0))) 0 = 0 := by
+        rw [fin24Sum_add_fn, fin24Sum_scale, ← popcount24_vec24Bits_eq_sum 0 x, hw8]
+        change vec24NormSq x + (-4) * 8 = 0
+        omega
+      have hpt0 := fin24Sum_eq_zero_imp _ (fun i => by have := hdiff_nn i; omega) hdiff_zero
+      have hvals : ∀ i : Fin 24, x i = -2 ∨ x i = 0 ∨ x i = 2 := by
+        intro i
+        have hi := hpt0 i
+        have hpi := hpar i
+        cases hb : (((x i - 0) / 2) % 2 == 1)
+        · rw [hb] at hi; simp at hi
+          have : x i = 0 := by
+            by_cases h0 : x i = 0
+            · exact h0
+            · exfalso; have := int_sq_ge_of_ne_zero (x i) h0; omega
+          exact Or.inr (Or.inl this)
+        · rw [hb] at hi; simp at hi
+          have hmod2 : x i % 4 = 2 := by
+            rw [ediv2_mod2_eq1_iff (x i) 0 (Or.inl rfl) hpi] at hb
+            simp only [Int.sub_zero, beq_iff_eq] at hb; exact hb
+          by_cases hge3 : 3 ≤ x i ∨ x i ≤ -3
+          · rcases hge3 with h1 | h2
+            · have := Int.mul_le_mul h1 h1 (by omega) (by omega); omega
+            · have h3 : 3 ≤ -x i := by omega
+              have h4 := Int.mul_le_mul h3 h3 (by omega) (by omega)
+              have h5 : (-x i) * (-x i) = x i * x i := by grind
+              omega
+          · omega
+      have hcnt : (vec24CountAbs 2 x : Int) = (popcount24 (vec24Bits 0 x) : Int) := by
+        rw [← Int.ofNat_eq_natCast, ← Int.ofNat_eq_natCast, popcount24_vec24Bits_eq_sum 0 x]
+        unfold vec24CountAbs
+        rw [fin24Count_eq_sum]
+        apply fin24Sum_congr; intro i
+        rcases hvals i with h | h | h <;> (rw [h]; decide)
+      refine ⟨hvals, by omega, hgol, hw8⟩
+    · omega
+    · omega
+    · omega
+  · -- m = 1: all 24 coords odd -> x_i ∈ {-3, -1, 1, 3} and count(|x_i|=3) = 1!
+    right; right
+    have hvals : ∀ i : Fin 24, x i = -3 ∨ x i = -1 ∨ x i = 1 ∨ x i = 3 := by
+      intro i
+      have hle := fin24Sum_ge_single (fun k => x k * x k - 1)
+        (fun k => by have := int_sq_ge_of_ne_zero (x k) (by have := hpar k; omega); omega) i
+      have hsum8 : fin24Fold (fun acc k => acc + (x k * x k + (-1))) 0 = 8 := by
+        rw [fin24Sum_add_fn, fin24Sum_const]
+        change vec24NormSq x + 24 * (-1) = 8
+        omega
+      have hcongr : fin24Fold (fun acc k => acc + (x k * x k - 1)) 0 = 8 := by
+        rw [← hsum8]; apply fin24Sum_congr; intro k; omega
+      have hsq_le : x i * x i ≤ 9 := by omega
+      have hpi := hpar i
+      by_cases hok : x i = -3 ∨ x i = -1 ∨ x i = 1 ∨ x i = 3
+      · exact hok
+      · exfalso
+        have hge5 : 5 ≤ x i ∨ x i ≤ -5 := by omega
+        have := int_sq_ge_25_of_abs_ge5 (x i) hge5; omega
+    refine ⟨hvals, ?_⟩
+    have hsq : ∀ i : Fin 24, x i * x i = 1 + 8 * (if x i == 3 || x i == -3 then (1 : Int) else 0) := by
+      intro i; rcases hvals i with h | h | h | h <;> (rw [h]; decide)
+    have hsum_eq : vec24NormSq x = 24 + 8 * (vec24CountAbs 3 x : Int) := by
+      change fin24Fold (fun acc i => acc + x i * x i) 0 = _
+      rw [fin24Sum_congr _ _ hsq, fin24Sum_add_fn, fin24Sum_const, fin24Sum_scale, ← fin24Count_eq_sum, Int.ofNat_eq_natCast]
+      rfl
+    omega
+
+private theorem fin24_all_of_decide (p : Fin 24 → Bool)
+    (h : (List.range 24).all (fun k => if hk : k < 24 then p ⟨k, hk⟩ else true) = true) :
+    ∀ i : Fin 24, p i = true := by
+  intro i
+  have hmem : i.val ∈ List.range 24 := List.mem_range.mpr i.isLt
+  have hb := List.all_eq_true.mp h i.val hmem
+  simpa [i.isLt] using hb
+
+/-- Concrete witnesses proving all three minimal-shell shapes of `sqrt(8) * Lambda_24` (`normSq = 32`)
+    are strictly inhabited (`LeechShape42`, `LeechShape28`, `LeechShape31`). -/
+theorem leech24_minimal_witnesses :
+    let v42 : Vec24 := fun i => if i.val = 0 ∨ i.val = 1 then 4 else 0
+    let octad : Nat := golayRows.getD 1 0
+    let v28 : Vec24 := fun i => if ((octad >>> i.val) &&& 1) == 1 then 2 else 0
+    let v31 : Vec24 := fun i => if i.val = 0 then -3 else 1
+    (IsInLeech24 v42 ∧ vec24NormSq v42 = 32 ∧ LeechShape42 v42) ∧
+    (IsInLeech24 v28 ∧ vec24NormSq v28 = 32 ∧ LeechShape28 v28) ∧
+    (IsInLeech24 v31 ∧ vec24NormSq v31 = 32 ∧ LeechShape31 v31) := by
+  dsimp only
+  let v42 : Vec24 := fun i => if i.val = 0 ∨ i.val = 1 then 4 else 0
+  let octad : Nat := golayRows.getD 1 0
+  let v28 : Vec24 := fun i => if ((octad >>> i.val) &&& 1) == 1 then 2 else 0
+  let v31 : Vec24 := fun i => if i.val = 0 then -3 else 1
+  have h42_p : ∀ i : Fin 24, v42 i % 2 = 0 := fun i =>
+    beq_iff_eq.mp (fin24_all_of_decide (fun k => v42 k % 2 == 0) (by decide) i)
+  have h42_v : ∀ i : Fin 24, v42 i = -4 ∨ v42 i = 0 ∨ v42 i = 4 := fun i => by
+    dsimp only [v42]; split <;> simp
+  have h28_p : ∀ i : Fin 24, v28 i % 2 = 0 := fun i =>
+    beq_iff_eq.mp (fin24_all_of_decide (fun k => v28 k % 2 == 0) (by decide) i)
+  have h28_v : ∀ i : Fin 24, v28 i = -2 ∨ v28 i = 0 ∨ v28 i = 2 := fun i => by
+    dsimp only [v28]; split <;> simp
+  have h31_p : ∀ i : Fin 24, v31 i % 2 = 1 := fun i =>
+    beq_iff_eq.mp (fin24_all_of_decide (fun k => v31 k % 2 == 1) (by decide) i)
+  have h31_v : ∀ i : Fin 24, v31 i = -3 ∨ v31 i = -1 ∨ v31 i = 1 ∨ v31 i = 3 := fun i => by
+    dsimp only [v31]; split <;> simp
+  exact ⟨⟨⟨0, Or.inl rfl, h42_p, by decide, by decide⟩, by decide, ⟨h42_v, by decide⟩⟩,
+         ⟨⟨0, Or.inl rfl, h28_p, by decide, by decide⟩, by decide, ⟨h28_v, by decide, by decide, by decide⟩⟩,
+         ⟨⟨1, Or.inr rfl, h31_p, by decide, by decide⟩, by decide, ⟨h31_v, by decide⟩⟩⟩
 
 end
 

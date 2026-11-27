@@ -148,6 +148,25 @@ def main() -> int:
         if ch_lines > 1000 or ch.stat().st_size > 102400:
             errors.append(f"Palomar Challenge limit exceeded in {ch_rel} ({ch_lines} lines, {ch.stat().st_size} B)")
 
+    # 5b. Statistical preregistration & schema v3 binding check
+    stats_path = ROOT / "results" / "stats_eval.json"
+    prereg_path = ROOT / "docs" / "preregistration.md"
+    if stats_path.exists() and prereg_path.exists():
+        import hashlib
+        stats_data = json.loads(stats_path.read_text(encoding="utf-8"))
+        if stats_data.get("bootstrap_resamples", 0) < 5000:
+            errors.append(
+                f"results/stats_eval.json bootstrap_resamples={stats_data.get('bootstrap_resamples')} < 5000"
+            )
+        expected_prereg = hashlib.sha256(prereg_path.read_bytes()).hexdigest()
+        actual_prereg = stats_data.get("preregistration_sha256")
+        if actual_prereg != expected_prereg:
+            errors.append(
+                f"results/stats_eval.json preregistration_sha256 {actual_prereg!r} != docs/preregistration.md {expected_prereg!r}"
+            )
+        if "power_analysis" not in stats_data:
+            errors.append("results/stats_eval.json missing power_analysis block")
+
     # 6. Zero forbidden unformed entity, zero template placeholders, SPDX headers, zero external CDN scripts
     forbidden_entity = "0thernes " + "LLC"
     ph_re = re.compile(r"\{\{[A-Z0-9_]+\}\}")

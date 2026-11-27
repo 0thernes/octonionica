@@ -3,8 +3,11 @@
 // OCTONIONICA Hardened HTTP Server Contract, Traversal Jail & Failure-Injection Tests
 
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import http from "node:http";
-import { createObservatoryServer } from "../server.mjs";
+import os from "node:os";
+import path from "node:path";
+import { createObservatoryServer, resolveSafeFile } from "../server.mjs";
 
 function request(port, reqPath, method = "GET") {
   return new Promise((resolve, reject) => {
@@ -36,6 +39,8 @@ try {
   assert.equal(h.headers["x-content-type-options"], "nosniff");
   assert.equal(h.headers["x-frame-options"], "DENY");
   assert.ok(h.headers["content-security-policy"].includes("default-src 'self'"));
+  assert.ok(h.headers["content-security-policy"].includes("style-src 'self'"));
+  assert.ok(!h.headers["content-security-policy"].includes("unsafe-inline"));
   passed++;
 
   // 2. Root index.html serves 200 HTML
@@ -89,4 +94,22 @@ try {
   await new Promise((r) => eioServer.close(r));
 }
 
-console.log(`ALL ${passed}/7 server security & fault-injection tests PASSED.`);
+// 8. Symlink / junction escape jail test: symlink pointing outside root MUST return 403
+const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), "octonionica-jail-"));
+const jailDir = path.join(tmpBase, "root");
+const outsideDir = path.join(tmpBase, "outside");
+fs.mkdirSync(jailDir);
+fs.mkdirSync(outsideDir);
+const secretFile = path.join(outsideDir, "secret.txt");
+fs.writeFileSync(secretFile, "outside-secret", "utf8");
+const escapeLink = path.join(jailDir, "escape-dir");
+try {
+  fs.symlinkSync(outsideDir, escapeLink, process.platform === "win32" ? "junction" : "dir");
+  const resEscape = resolveSafeFile([["", jailDir]], "/escape-dir/secret.txt");
+  assert.equal(resEscape.status, 403);
+  passed++;
+} finally {
+  fs.rmSync(tmpBase, { recursive: true, force: true });
+}
+
+console.log(`ALL ${passed}/8 server security, symlink-jail & fault-injection tests PASSED.`);

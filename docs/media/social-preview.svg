@@ -12,8 +12,8 @@
   <text x="84" y="160" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="24" font-weight="700" letter-spacing="4">ZERO-MATHLIB LEAN 4.35.0 · 6 INDEPENDENT KERNELS</text>
   <text x="84" y="250" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="78" font-weight="800" letter-spacing="3">OCTONIONICA</text>
   <text x="84" y="316" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="26">A Lean 4 Formalization of Classical Identities for</text>
-  <text x="84" y="356" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="26">Octonions, S6, Albert Algebra, E8/Golay, Anyons, Markov Triples</text>
-  <text x="84" y="438" fill="#34d399" font-family="ui-monospace,monospace" font-size="20">I. O(Z) &amp; S(Z)  ·  II. G2 &amp; S6 Nijenhuis  ·  III. 27D Albert J3(O)</text>
-  <text x="84" y="476" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="20">IV. E8 / Golay / tau(n)  ·  V. Fibonacci Anyons  ·  VI. Markov Tree</text>
+  <text x="84" y="356" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="26">Octonions, G2/S6, Albert J3(O), E8/Leech, Anyons &amp; Markov Triples</text>
+  <text x="84" y="438" fill="#34d399" font-family="ui-monospace,monospace" font-size="20">I. O(Z) &amp; S(Z)  ·  II. 14D G2 &amp; S6  ·  III. 27D Albert J3(O)</text>
+  <text x="84" y="476" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="20">IV. 2E8 / Golay / 24D Leech / tau(n)  ·  V. Anyons  ·  VI. Markov</text>
   <text x="84" y="562" fill="#94a3b8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="20">Alexander Stephen Donahue · ORCID 0009-0006-8168-9648 · 0thernes/octonionica</text>
 </svg>

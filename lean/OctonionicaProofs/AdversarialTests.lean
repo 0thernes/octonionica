@@ -14,8 +14,9 @@ public import OctonionicaProofs.MarkovTree
 # Adversarial Refutation & Boundary Tests Across All Six Pillars
 
 Explicitly refutes false strengthened variants (associativity of `O`, 16-square norm preservation
-in `S`, Lie Jacobi identity of `x_7`, integrability of canonical `S^6` `J_p`, associativity of
-`J_3(O)`, weight-4 Golay codewords, finite-order Fibonacci braiding, and `mod 3`/`mod 4` Markov triples).
+in `S`, Lie Jacobi identity of `x_7`, vanishing of the pointwise `S^6` Nijenhuis tensor `N_p`,
+associativity of `J_3(O)`, weight-4 Golay codewords, finite-order Fibonacci braiding, and
+`mod 3`/`mod 4` Markov triples).
 -/
 
 namespace Octonionica.AdversarialTests

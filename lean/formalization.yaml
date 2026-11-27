@@ -1,38 +1,46 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # SPDX-License-Identifier: Apache-2.0
 version: "v0.4"
-release_version: "1.1.0"
+release_version: "1.2.0"
 
 project:
-  name: "OCTONIONICA: A Zero-Mathlib Lean 4.35 Formalization of Classical Identities for Integer Octonions, S6, the Albert Algebra, E8/Golay, Ramanujan Tau, Fibonacci Anyons and Markov Triples"
+  name: "OCTONIONICA: A Zero-Mathlib Lean 4.35 Formalization of Classical Identities for Integer Octonions, g2/S6, the 27D Albert Algebra, 2E8/Golay/Leech, Ramanujan Tau, Fibonacci Anyons and Markov Triples"
   description: >-
     Zero-Mathlib Lean 4.35.0 formalization over the integers of classical results
-    (108 explicitly audited non-private declarations + 662-declaration exhaustive
+    (128 explicitly audited non-private declarations + 875-declaration exhaustive
     Lean.collectAxioms sweep; atlas cross-references QM-020, XGEOM-031, GR-057,
     ALG-058, NT-028, ALG-065, CM-011, NT-083). All formalized statements are
     classical; the contribution is a dependency-free formalization with Rust,
     Node.js and Python cross-checks, not new mathematics. (I) Integer octonions
     O(Z): the 8-square composition law, the three Moufang identities,
     non-associativity, and a sedenion zero divisor (e1+e10)(e3+e14)=0 with its
-    integer rescalings. (II) Over Z^7: cross product identities, a totally skew
-    3-form, two non-commuting derivations of O(Z), and an integer norm identity for
-    a cleared-denominator Nijenhuis expression with strict positivity on nonzero
-    complex-orthogonal pairs (its identification with the tensor of real S6 is not
-    formalized). (III) Albert algebra over integer octonions: commutativity, the
+    integer rescalings. (II) Over Z^7 and End_Z(O(Z)): cross product identities,
+    a totally skew 3-form phi, the full unimodular rank-14 Z-basis g2(Z) =
+    Der(O(Z)) with unique coordinate bijection, Lie bracket closure, and
+    universal phi-invariance, plus an integer norm identity for a
+    cleared-denominator Nijenhuis expression with strict positivity on nonzero
+    complex-orthogonal pairs (the smooth manifold S6 is not formalized). (III)
+    27D Albert algebra J_3(O(Z)): commutativity, the universal 27D Jordan
+    identity ((X o2 X) o2 Y) o2 X = (X o2 X) o2 (Y o2 X) for all X, Y, the
     Freudenthal adjoint identity, the cubic Cayley-Hamilton identity in cleared
-    form, and unnormalized rank-one elements P(u,v) with P#=0 and P o2 P = 2Tr(P)P;
-    the Jordan identity is checked for one pair. (IV) 2E8 lattice evenness, an
-    explicit 8-vector simple-root basis whose Gram matrix equals 4*e8Cartan
-    (det = 1), a sound/complete duplicate-free enumeration of all 240 minimal
-    vectors {x in 2E8 : normSq x = 8}, the 4,096-codeword Golay weight enumerator
-    (1, 759, 2576, 759, 1), arithmetic checks of 196,560 and 196,884 from the
-    kernel-computed octad count 759 (Leech lattice and Monster are not formalized),
-    and Ramanujan tau for n <= 20. (V) Fibonacci anyon F and R matrices over
-    Z[phi] -> Z[zeta_10]: F^2 = I, a direct 3x3 matrix Mac Lane pentagon equation
-    built from F, both hexagons, the braid relation, and infinite order of
-    s1*s2^-1. (VI) Markov triples: Vieta descent, Frobenius congruences mod 3 and
-    positive mod 4 classification, Fibonacci and Pell branches, a shared-maximum
-    divisibility relation, and the elementary inequality 0 < 9m^2-4 < 9m^2.
+    form, and rank-one elements P(u,v) with P#=0, P o2 P = 2Tr(P)P, and
+    universal Peirce primitivity 2(P o2 (P o2 X)) - (P o2 P) o2 X = 2Tr(P o2 X)P
+    (the smooth manifold OP^2 is not formalized). (IV) 2E8 lattice evenness,
+    explicit 8-vector simple-root basis spanning 2E8 uniquely over Z with Gram
+    matrix 4*e8Cartan (det = 1), sound/complete/Nodup enumeration of all 240
+    minimal vectors, Extended Binary Golay [24,12,8] parity/encoding equivalence
+    and 4,096-codeword weight enumerator (1, 759, 2576, 759, 1), the actual 24D
+    Conway Leech lattice sqrt(8)*Lambda_24 (additive/negation closure, evenness
+    mod 16, rootlessness >= 32, and complete 3-shape minimal-shell
+    classification into (+-4)^2 0^22, (+-2)^8 0^16, (+-3)^1 (+-1)^23 with
+    concrete witnesses; Monster and modular j-function are not formalized), and
+    Ramanujan tau(1..20) exact Euler-product equality and mod 691 congruences.
+    (V) Fibonacci anyon F and R matrices over Z[phi] -> Z[zeta_10]: F^2 = I,
+    direct 3x3 matrix Mac Lane pentagon built from F, both hexagons, the braid
+    relation, and infinite order of s1*s2^-1. (VI) Markov triples: Vieta
+    descent, Frobenius congruences mod 3 and positive mod 4 classification,
+    Fibonacci and Pell branches, a shared-maximum divisibility relation, and the
+    elementary inequality 0 < 9m^2-4 < 9m^2.
   authors:
     - name: "Alexander S. Donahue"
       orcid: "0009-0006-8168-9648"
@@ -64,7 +72,7 @@ classification:
     - "03B35"
 
 sources:
-  - title: "OCTONIONICA: A Zero-Mathlib Lean 4.35 Formalization of Classical Identities for Integer Octonions, S6, the Albert Algebra, E8/Golay, Ramanujan Tau, Fibonacci Anyons, and Markov Triples (v1.1.0)"
+  - title: "OCTONIONICA: A Zero-Mathlib Lean 4.35 Formalization of Classical Identities for Integer Octonions, g2/S6, the 27D Albert Algebra, 2E8/Golay/Leech, Ramanujan Tau, Fibonacci Anyons, and Markov Triples (v1.2.0)"
     authors:
       - "Alexander S. Donahue"
     id: "https://github.com/0thernes/octonionica"
@@ -87,22 +95,21 @@ related_formalizations:
 
 status:
   scope: >-
-    Zero-Mathlib Lean 4.35.0 formalization over the integers: 74 pillar theorems
+    Zero-Mathlib Lean 4.35.0 formalization over the integers: 94 pillar theorems
     plus Spec.int_sq_nonneg, 7 non-vacuity witnesses, 10 adversarial &
     perturbed-definition refutations, 8 Solution wrappers, and 8 Palomar
-    comparator targets (108 explicitly audited non-private declarations; 662
+    comparator targets (128 explicitly audited non-private declarations; 875
     total Octonionica.* declarations checked via exhaustive Lean.collectAxioms
-    sweep with 0 forbidden axioms). The six-kernel comparator run covers the 8
-    Palomar targets (including s6 positivity, 2E8 basis Gram + 240-root
-    enumeration, 3x3 F-matrix pentagon, full positive mod-4 Markov classification,
-    and 3 perturbed-definition refutations) and their dependency closure;
-    declarations outside that closure are checked by Lean and leanchecker. Not
-    formalized in Lean: the real octonions and the smooth manifold S6, the Leech
-    lattice and the Monster, the Hurwitz-Lagrange spectrum, the universal Albert
-    Jordan identity, the bounded numerical checks (Markov search to 10^15 and
-    Ramanujan tau to n = 120, in Rust/Python), the WebGL2/AudioWorklet synthesis,
-    the 20-seed Haar permutation illustrations, and the open conjectures (complex
-    structures on S6, Lehmer's conjecture, Markov uniqueness).
+    sweep with 0 forbidden axioms). Six independent kernels check both the 8
+    Palomar targets (lake comparator --paranoid) and every default-target
+    declaration (lake check --paranoid) inside bubblewrap on Ubuntu CI. Not
+    formalized in Lean: the real octonions, smooth manifold S6 and calibration,
+    the smooth manifold OP^2, the Monster group and modular j-function, the
+    Hurwitz-Lagrange spectrum, the bounded numerical checks (Markov search to
+    10^15 and Ramanujan tau to n = 120, in Rust/Python), the WebGL2/AudioWorklet
+    synthesis, the 20-seed Haar permutation illustrations, and the open
+    conjectures (complex structures on S6, Lehmer's conjecture, Markov
+    uniqueness).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:

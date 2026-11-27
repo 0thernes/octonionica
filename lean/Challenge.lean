@@ -44,7 +44,11 @@ def T2_G2AndS6Nijenhuis : Prop :=
     Vec7.dot p X = 0 → Vec7.dot p Y = 0 →
     Vec7.dot X Y = 0 → Vec7.dot (Vec7.cross p X) Y = 0 →
     0 < Vec7.normSq p → 0 < Vec7.normSq X → 0 < Vec7.normSq Y →
-    0 < Vec7.normSq (Vec7.s6Nijenhuis p X Y) ∧ Vec7.s6Nijenhuis p X Y ≠ Vec7.zero)
+    0 < Vec7.normSq (Vec7.s6Nijenhuis p X Y) ∧ Vec7.s6Nijenhuis p X Y ≠ Vec7.zero) ∧
+  (∀ L : LinOct, IsOctDeriv L ↔ (∃ c : Fin 14 → Int, L = g2LinComb c ∧ ∀ c', L = g2LinComb c' → c' = c)) ∧
+  (∀ A B : LinOct, IsOctDeriv A → IsOctDeriv B → IsOctDeriv (LinOct.bracket A B)) ∧
+  (∀ L : LinOct, IsOctDeriv L → ∀ u v w : Vec7,
+    Vec7.phi3 (L.apply7 u) v w + Vec7.phi3 u (L.apply7 v) w + Vec7.phi3 u v (L.apply7 w) = 0)
 
 def T3_AlbertJordan27D : Prop :=
   (∀ X Y : Albert, Albert.mul2 X Y = Albert.mul2 Y X) ∧
@@ -58,7 +62,14 @@ def T3_AlbertJordan27D : Prop :=
   (∀ u v : Oct,
     let P : Albert := ⟨1, Oct.normSq u, Oct.normSq v, Oct.mul (Oct.conj u) v, Oct.conj v, u⟩
     Albert.adjoint P = Albert.zero ∧ Albert.det P = 0 ∧
-    Albert.mul2 P P = Albert.smul (2 * Albert.trace P) P)
+    Albert.mul2 P P = Albert.smul (2 * Albert.trace P) P) ∧
+  (∀ X Y : Albert,
+    Albert.mul2 (Albert.mul2 (Albert.mul2 X X) Y) X =
+      Albert.mul2 (Albert.mul2 X X) (Albert.mul2 Y X)) ∧
+  (∀ u v : Oct, ∀ X : Albert,
+    let P : Albert := ⟨1, Oct.normSq u, Oct.normSq v, Oct.mul (Oct.conj u) v, Oct.conj v, u⟩
+    Albert.sub (Albert.smul 2 (Albert.mul2 P (Albert.mul2 P X))) (Albert.mul2 (Albert.mul2 P P) X) =
+      Albert.smul (2 * Albert.trace (Albert.mul2 P X)) P)
 
 def T4_E8GolayLeechRamanujan : Prop :=
   (∀ x : Oct, IsInTwoE8 x → Oct.normSq x % 8 = 0) ∧
@@ -66,6 +77,13 @@ def T4_E8GolayLeechRamanujan : Prop :=
    (∀ v ∈ twoE8Basis, IsInTwoE8 v ∧ Oct.normSq v = 8) ∧
    twoE8BasisGram = e8CartanScaled4 ∧
    matDetInt 8 e8Cartan = 1) ∧
+  (∀ x : Oct,
+    IsInTwoE8 x ↔
+      ∃ c0 c1 c2 c3 c4 c5 c6 c7 : Int,
+        x = twoE8Comb c0 c1 c2 c3 c4 c5 c6 c7 ∧
+        ∀ d0 d1 d2 d3 d4 d5 d6 d7 : Int,
+          x = twoE8Comb d0 d1 d2 d3 d4 d5 d6 d7 →
+          d0 = c0 ∧ d1 = c1 ∧ d2 = c2 ∧ d3 = c3 ∧ d4 = c4 ∧ d5 = c5 ∧ d6 = c6 ∧ d7 = c7) ∧
   (twoE8MinimalShell.length = 240 ∧
    twoE8MinimalShell.Nodup ∧
    (∀ x : Oct, x ∈ twoE8MinimalShell ↔ (IsInTwoE8 x ∧ Oct.normSq x = 8))) ∧
@@ -78,7 +96,14 @@ def T4_E8GolayLeechRamanujan : Prop :=
    ((List.range 20).all fun i =>
      let n := i + 1
      let tn := t.getD n 0
-     tn != 0 && (tn - sigmaPow 11 n) % 691 == 0) = true)
+     tn != 0 && (tn - sigmaPow 11 n) % 691 == 0) = true) ∧
+  (ramanujanTauSeries 21 = ramanujanEulerSeries 21) ∧
+  (∀ x y : Vec24, IsInLeech24 x → IsInLeech24 y → IsInLeech24 (vec24Add x y)) ∧
+  (∀ x : Vec24, IsInLeech24 x → IsInLeech24 (vec24Neg x)) ∧
+  (∀ x : Vec24, IsInLeech24 x → vec24NormSq x % 16 = 0) ∧
+  (∀ x : Vec24, IsInLeech24 x → (∃ j : Fin 24, x j ≠ 0) → 32 ≤ vec24NormSq x) ∧
+  (∀ x : Vec24, IsInLeech24 x → vec24NormSq x = 32 →
+    LeechShape42 x ∨ LeechShape28 x ∨ LeechShape31 x)
 
 def T5_FibonacciAnyonsUniversal : Prop :=
   (mat2MulCyc fibF fibF = mat2IdCyc) ∧

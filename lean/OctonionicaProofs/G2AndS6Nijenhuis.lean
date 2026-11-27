@@ -5,8 +5,8 @@ module
 public import OctonionicaProofs.Spec
 
 /-!
-# Pillar II — 7D Octonionic Cross Product, `G2` Calibrated 3-Form & Derivations,
-  and Exact Universal `S^6` Nijenhuis Non-Integrability Obstruction (`XGEOM-031`, `GR-057`)
+# Pillar II — 7D Octonionic Cross Product, Full 14D Lie Algebra `g_2 = Der(O(Z))`,
+  and Cleared-Denominator Integer `S^6` Nijenhuis Norm Identity (`XGEOM-031`, `GR-057`)
 -/
 
 namespace Octonionica.G2AndS6Nijenhuis
@@ -58,7 +58,8 @@ theorem cross7_violates_jacobi :
   decide
 
 /-- Two explicit derivations of `O(Z)` satisfying the Leibniz rule `D(xy) = D(x)y + xD(y)`
-    (full identification `g_2 = Der(O)` and `dim g_2 = 14` are not formalized here). -/
+    (see `g2_deriv_iff_unique_basis14_comb` below for the full 14-dimensional rank characterization
+    `Der(O(Z)) ≅ g_2(Z)` and `g2_deriv_preserves_phi3` for universal 3-form invariance). -/
 theorem g2_derivA_leibniz (x y : Oct) :
     g2DerivA (Oct.mul x y) = Oct.add (Oct.mul (g2DerivA x) y) (Oct.mul x (g2DerivA y)) := by
   cases x; cases y
@@ -188,11 +189,10 @@ theorem s6_nablaJ_normSq (p X Y : Vec7) :
   unfold Vec7.s6NablaJ
   rw [hexp (Vec7.cross X Y), hL, hphi]
 
-/-- **Universal Constant-Norm Nijenhuis Non-Integrability Theorem on `S^6` (`XGEOM-031`):**
-    For EVERY point `p ∈ Z^7` and EVERY tangent pair `X, Y ⊥ p`:
+/-- **Cleared-Denominator Integer `S^6` Nijenhuis Norm Identity (`XGEOM-031`):**
+    For every `p ∈ Z^7` and all `X, Y ∈ Z^7` with `⟨p, X⟩ = ⟨p, Y⟩ = 0`:
     `‖N_J(p; X, Y)‖² = 16 ‖p‖⁶ (‖X‖² ‖Y‖² - ⟨X, Y⟩²) - 16 ‖p‖⁴ ⟨J_p X, Y⟩²`.
-    Hence at every point of `S^6` and for every complex-orthogonal nonzero tangent pair (`⟨X,Y⟩ = ⟨J_p X,Y⟩ = 0`),
-    the canonical `G2`-invariant octonionic almost-complex structure is strictly non-integrable (`N_J ≠ 0`). -/
+    (Smooth `S^6` manifold identification and transfer to `R^7` lie outside Lean.) -/
 theorem s6_nijenhuis_universal_norm_obstruction (p X Y : Vec7)
     (hX : Vec7.dot p X = 0) (hY : Vec7.dot p Y = 0) :
     Vec7.normSq (Vec7.s6Nijenhuis p X Y) =
@@ -228,6 +228,485 @@ theorem s6_nijenhuis_nowhere_zero_on_complex_ortho (p X Y : Vec7)
   intro hz
   rw [hz] at hpos
   simp [Vec7.normSq, Vec7.dot, Vec7.zero] at hpos
+
+-- ============================================================================
+-- FULL 14-DIMENSIONAL EXCEPTIONAL LIE ALGEBRA g_2(Z) = Der(O(Z))
+-- ============================================================================
+
+/-- Extract the 14 free skew-symmetric coordinates of a linear map `L : O(Z) → O(Z)`. -/
+def g2Coords (L : LinOct) (k : Fin 14) : Int :=
+  match k.val with
+  | 0  => L.c2.e3
+  | 1  => L.c2.e5
+  | 2  => L.c2.e6
+  | 3  => L.c2.e7
+  | 4  => L.c3.e4
+  | 5  => L.c3.e5
+  | 6  => L.c3.e6
+  | 7  => L.c3.e7
+  | 8  => L.c4.e5
+  | 9  => L.c4.e6
+  | 10 => L.c4.e7
+  | 11 => L.c5.e6
+  | 12 => L.c5.e7
+  | _  => L.c6.e7
+
+private theorem linOct_apply_add (A B : LinOct) (x : Oct) :
+    (LinOct.add A B).apply x = Oct.add (A.apply x) (B.apply x) := by
+  cases A with | mk a0 a1 a2 a3 a4 a5 a6 a7 =>
+  cases B with | mk b0 b1 b2 b3 b4 b5 b6 b7 =>
+  cases a0; cases a1; cases a2; cases a3; cases a4; cases a5; cases a6; cases a7
+  cases b0; cases b1; cases b2; cases b3; cases b4; cases b5; cases b6; cases b7
+  cases x
+  simp only [LinOct.add, LinOct.apply, Oct.add, Oct.smul]
+  congr 1 <;> grind
+
+private theorem linOct_apply_sub (A B : LinOct) (x : Oct) :
+    (LinOct.sub A B).apply x = Oct.sub (A.apply x) (B.apply x) := by
+  cases A with | mk a0 a1 a2 a3 a4 a5 a6 a7 =>
+  cases B with | mk b0 b1 b2 b3 b4 b5 b6 b7 =>
+  cases a0; cases a1; cases a2; cases a3; cases a4; cases a5; cases a6; cases a7
+  cases b0; cases b1; cases b2; cases b3; cases b4; cases b5; cases b6; cases b7
+  cases x
+  simp only [LinOct.sub, LinOct.apply, Oct.sub, Oct.add, Oct.smul]
+  congr 1 <;> grind
+
+private theorem linOct_apply_smul (k : Int) (A : LinOct) (x : Oct) :
+    (LinOct.smul k A).apply x = Oct.smul k (A.apply x) := by
+  cases A with | mk a0 a1 a2 a3 a4 a5 a6 a7 =>
+  cases a0; cases a1; cases a2; cases a3; cases a4; cases a5; cases a6; cases a7
+  cases x
+  simp only [LinOct.smul, LinOct.apply, Oct.add, Oct.smul]
+  congr 1 <;> grind
+
+private theorem linOct_apply_oct_add (A : LinOct) (x y : Oct) :
+    A.apply (Oct.add x y) = Oct.add (A.apply x) (A.apply y) := by
+  cases A with | mk a0 a1 a2 a3 a4 a5 a6 a7 =>
+  cases a0; cases a1; cases a2; cases a3; cases a4; cases a5; cases a6; cases a7
+  cases x; cases y
+  simp only [LinOct.apply, Oct.add, Oct.smul]
+  congr 1 <;> grind
+
+private theorem linOct_apply_comp (A B : LinOct) (x : Oct) :
+    (LinOct.comp A B).apply x = A.apply (B.apply x) := by
+  have hadd := linOct_apply_oct_add A
+  have hsmul : ∀ (k : Int) (v : Oct), A.apply (Oct.smul k v) = Oct.smul k (A.apply v) := by
+    intro k v
+    cases A with | mk a0 a1 a2 a3 a4 a5 a6 a7 =>
+    cases a0; cases a1; cases a2; cases a3; cases a4; cases a5; cases a6; cases a7
+    cases v
+    simp only [LinOct.apply, Oct.add, Oct.smul]
+    congr 1 <;> grind
+  change (LinOct.comp A B).apply x =
+    A.apply (Oct.add (Oct.add (Oct.add (Oct.smul x.e0 B.c0) (Oct.smul x.e1 B.c1))
+                              (Oct.add (Oct.smul x.e2 B.c2) (Oct.smul x.e3 B.c3)))
+                     (Oct.add (Oct.add (Oct.smul x.e4 B.c4) (Oct.smul x.e5 B.c5))
+                              (Oct.add (Oct.smul x.e6 B.c6) (Oct.smul x.e7 B.c7))))
+  simp only [hadd, hsmul]
+  rfl
+
+private theorem isOctDeriv_add {A B : LinOct} (hA : IsOctDeriv A) (hB : IsOctDeriv B) :
+    IsOctDeriv (LinOct.add A B) := by
+  intro x y
+  rw [linOct_apply_add, linOct_apply_add, linOct_apply_add, hA x y, hB x y]
+  have hml : ∀ (p q r : Oct), Oct.mul (Oct.add p q) r = Oct.add (Oct.mul p r) (Oct.mul q r) := by
+    intro p q r; cases p; cases q; cases r; simp [Oct.mul, Oct.add]; grind
+  have hmr : ∀ (p q r : Oct), Oct.mul p (Oct.add q r) = Oct.add (Oct.mul p q) (Oct.mul p r) := by
+    intro p q r; cases p; cases q; cases r; simp [Oct.mul, Oct.add]; grind
+  rw [hml, hmr]
+  generalize Oct.mul (A.apply x) y = t1
+  generalize Oct.mul (B.apply x) y = t2
+  generalize Oct.mul x (A.apply y) = t3
+  generalize Oct.mul x (B.apply y) = t4
+  cases t1; cases t2; cases t3; cases t4; simp [Oct.add]; grind
+
+private theorem isOctDeriv_smul (k : Int) {A : LinOct} (hA : IsOctDeriv A) :
+    IsOctDeriv (LinOct.smul k A) := by
+  intro x y
+  rw [linOct_apply_smul, linOct_apply_smul, linOct_apply_smul, hA x y]
+  have hml : ∀ (p q : Oct), Oct.mul (Oct.smul k p) q = Oct.smul k (Oct.mul p q) := by
+    intro p q; cases p; cases q; simp [Oct.mul, Oct.smul]; grind
+  have hmr : ∀ (p q : Oct), Oct.mul p (Oct.smul k q) = Oct.smul k (Oct.mul p q) := by
+    intro p q; cases p; cases q; simp [Oct.mul, Oct.smul]; grind
+  have ha : ∀ (p q : Oct), Oct.smul k (Oct.add p q) = Oct.add (Oct.smul k p) (Oct.smul k q) := by
+    intro p q; cases p; cases q; simp [Oct.add, Oct.smul]; grind
+  rw [hml, hmr, ha]
+
+/-- **All 14 unimodular basis generators of `g_2(Z)` satisfy the universal octonion Leibniz rule.** -/
+theorem g2_basis14_leibniz (k : Fin 14) : IsOctDeriv (g2Basis k) := by
+  intro x y
+  rcases k with ⟨kv, hkv⟩
+  match kv, hkv with
+  | 0, _  => cases x; cases y; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 1, _  => cases x; cases y; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 2, _  => cases x; cases y; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 3, _  => cases x; cases y; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 4, _  => cases x; cases y; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 5, _  => cases x; cases y; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 6, _  => cases x; cases y; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 7, _  => cases x; cases y; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 8, _  => cases x; cases y; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 9, _  => cases x; cases y; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 10, _ => cases x; cases y; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 11, _ => cases x; cases y; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 12, _ => cases x; cases y; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 13, _ => cases x; cases y; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+
+private theorem g2Basis_0  : g2Basis ⟨0,  by decide⟩ = ⟨Oct.zero, ⟨0,0,0,0,0,0,1,0⟩, ⟨0,0,0,1,0,0,0,0⟩, ⟨0,0,-1,0,0,0,0,0⟩, Oct.zero, Oct.zero, ⟨0,-1,0,0,0,0,0,0⟩, Oct.zero⟩ := by decide
+private theorem g2Basis_1  : g2Basis ⟨1,  by decide⟩ = ⟨Oct.zero, ⟨0,0,0,0,0,0,0,-1⟩, ⟨0,0,0,0,0,1,0,0⟩, Oct.zero, Oct.zero, ⟨0,0,-1,0,0,0,0,0⟩, Oct.zero, ⟨0,1,0,0,0,0,0,0⟩⟩ := by decide
+private theorem g2Basis_2  : g2Basis ⟨2,  by decide⟩ = ⟨Oct.zero, ⟨0,0,0,-1,0,0,0,0⟩, ⟨0,0,0,0,0,0,1,0⟩, ⟨0,1,0,0,0,0,0,0⟩, Oct.zero, Oct.zero, ⟨0,0,-1,0,0,0,0,0⟩, Oct.zero⟩ := by decide
+private theorem g2Basis_3  : g2Basis ⟨3,  by decide⟩ = ⟨Oct.zero, ⟨0,0,0,0,0,1,0,0⟩, ⟨0,0,0,0,0,0,0,1⟩, Oct.zero, Oct.zero, ⟨0,-1,0,0,0,0,0,0⟩, Oct.zero, ⟨0,0,-1,0,0,0,0,0⟩⟩ := by decide
+private theorem g2Basis_4  : g2Basis ⟨4,  by decide⟩ = ⟨Oct.zero, ⟨0,0,0,0,0,-1,0,0⟩, Oct.zero, ⟨0,0,0,0,1,0,0,0⟩, ⟨0,0,0,-1,0,0,0,0⟩, ⟨0,1,0,0,0,0,0,0⟩, Oct.zero, Oct.zero⟩ := by decide
+private theorem g2Basis_5  : g2Basis ⟨5,  by decide⟩ = ⟨Oct.zero, ⟨0,0,0,0,1,0,0,0⟩, Oct.zero, ⟨0,0,0,0,0,1,0,0⟩, ⟨0,-1,0,0,0,0,0,0⟩, ⟨0,0,0,-1,0,0,0,0⟩, Oct.zero, Oct.zero⟩ := by decide
+private theorem g2Basis_6  : g2Basis ⟨6,  by decide⟩ = ⟨Oct.zero, ⟨0,0,1,0,0,0,0,0⟩, ⟨0,-1,0,0,0,0,0,0⟩, ⟨0,0,0,0,0,0,1,0⟩, Oct.zero, Oct.zero, ⟨0,0,0,-1,0,0,0,0⟩, Oct.zero⟩ := by decide
+private theorem g2Basis_7  : g2Basis ⟨7,  by decide⟩ = ⟨Oct.zero, Oct.zero, ⟨0,0,0,0,-1,0,0,0⟩, ⟨0,0,0,0,0,0,0,1⟩, ⟨0,0,1,0,0,0,0,0⟩, Oct.zero, Oct.zero, ⟨0,0,0,-1,0,0,0,0⟩⟩ := by decide
+private theorem g2Basis_8  : g2Basis ⟨8,  by decide⟩ = ⟨Oct.zero, ⟨0,0,0,-1,0,0,0,0⟩, Oct.zero, ⟨0,1,0,0,0,0,0,0⟩, ⟨0,0,0,0,0,1,0,0⟩, ⟨0,0,0,0,-1,0,0,0⟩, Oct.zero, Oct.zero⟩ := by decide
+private theorem g2Basis_9  : g2Basis ⟨9,  by decide⟩ = ⟨Oct.zero, ⟨0,0,0,0,0,0,0,1⟩, Oct.zero, Oct.zero, ⟨0,0,0,0,0,0,1,0⟩, Oct.zero, ⟨0,0,0,0,-1,0,0,0⟩, ⟨0,-1,0,0,0,0,0,0⟩⟩ := by decide
+private theorem g2Basis_10 : g2Basis ⟨10, by decide⟩ = ⟨Oct.zero, ⟨0,0,0,0,0,0,-1,0⟩, Oct.zero, Oct.zero, ⟨0,0,0,0,0,0,0,1⟩, Oct.zero, ⟨0,1,0,0,0,0,0,0⟩, ⟨0,0,0,0,-1,0,0,0⟩⟩ := by decide
+private theorem g2Basis_11 : g2Basis ⟨11, by decide⟩ = ⟨Oct.zero, Oct.zero, ⟨0,0,0,0,-1,0,0,0⟩, Oct.zero, ⟨0,0,1,0,0,0,0,0⟩, ⟨0,0,0,0,0,0,1,0⟩, ⟨0,0,0,0,0,-1,0,0⟩, Oct.zero⟩ := by decide
+private theorem g2Basis_12 : g2Basis ⟨12, by decide⟩ = ⟨Oct.zero, ⟨0,0,-1,0,0,0,0,0⟩, ⟨0,1,0,0,0,0,0,0⟩, Oct.zero, Oct.zero, ⟨0,0,0,0,0,0,0,1⟩, Oct.zero, ⟨0,0,0,0,0,-1,0,0⟩⟩ := by decide
+private theorem g2Basis_13 : g2Basis ⟨13, by decide⟩ = ⟨Oct.zero, ⟨0,0,0,0,1,0,0,0⟩, Oct.zero, Oct.zero, ⟨0,-1,0,0,0,0,0,0⟩, Oct.zero, ⟨0,0,0,0,0,0,0,1⟩, ⟨0,0,0,0,0,0,-1,0⟩⟩ := by decide
+
+private theorem g2LinComb_eq_explicit (c : Fin 14 → Int) :
+    let a0  := c ⟨0,  by decide⟩; let a1  := c ⟨1,  by decide⟩
+    let a2  := c ⟨2,  by decide⟩; let a3  := c ⟨3,  by decide⟩
+    let a4  := c ⟨4,  by decide⟩; let a5  := c ⟨5,  by decide⟩
+    let a6  := c ⟨6,  by decide⟩; let a7  := c ⟨7,  by decide⟩
+    let a8  := c ⟨8,  by decide⟩; let a9  := c ⟨9,  by decide⟩
+    let a10 := c ⟨10, by decide⟩; let a11 := c ⟨11, by decide⟩
+    let a12 := c ⟨12, by decide⟩; let a13 := c ⟨13, by decide⟩
+    g2LinComb c =
+      ⟨⟨0, 0, 0, 0, 0, 0, 0, 0⟩,
+       ⟨0, 0, a6 - a12, -a2 - a8, a5 + a13, a3 - a4, a0 - a10, -a1 + a9⟩,
+       ⟨0, -a6 + a12, 0, a0, -a7 - a11, a1, a2, a3⟩,
+       ⟨0, a2 + a8, -a0, 0, a4, a5, a6, a7⟩,
+       ⟨0, -a5 - a13, a7 + a11, -a4, 0, a8, a9, a10⟩,
+       ⟨0, -a3 + a4, -a1, -a5, -a8, 0, a11, a12⟩,
+       ⟨0, -a0 + a10, -a2, -a6, -a9, -a11, 0, a13⟩,
+       ⟨0, a1 - a9, -a3, -a7, -a10, -a12, -a13, 0⟩⟩ := by
+  dsimp only
+  unfold g2LinComb
+  rw [g2Basis_0, g2Basis_1, g2Basis_2, g2Basis_3, g2Basis_4, g2Basis_5, g2Basis_6,
+      g2Basis_7, g2Basis_8, g2Basis_9, g2Basis_10, g2Basis_11, g2Basis_12, g2Basis_13]
+  simp only [LinOct.add, LinOct.smul, Oct.add, Oct.smul, Oct.zero, LinOct.mk.injEq, Oct.mk.injEq]
+  refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩⟩
+
+/-- Coordinate recovery: reading the 14 free entries of `g2LinComb c` recovers `c` identically. -/
+theorem g2_coords_linComb (c : Fin 14 → Int) (k : Fin 14) :
+    g2Coords (g2LinComb c) k = c k := by
+  rw [g2LinComb_eq_explicit c]
+  rcases k with ⟨kv, hkv⟩
+  match kv, hkv with
+  | 0, _  => rfl
+  | 1, _  => rfl
+  | 2, _  => rfl
+  | 3, _  => rfl
+  | 4, _  => rfl
+  | 5, _  => rfl
+  | 6, _  => rfl
+  | 7, _  => rfl
+  | 8, _  => rfl
+  | 9, _  => rfl
+  | 10, _ => rfl
+  | 11, _ => rfl
+  | 12, _ => rfl
+  | 13, _ => rfl
+
+/-- **Exact Linear Independence of the 14 `g_2` Basis Generators:**
+    `∑ c_k D_k = 0 → ∀ k, c_k = 0`. -/
+theorem g2_basis14_linear_independent (c : Fin 14 → Int) (h : g2LinComb c = LinOct.zero) :
+    ∀ k : Fin 14, c k = 0 := by
+  intro k
+  have hk := congrArg (fun L => g2Coords L k) h
+  rw [g2_coords_linComb c k] at hk
+  rcases k with ⟨kv, hkv⟩
+  match kv, hkv with
+  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _
+  | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ =>
+    simpa [g2Coords, LinOct.zero, Oct.zero] using hk
+
+private theorem g2_deriv_cols_0_3 (L : LinOct) (hL : IsOctDeriv L) :
+    L.c0 = (g2LinComb (g2Coords L)).c0 ∧
+    L.c1 = (g2LinComb (g2Coords L)).c1 ∧
+    L.c2 = (g2LinComb (g2Coords L)).c2 ∧
+    L.c3 = (g2LinComb (g2Coords L)).c3 := by
+  rw [g2LinComb_eq_explicit (g2Coords L)]
+  have h00 := hL (Oct.basis 0) (Oct.basis 0)
+  have h11 := hL (Oct.basis 1) (Oct.basis 1)
+  have h22 := hL (Oct.basis 2) (Oct.basis 2)
+  have h33 := hL (Oct.basis 3) (Oct.basis 3)
+  have h44 := hL (Oct.basis 4) (Oct.basis 4)
+  have h55 := hL (Oct.basis 5) (Oct.basis 5)
+  have h66 := hL (Oct.basis 6) (Oct.basis 6)
+  have h77 := hL (Oct.basis 7) (Oct.basis 7)
+  have s12 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 2))
+  have s13 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 3))
+  have s14 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 4))
+  have s15 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 5))
+  have s16 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 6))
+  have s17 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 7))
+  have s23 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 3))
+  have s24 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 4))
+  have s25 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 5))
+  have s26 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 6))
+  have s27 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 7))
+  have s34 := congrArg Oct.e0 (hL (Oct.basis 3) (Oct.basis 4))
+  have s35 := congrArg Oct.e0 (hL (Oct.basis 3) (Oct.basis 5))
+  have s36 := congrArg Oct.e0 (hL (Oct.basis 3) (Oct.basis 6))
+  have s37 := congrArg Oct.e0 (hL (Oct.basis 3) (Oct.basis 7))
+  have s45 := congrArg Oct.e0 (hL (Oct.basis 4) (Oct.basis 5))
+  have s46 := congrArg Oct.e0 (hL (Oct.basis 4) (Oct.basis 6))
+  have s47 := congrArg Oct.e0 (hL (Oct.basis 4) (Oct.basis 7))
+  have s56 := congrArg Oct.e0 (hL (Oct.basis 5) (Oct.basis 6))
+  have s57 := congrArg Oct.e0 (hL (Oct.basis 5) (Oct.basis 7))
+  have s67 := congrArg Oct.e0 (hL (Oct.basis 6) (Oct.basis 7))
+  have f15 := congrArg Oct.e3 (hL (Oct.basis 1) (Oct.basis 2))
+  have f13 := congrArg Oct.e5 (hL (Oct.basis 1) (Oct.basis 2))
+  have f17 := congrArg Oct.e6 (hL (Oct.basis 1) (Oct.basis 2))
+  have f16 := congrArg Oct.e7 (hL (Oct.basis 1) (Oct.basis 2))
+  have f12 := congrArg Oct.e2 (hL (Oct.basis 5) (Oct.basis 6))
+  have f14 := congrArg Oct.e4 (hL (Oct.basis 5) (Oct.basis 6))
+  have f24 := congrArg Oct.e6 (hL (Oct.basis 2) (Oct.basis 3))
+  clear hL
+  cases L with | mk c0 c1 c2 c3 c4 c5 c6 c7 =>
+  cases c0; cases c1; cases c2; cases c3; cases c4; cases c5; cases c6; cases c7
+  simp only [LinOct.apply, Oct.basis, Oct.mul, Oct.add, Oct.smul,
+             Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero, Oct.mk.injEq] at h00 h11 h22 h33 h44 h55 h66 h77
+  simp only [LinOct.apply, Oct.basis, Oct.mul, Oct.add, Oct.smul,
+             Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero] at s12 s13 s14 s15 s16 s17 s23 s24 s25 s26 s27
+  simp only [LinOct.apply, Oct.basis, Oct.mul, Oct.add, Oct.smul,
+             Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero] at s34 s35 s36 s37 s45 s46 s47 s56 s57 s67
+  simp only [LinOct.apply, Oct.basis, Oct.mul, Oct.add, Oct.smul,
+             Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero] at f15 f13 f17 f16 f12 f14 f24
+  rcases h00 with ⟨z00, z01, z02, z03, z04, z05, z06, z07⟩
+  rcases h11 with ⟨d11, d10, _, _, _, _, _, _⟩
+  rcases h22 with ⟨d22, _, d20, _, _, _, _, _⟩
+  rcases h33 with ⟨d33, _, _, d30, _, _, _, _⟩
+  rcases h44 with ⟨d44, _, _, _, d40, _, _, _⟩
+  rcases h55 with ⟨d55, _, _, _, _, d50, _, _⟩
+  rcases h66 with ⟨d66, _, _, _, _, _, d60, _⟩
+  rcases h77 with ⟨d77, _, _, _, _, _, _, d70⟩
+  simp only [g2Coords, Oct.mk.injEq]
+  refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
+          ⟨by omega, by omega, by omega, trivial,  by omega, trivial,  trivial,  trivial⟩,
+          ⟨by omega, by omega, by omega, by omega, trivial,  trivial,  trivial,  trivial⟩⟩
+
+private theorem g2_deriv_cols_4_7 (L : LinOct) (hL : IsOctDeriv L) :
+    L.c4 = (g2LinComb (g2Coords L)).c4 ∧
+    L.c5 = (g2LinComb (g2Coords L)).c5 ∧
+    L.c6 = (g2LinComb (g2Coords L)).c6 ∧
+    L.c7 = (g2LinComb (g2Coords L)).c7 := by
+  rw [g2LinComb_eq_explicit (g2Coords L)]
+  have h00 := hL (Oct.basis 0) (Oct.basis 0)
+  have h11 := hL (Oct.basis 1) (Oct.basis 1)
+  have h22 := hL (Oct.basis 2) (Oct.basis 2)
+  have h33 := hL (Oct.basis 3) (Oct.basis 3)
+  have h44 := hL (Oct.basis 4) (Oct.basis 4)
+  have h55 := hL (Oct.basis 5) (Oct.basis 5)
+  have h66 := hL (Oct.basis 6) (Oct.basis 6)
+  have h77 := hL (Oct.basis 7) (Oct.basis 7)
+  have s12 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 2))
+  have s13 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 3))
+  have s14 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 4))
+  have s15 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 5))
+  have s16 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 6))
+  have s17 := congrArg Oct.e0 (hL (Oct.basis 1) (Oct.basis 7))
+  have s23 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 3))
+  have s24 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 4))
+  have s25 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 5))
+  have s26 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 6))
+  have s27 := congrArg Oct.e0 (hL (Oct.basis 2) (Oct.basis 7))
+  have s34 := congrArg Oct.e0 (hL (Oct.basis 3) (Oct.basis 4))
+  have s35 := congrArg Oct.e0 (hL (Oct.basis 3) (Oct.basis 5))
+  have s36 := congrArg Oct.e0 (hL (Oct.basis 3) (Oct.basis 6))
+  have s37 := congrArg Oct.e0 (hL (Oct.basis 3) (Oct.basis 7))
+  have s45 := congrArg Oct.e0 (hL (Oct.basis 4) (Oct.basis 5))
+  have s46 := congrArg Oct.e0 (hL (Oct.basis 4) (Oct.basis 6))
+  have s47 := congrArg Oct.e0 (hL (Oct.basis 4) (Oct.basis 7))
+  have s56 := congrArg Oct.e0 (hL (Oct.basis 5) (Oct.basis 6))
+  have s57 := congrArg Oct.e0 (hL (Oct.basis 5) (Oct.basis 7))
+  have s67 := congrArg Oct.e0 (hL (Oct.basis 6) (Oct.basis 7))
+  have f15 := congrArg Oct.e3 (hL (Oct.basis 1) (Oct.basis 2))
+  have f13 := congrArg Oct.e5 (hL (Oct.basis 1) (Oct.basis 2))
+  have f17 := congrArg Oct.e6 (hL (Oct.basis 1) (Oct.basis 2))
+  have f16 := congrArg Oct.e7 (hL (Oct.basis 1) (Oct.basis 2))
+  have f12 := congrArg Oct.e2 (hL (Oct.basis 5) (Oct.basis 6))
+  have f14 := congrArg Oct.e4 (hL (Oct.basis 5) (Oct.basis 6))
+  have f24 := congrArg Oct.e6 (hL (Oct.basis 2) (Oct.basis 3))
+  clear hL
+  cases L with | mk c0 c1 c2 c3 c4 c5 c6 c7 =>
+  cases c0; cases c1; cases c2; cases c3; cases c4; cases c5; cases c6; cases c7
+  simp only [LinOct.apply, Oct.basis, Oct.mul, Oct.add, Oct.smul,
+             Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero, Oct.mk.injEq] at h00 h11 h22 h33 h44 h55 h66 h77
+  simp only [LinOct.apply, Oct.basis, Oct.mul, Oct.add, Oct.smul,
+             Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero] at s12 s13 s14 s15 s16 s17 s23 s24 s25 s26 s27
+  simp only [LinOct.apply, Oct.basis, Oct.mul, Oct.add, Oct.smul,
+             Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero] at s34 s35 s36 s37 s45 s46 s47 s56 s57 s67
+  simp only [LinOct.apply, Oct.basis, Oct.mul, Oct.add, Oct.smul,
+             Int.zero_mul, Int.mul_zero, Int.one_mul, Int.mul_one, Int.zero_add, Int.add_zero] at f15 f13 f17 f16 f12 f14 f24
+  rcases h00 with ⟨z00, z01, z02, z03, z04, z05, z06, z07⟩
+  rcases h11 with ⟨d11, d10, _, _, _, _, _, _⟩
+  rcases h22 with ⟨d22, _, d20, _, _, _, _, _⟩
+  rcases h33 with ⟨d33, _, _, d30, _, _, _, _⟩
+  rcases h44 with ⟨d44, _, _, _, d40, _, _, _⟩
+  rcases h55 with ⟨d55, _, _, _, _, d50, _, _⟩
+  rcases h66 with ⟨d66, _, _, _, _, _, d60, _⟩
+  rcases h77 with ⟨d77, _, _, _, _, _, _, d70⟩
+  simp only [g2Coords, Oct.mk.injEq]
+  refine ⟨⟨by omega, by omega, by omega, by omega, by omega, trivial,  trivial,  trivial⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, trivial,  trivial⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, trivial⟩,
+          ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩⟩
+
+/-- **Full Rank-14 Characterization of `g_2(Z) = Der(O(Z))`:**
+    A `Z`-linear endomorphism `L : O(Z) → O(Z)` is an octonion derivation IF AND ONLY IF
+    there exists a UNIQUE 14-tuple `c : Fin 14 → Int` such that `L = g2LinComb c`! -/
+theorem g2_deriv_iff_unique_basis14_comb (L : LinOct) :
+    IsOctDeriv L ↔ (∃ c : Fin 14 → Int, L = g2LinComb c ∧ ∀ c', L = g2LinComb c' → c' = c) := by
+  constructor
+  · intro hL
+    refine ⟨g2Coords L, ?_, ?_⟩
+    · have h1 := g2_deriv_cols_0_3 L hL
+      have h2 := g2_deriv_cols_4_7 L hL
+      generalize g2LinComb (g2Coords L) = R at h1 h2 ⊢
+      cases L; cases R
+      rcases h1 with ⟨rfl, rfl, rfl, rfl⟩
+      rcases h2 with ⟨rfl, rfl, rfl, rfl⟩
+      rfl
+    · intro c' hc'
+      funext k
+      have hk := congrArg (fun M => g2Coords M k) hc'
+      rw [g2_coords_linComb c' k] at hk
+      exact hk.symm
+  · rintro ⟨c, rfl, _⟩
+    unfold g2LinComb
+    exact isOctDeriv_add
+      (isOctDeriv_add
+        (isOctDeriv_add (isOctDeriv_add (isOctDeriv_smul _ (g2_basis14_leibniz _))
+                                        (isOctDeriv_smul _ (g2_basis14_leibniz _)))
+                        (isOctDeriv_add (isOctDeriv_smul _ (g2_basis14_leibniz _))
+                                        (isOctDeriv_smul _ (g2_basis14_leibniz _))))
+        (isOctDeriv_add (isOctDeriv_add (isOctDeriv_smul _ (g2_basis14_leibniz _))
+                                        (isOctDeriv_smul _ (g2_basis14_leibniz _)))
+                        (isOctDeriv_smul _ (g2_basis14_leibniz _))))
+      (isOctDeriv_add
+        (isOctDeriv_add (isOctDeriv_add (isOctDeriv_smul _ (g2_basis14_leibniz _))
+                                        (isOctDeriv_smul _ (g2_basis14_leibniz _)))
+                        (isOctDeriv_add (isOctDeriv_smul _ (g2_basis14_leibniz _))
+                                        (isOctDeriv_smul _ (g2_basis14_leibniz _))))
+        (isOctDeriv_add (isOctDeriv_add (isOctDeriv_smul _ (g2_basis14_leibniz _))
+                                        (isOctDeriv_smul _ (g2_basis14_leibniz _)))
+                        (isOctDeriv_smul _ (g2_basis14_leibniz _))))
+
+/-- **Lie Algebra Closure of `g_2(Z) = Der(O(Z))`:**
+    The commutator `[A, B] = A ∘ B - B ∘ A` of any two octonion derivations is again a derivation. -/
+theorem g2_deriv_bracket_closed (A B : LinOct) (hA : IsOctDeriv A) (hB : IsOctDeriv B) :
+    IsOctDeriv (LinOct.bracket A B) := by
+  intro x y
+  unfold LinOct.bracket
+  rw [linOct_apply_sub, linOct_apply_sub, linOct_apply_sub,
+      linOct_apply_comp, linOct_apply_comp, linOct_apply_comp,
+      linOct_apply_comp, linOct_apply_comp, linOct_apply_comp]
+  rw [hB x y, linOct_apply_oct_add A, hA (B.apply x) y, hA x (B.apply y)]
+  rw [hA x y, linOct_apply_oct_add B, hB (A.apply x) y, hB x (A.apply y)]
+  have hml : ∀ (p q r : Oct), Oct.mul (Oct.sub p q) r = Oct.sub (Oct.mul p r) (Oct.mul q r) := by
+    intro p q r; cases p; cases q; cases r; simp [Oct.mul, Oct.sub]; grind
+  have hmr : ∀ (p q r : Oct), Oct.mul p (Oct.sub q r) = Oct.sub (Oct.mul p q) (Oct.mul p r) := by
+    intro p q r; cases p; cases q; cases r; simp [Oct.mul, Oct.sub]; grind
+  rw [hml, hmr]
+  generalize Oct.mul (A.apply (B.apply x)) y = t1
+  generalize Oct.mul (B.apply x) (A.apply y) = t2
+  generalize Oct.mul (A.apply x) (B.apply y) = t3
+  generalize Oct.mul x (A.apply (B.apply y)) = t4
+  generalize Oct.mul (B.apply (A.apply x)) y = t5
+  generalize Oct.mul x (B.apply (A.apply y)) = t6
+  cases t1; cases t2; cases t3; cases t4; cases t5; cases t6
+  simp [Oct.add, Oct.sub]; grind
+
+private theorem g2_basis14_preserves_phi3 (k : Fin 14) (u v w : Vec7) :
+    Vec7.phi3 ((g2Basis k).apply7 u) v w +
+    Vec7.phi3 u ((g2Basis k).apply7 v) w +
+    Vec7.phi3 u v ((g2Basis k).apply7 w) = 0 := by
+  rcases k with ⟨kv, hkv⟩
+  match kv, hkv with
+  | 0, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 1, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 2, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 3, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 4, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 5, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 6, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 7, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 8, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 9, _  => cases u; cases v; cases w; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 10, _ => cases u; cases v; cases w; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 11, _ => cases u; cases v; cases w; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 12, _ => cases u; cases v; cases w; simp [g2Basis, LinOct.sub, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.sub, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+  | 13, _ => cases u; cases v; cases w; simp [g2Basis, LinOct.add, LinOct.skewPair, LinOct.apply7, LinOct.apply, Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.toOct, Vec7.ofOct, Oct.basis, Oct.add, Oct.neg, Oct.smul, Oct.zero, Oct.mul]; grind
+
+/-- **Universal `g_2`-Invariance of the 3-Form `φ`:**
+    Every octonion derivation `L ∈ Der(O(Z))` infinitesimally preserves the 3-form `φ(u, v, w) = ⟨u ×_7 v, w⟩`:
+    `φ(L u, v, w) + φ(u, L v, w) + φ(u, v, L w) = 0` for all `u, v, w ∈ Z^7`. -/
+theorem g2_deriv_preserves_phi3 (L : LinOct) (hL : IsOctDeriv L) (u v w : Vec7) :
+    Vec7.phi3 (L.apply7 u) v w + Vec7.phi3 u (L.apply7 v) w + Vec7.phi3 u v (L.apply7 w) = 0 := by
+  have hphi_add : ∀ (A B : LinOct),
+      (Vec7.phi3 (A.apply7 u) v w + Vec7.phi3 u (A.apply7 v) w + Vec7.phi3 u v (A.apply7 w) = 0) →
+      (Vec7.phi3 (B.apply7 u) v w + Vec7.phi3 u (B.apply7 v) w + Vec7.phi3 u v (B.apply7 w) = 0) →
+      (Vec7.phi3 ((LinOct.add A B).apply7 u) v w +
+       Vec7.phi3 u ((LinOct.add A B).apply7 v) w +
+       Vec7.phi3 u v ((LinOct.add A B).apply7 w) = 0) := by
+    intro A B hA hB
+    have h1 : ∀ t, (LinOct.add A B).apply7 t = Vec7.add (A.apply7 t) (B.apply7 t) := by
+      intro t; simp only [LinOct.apply7, linOct_apply_add]; generalize A.apply (Vec7.toOct t) = p; generalize B.apply (Vec7.toOct t) = q; cases p; cases q; rfl
+    have hp1 : ∀ a b, Vec7.phi3 (Vec7.add a b) v w = Vec7.phi3 a v w + Vec7.phi3 b v w := by
+      intro a b; cases a; cases b; cases v; cases w; simp [Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.add, Vec7.toOct, Vec7.ofOct, Oct.mul]; grind
+    have hp2 : ∀ a b, Vec7.phi3 u (Vec7.add a b) w = Vec7.phi3 u a w + Vec7.phi3 u b w := by
+      intro a b; cases a; cases b; cases u; cases w; simp [Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.add, Vec7.toOct, Vec7.ofOct, Oct.mul]; grind
+    have hp3 : ∀ a b, Vec7.phi3 u v (Vec7.add a b) = Vec7.phi3 u v a + Vec7.phi3 u v b := by
+      intro a b; cases a; cases b; cases u; cases v; simp [Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.add, Vec7.toOct, Vec7.ofOct, Oct.mul]; grind
+    rw [h1 u, h1 v, h1 w, hp1, hp2, hp3]; omega
+  have hphi_smul : ∀ (c : Int) (A : LinOct),
+      (Vec7.phi3 (A.apply7 u) v w + Vec7.phi3 u (A.apply7 v) w + Vec7.phi3 u v (A.apply7 w) = 0) →
+      (Vec7.phi3 ((LinOct.smul c A).apply7 u) v w +
+       Vec7.phi3 u ((LinOct.smul c A).apply7 v) w +
+       Vec7.phi3 u v ((LinOct.smul c A).apply7 w) = 0) := by
+    intro c A hA
+    have h1 : ∀ t, (LinOct.smul c A).apply7 t = Vec7.smul c (A.apply7 t) := by
+      intro t; simp only [LinOct.apply7, linOct_apply_smul]; generalize A.apply (Vec7.toOct t) = p; cases p; rfl
+    have hp1 : ∀ a, Vec7.phi3 (Vec7.smul c a) v w = c * Vec7.phi3 a v w := by
+      intro a; cases a; cases v; cases w; simp [Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.smul, Vec7.toOct, Vec7.ofOct, Oct.mul]; grind
+    have hp2 : ∀ a, Vec7.phi3 u (Vec7.smul c a) w = c * Vec7.phi3 u a w := by
+      intro a; cases a; cases u; cases w; simp [Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.smul, Vec7.toOct, Vec7.ofOct, Oct.mul]; grind
+    have hp3 : ∀ a, Vec7.phi3 u v (Vec7.smul c a) = c * Vec7.phi3 u v a := by
+      intro a; cases a; cases u; cases v; simp [Vec7.phi3, Vec7.dot, Vec7.cross, Vec7.smul, Vec7.toOct, Vec7.ofOct, Oct.mul]; grind
+    rw [h1 u, h1 v, h1 w, hp1, hp2, hp3]; grind
+  rcases (g2_deriv_iff_unique_basis14_comb L).mp hL with ⟨c, rfl, _⟩
+  unfold g2LinComb
+  exact hphi_add _ _
+    (hphi_add _ _
+      (hphi_add _ _ (hphi_add _ _ (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))
+                                  (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w)))
+                    (hphi_add _ _ (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))
+                                  (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))))
+      (hphi_add _ _ (hphi_add _ _ (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))
+                                  (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w)))
+                    (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))))
+    (hphi_add _ _
+      (hphi_add _ _ (hphi_add _ _ (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))
+                                  (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w)))
+                    (hphi_add _ _ (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))
+                                  (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))))
+      (hphi_add _ _ (hphi_add _ _ (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))
+                                  (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w)))
+                    (hphi_smul _ _ (g2_basis14_preserves_phi3 _ u v w))))
 
 end
 

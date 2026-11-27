@@ -1,5 +1,19 @@
 # Errata, Statement-Audit Resolutions, and Withdrawal Policy (`ERRATA.md`)
 
+## `v1.2.0` Major Lean Formalization & Round-3 Hardening Closures (`2026-11-27`)
+
+Release **`v1.2.0`** closed four of the deepest previously unformalized classical theorems directly in zero-Mathlib Lean 4.35.0 (all wired into Palomar targets `T2`/`T3`/`T4`, expanding `VerifyAxioms.lean` to **128 explicit `#print axioms`** + **875-declaration exhaustive `Lean.collectAxioms` sweep** with `0` forbidden axioms, plus full-project `lake check --paranoid` in CI) and resolved all 13 Round-3 audit findings (`R3-01`–`R3-13`, full log in `docs/reviews/2026-11-26-hardening-cycles.md`):
+
+| Previously Scoped / Audit Item | `v1.2.0` Resolution | Status |
+|---|---|---|
+| `g2 = Der(O)` & `dim g2 = 14` unformalized (`v1.0.0`/`v1.1.0`) | Proved full unimodular rank-14 $\mathbb{Z}$-basis characterization `g2_deriv_iff_unique_basis14_comb`, linear independence `g2_basis14_linear_independent`, universal Lie bracket closure `g2_deriv_bracket_closed`, and universal infinitesimal $\varphi$-invariance `g2_deriv_preserves_phi3` (wired into `T2`) | **CLOSED IN LEAN** |
+| Universal 27D Albert Jordan identity & Peirce primitivity unformalized (`v1.0.0`/`v1.1.0`) | Proved universal 27D Jordan identity `albert_universal_jordan_identity` for all `X, Y : Albert` and universal Peirce primitivity `albert_op2_peirce_primitivity` for all rank-1 elements `P(u, v)` and all `X : Albert` (wired into `T3`) | **CLOSED IN LEAN** |
+| `twoE8Basis` lacked spanning/uniqueness bijection; Ramanujan $\tau$ lacked Euler-product equality (`v1.1.0`) | Proved exact $\mathbb{Z}$-basis bijection `two_e8_basis_spans_uniquely` and exact equality `ramanujan_tau_eq_euler_product_20` between `(E_4^3 - E_6^2)/1728` and `q * ∏(1 - q^m)^24` through $q^{20}$ (wired into `T4`) | **CLOSED IN LEAN** |
+| Actual 24D Conway Leech lattice $\sqrt{8}\,\Lambda_{24}$ unformalized (`v1.0.0`/`v1.1.0`) | Formalized `IsInLeech24` via Golay parity-check equivalence and proved additive closure (`leech24_closed_add`), negation closure (`leech24_closed_neg`), evenness mod 16 (`leech24_even_norm_mod16`), rootlessness `≥ 32` (`leech24_no_roots`), complete 3-shape minimal-shell classification (`leech24_minimal_shell_three_shapes`), and concrete witnesses (`leech24_minimal_witnesses`; Monster & $j$-function remain explicitly unformalized) | **CLOSED IN LEAN (Leech $\sqrt{8}\,\Lambda_{24}$)** |
+| `R3-01`..`R3-13` (bootstrap `B=4000` vs prose `5000`, silent X.509 downgrade, CSP `'unsafe-inline'`, symlink escape, 4th negative custom-axiom attack, missing `DEVIATIONS.md` & `literature-search.md`, hardcoded blueprint SVG counts) | Fixed across `stats_eval.mjs` (`octonionica-stats-v3`, `B=5000`, `preregistration_sha256`, power analysis), `stamp_timestamps.py` (hard X.509 `AssertionError`), `server.mjs` + `test/server.mjs` (strict `style-src 'self'` + `realpathSync` jail 8/8), `build_pages.mjs` (external `blueprint.css` + dynamic counts), `test_negative_kernel.py` (4/4 incl. custom axiom), `docs/DEVIATIONS.md`, `docs/literature-search.md`, and `ci.yml` (`lake check --paranoid` + pinned deps) | **FIXED** |
+
+---
+
 ## `v1.1.0` Resolutions of the 2026-11-26 Statement Audit (`2026-11-26`)
 
 Release **`v1.1.0`** resolves every preprint, bibliography, docstring, and formal-code finding from the 2026-11-26 independent statement audit (preserved verbatim below for full historical traceability), plus 19 additional Round-2 methodological, schema, cryptographic, and accessibility findings (`docs/reviews/2026-11-26-hardening-cycles.md`):

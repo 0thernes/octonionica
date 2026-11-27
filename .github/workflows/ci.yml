@@ -41,12 +41,13 @@ jobs:
           lake env leanchecker --fresh OctonionicaProofs
           lake env leanchecker --fresh PalomarSolution
           lake env leanchecker-paranoid --fresh PalomarSolution
-      - name: Run 6-Kernel Palomar Comparator (--paranoid)
+      - name: Run 6-Kernel Palomar Comparator & Full-Project Check (--paranoid)
         working-directory: lean
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           lake comparator --config comparator.json --paranoid
-      - name: Live negative kernel tamper-rejection tests (false claim, sorry, native_decide)
+          lake check --paranoid
+      - name: Live negative kernel tamper-rejection tests (false claim, sorry, native_decide, custom axiom)
         run: python3 scripts/test_negative_kernel.py
       - name: Guard verbatim README axiom block
         run: python3 scripts/check_readme_axioms.py
@@ -132,7 +133,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Install Tectonic & matplotlib
+      - name: Install Tectonic
         run: |
           python3 -m pip install --upgrade pip
           python3 -m pip install -r requirements.lock.txt
@@ -167,7 +168,7 @@ jobs:
           python-version: "3.13"
       - name: Validate repo.yaml Draft 2020-12 JSON Schema & Build Standard audit
         run: |
-          python3 -m pip install pyyaml jsonschema
+          python3 -m pip install pyyaml==6.0.2 jsonschema==4.23.0
           python3 scripts/check_repo_integrity.py
           bash scripts/audit-repo.sh --json audit.json --markdown "$GITHUB_STEP_SUMMARY" || true
       - name: gitleaks (secrets in full history)

@@ -1,17 +1,17 @@
 cff-version: 1.2.0
-title: "OCTONIONICA: A Zero-Mathlib Lean 4.35 Formalization of Classical Identities for Integer Octonions, S6, the Albert Algebra, E8/Golay, Ramanujan Tau, Fibonacci Anyons and Markov Triples"
-abstract: "Zero-Mathlib Lean 4.35 formalization over the integers of classical identities (108 explicitly audited theorems + 662-declaration exhaustive axiom sweep): the integer octonion composition law and Moufang identities, a sedenion zero divisor and its integer rescalings, 7-dimensional cross-product identities and a cleared-denominator Nijenhuis norm identity for S6, Albert-algebra identities, evenness of 2E8 with an explicit simple-root basis (Gram = 4*e8Cartan, det = 1) and sound/complete duplicate-free enumeration of all 240 minimal vectors, the 4,096-codeword Golay weight enumerator, Ramanujan tau congruences for n <= 20, Fibonacci anyon F/R coherence (including a direct 3x3 matrix Mac Lane pentagon built from F) and infinite order of a braid word, and Markov-equation descent and Frobenius congruences. The Leech/Moonshine numbers and the 'Hurwitz barrier' item are plain arithmetic or an elementary inequality. No new mathematics is claimed; Lehmer's conjecture, Markov uniqueness and complex structures on S6 remain open."
+title: "OCTONIONICA: A Zero-Mathlib Lean 4.35 Formalization of Classical Identities for Integer Octonions, g2/S6, the 27D Albert Algebra, 2E8/Golay/Leech, Ramanujan Tau, Fibonacci Anyons and Markov Triples"
+abstract: "Zero-Mathlib Lean 4.35.0 formalization over the integers of classical identities (128 explicitly audited non-private declarations + 875-declaration exhaustive Lean.collectAxioms sweep, checked across 6 independent kernels via lake comparator --paranoid and lake check --paranoid): the integer octonion composition law and all three Moufang identities, a sedenion zero divisor and its integer rescalings, the full rank-14 unimodular Z-basis g2(Z) = Der(O(Z)) with Lie bracket closure and universal 3-form phi invariance plus a cleared-denominator Nijenhuis norm identity for S6, the universal 27D Albert Jordan identity and universal Peirce primitivity of rank-1 idempotents P(u,v) alongside Freudenthal adjoint and cubic Cayley-Hamilton, true Z-basis spanning/uniqueness and 240-vector minimal-shell enumeration for 2E8, Extended Binary Golay [24,12,8] parity/encoding equivalence and 4,096-codeword weight enumerator, the actual 24D Conway Leech lattice sqrt(8)*Lambda_24 (additive/negation closure, evenness mod 16, rootlessness >= 32, and complete 3-shape minimal-shell classification), exact Ramanujan tau(1..20) Euler-product identity and mod 691 congruences, Fibonacci anyon F/R coherence (including a direct 3x3 matrix Mac Lane pentagon) and infinite order of a braid word, and Markov-equation descent and Frobenius congruences. No new mathematics is claimed; smooth S6 complex structures, the Monster group, Lehmer's conjecture, and Markov uniqueness remain unformalized/open."
 message: "If you use these formal proofs, differential oracles, or preprint, please cite this work."
 type: software
-version: "1.1.0"
-date-released: "2026-11-26"
+version: "1.2.0"
+date-released: "2026-11-27"
 license: Apache-2.0
 repository-code: "https://github.com/0thernes/octonionica"
 url: "https://0thernes.github.io/octonionica/"
 identifiers:
   - type: swh
-    value: "swh:1:snp:266d5a76ea960d33a48f78bd4550629e488fc9a8"
-    description: "Software Heritage persistent archive snapshot (v1.0.0 baseline; refreshed on v1.1.0 release)"
+    value: "swh:1:snp:63447769d9005106cafb2e8d0a29eb7c404bb793"
+    description: "Software Heritage persistent archive snapshot (v1.1.0 baseline; refreshed on v1.2.0 release)"
 authors:
   - family-names: "Donahue"
     given-names: "Alexander Stephen"
@@ -24,6 +24,7 @@ keywords:
   - s6-nijenhuis
   - albert-jordan-algebra
   - e8-lattice
+  - leech-lattice
   - golay-code
   - ramanujan-tau
   - fibonacci-anyons

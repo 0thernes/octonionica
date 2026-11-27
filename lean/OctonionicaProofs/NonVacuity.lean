@@ -13,9 +13,10 @@ public import OctonionicaProofs.MarkovTree
 /-!
 # Concrete Non-Vacuity Witnesses Across All Six Pillars of OCTONIONICA
 
-Verifies that every universal hypothesis class (`IsInTwoE8`, `S^6` complex-orthogonal tangent pairs,
-`OP^2` rank-1 idempotents, Fibonacci braiding `W^k`, and Markov triples) is strictly inhabited by
-nontrivial concrete integer/algebraic witnesses.
+Verifies that every universal hypothesis class (`IsInTwoE8`, `IsOctDeriv`, `S^6` pointwise
+orthogonal tangent pairs, `J_3(O(Z))` rank-1 idempotents, `IsInLeech24` minimal vectors,
+Fibonacci braiding `W^k`, and Markov triples) is strictly inhabited by nontrivial concrete
+integer/algebraic witnesses.
 -/
 
 namespace Octonionica.NonVacuity

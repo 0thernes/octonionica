@@ -44,21 +44,33 @@ theorem t2_g2_and_s6_nijenhuis : T2_G2AndS6Nijenhuis :=
    s6_strictly_nearly_kahler,
    s6_nijenhuis_universal_norm_obstruction,
    fun p X Y hpx hpy hxy hj hp hx hy =>
-     s6_nijenhuis_nowhere_zero_on_complex_ortho p X Y hp hx hy hpx hpy hxy hj⟩
+     s6_nijenhuis_nowhere_zero_on_complex_ortho p X Y hp hx hy hpx hpy hxy hj,
+   g2_deriv_iff_unique_basis14_comb,
+   g2_deriv_bracket_closed,
+   g2_deriv_preserves_phi3⟩
 
 theorem t3_albert_jordan_27d : T3_AlbertJordan27D :=
   ⟨albert_mul2_comm,
    albert_freudenthal_adjoint_identity,
    albert_cubic_cayley_hamilton,
-   albert_op2_primitive_idempotent⟩
+   albert_op2_primitive_idempotent,
+   albert_universal_jordan_identity,
+   albert_op2_peirce_primitivity⟩
 
 theorem t4_e8_golay_leech_ramanujan : T4_E8GolayLeechRamanujan := by
   refine ⟨two_e8_even_norm_mod8,
           two_e8_basis_gram_eq_cartan,
+          two_e8_basis_spans_uniquely,
           two_e8_minimal_shell_exact_240,
           golay_exact_weight_enumerator.1,
           ?_,
-          ?_⟩
+          ?_,
+          ramanujan_tau_eq_euler_product_20,
+          leech24_closed_add,
+          leech24_closed_neg,
+          leech24_even_norm_mod16,
+          leech24_no_roots,
+          leech24_minimal_shell_three_shapes⟩
   · have hs : golayWeightSpectrum = (1, 759, 2576, 759, 1, 0) := golay_exact_weight_enumerator.1
     rw [hs]
     exact ⟨by decide, by decide⟩

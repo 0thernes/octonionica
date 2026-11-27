@@ -4,6 +4,7 @@
 // Includes true Box-Muller Gaussian Haar-uniform sphere sampling, exact analytical benchmark checks,
 // two-arm stochastic covering-radius convergence, and an explicit true-null negative control (H0_null).
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,10 +62,12 @@ function dot7Float(u, v) {
   return s;
 }
 
+const BOOTSTRAP_RESAMPLES = 5000;
+
 function bootstrapCI95(diffs, seed = 99991) {
   const rng = createRng(seed);
   const n = diffs.length;
-  const B = 4000;
+  const B = BOOTSTRAP_RESAMPLES;
   const means = new Array(B);
   for (let b = 0; b < B; b++) {
     let s = 0;
@@ -73,6 +76,23 @@ function bootstrapCI95(diffs, seed = 99991) {
   }
   means.sort((a, b) => a - b);
   return [means[Math.floor(0.025 * B)], means[Math.floor(0.975 * B)]];
+}
+
+/** Deterministic Monte Carlo power check for paired one-sided test (n=20, Holm alpha/4 = 0.0025). */
+function pairedPowerSim(effectD, n = 20, sims = 2000, seed = 314159) {
+  const rng = createRng(seed);
+  // Exact critical t_{19, 0.9975} = 3.173739 for one-sided alpha = 0.01 / 4 = 0.0025
+  const tCrit = 3.173739;
+  let rejects = 0;
+  for (let s = 0; s < sims; s++) {
+    const x = new Array(n);
+    for (let i = 0; i < n; i++) x[i] = effectD + nextGaussian(rng);
+    const m = mean(x);
+    const sdev = sd(x);
+    const tStat = sdev > 0 ? m / (sdev / Math.sqrt(n)) : Infinity;
+    if (tStat >= tCrit) rejects++;
+  }
+  return Number((rejects / sims).toFixed(4));
 }
 
 function cliffsDelta(x, y) {
@@ -330,12 +350,28 @@ const negativeControl = {
   null_calibration_pass: nullP >= 0.05 && nullCI[0] <= 0 && nullCI[1] >= 0,
 };
 
+const preregPath = path.join(ROOT, "docs", "preregistration.md");
+const preregSha256 = fs.existsSync(preregPath)
+  ? crypto.createHash("sha256").update(fs.readFileSync(preregPath, "utf8").replace(/\r\n/g, "\n")).digest("hex")
+  : null;
+
 const report = {
-  schema: "octonionica-stats-v2",
+  schema: "octonionica-stats-v3",
   n_seeds: SEEDS.length,
   alpha_fwer: 0.01,
+  bootstrap_resamples: BOOTSTRAP_RESAMPLES,
+  preregistration_sha256: preregSha256,
   sampler: "Box-Muller isotropic Gaussian Haar-uniform S^{d-1}",
   permutation_method: "Exact 2^20 = 1,048,576 paired sign-flip permutation + Holm-Bonferroni",
+  power_analysis: {
+    n_pairs: SEEDS.length,
+    holm_worst_case_alpha: 0.0025,
+    t_crit_df19_one_sided: 3.173739,
+    sims_per_effect: 2000,
+    power_at_d_0_8: pairedPowerSim(0.8, SEEDS.length, 2000, 314159),
+    power_at_d_1_0: pairedPowerSim(1.0, SEEDS.length, 2000, 314160),
+    power_at_d_1_2: pairedPowerSim(1.2, SEEDS.length, 2000, 314161),
+  },
   hypotheses: results,
   negative_control: negativeControl,
   all_confirmed: results.every((r) => r.reject_alpha_0_01) && negativeControl.null_calibration_pass,

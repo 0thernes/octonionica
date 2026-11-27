@@ -1,9 +1,20 @@
 {
-  "schema": "octonionica-stats-v2",
+  "schema": "octonionica-stats-v3",
   "n_seeds": 20,
   "alpha_fwer": 0.01,
+  "bootstrap_resamples": 5000,
+  "preregistration_sha256": "e409eb0deacbabad541864293add2e019df6e61117af4aa8fb52b70fbbafdd43",
   "sampler": "Box-Muller isotropic Gaussian Haar-uniform S^{d-1}",
   "permutation_method": "Exact 2^20 = 1,048,576 paired sign-flip permutation + Holm-Bonferroni",
+  "power_analysis": {
+    "n_pairs": 20,
+    "holm_worst_case_alpha": 0.0025,
+    "t_crit_df19_one_sided": 3.173739,
+    "sims_per_effect": 2000,
+    "power_at_d_0_8": 0.639,
+    "power_at_d_1_0": 0.8835,
+    "power_at_d_1_2": 0.981
+  },
   "hypotheses": [
     {
       "id": "H1",
@@ -16,8 +27,8 @@
       "ctrl_sd": 0,
       "diff_mean": 0.141034,
       "diff_ci95": [
-        0.137818,
-        0.144478
+        0.137806,
+        0.144425
       ],
       "cliffs_delta": 1,
       "hedges_g": 25.4803,
@@ -37,7 +48,7 @@
       "ctrl_sd": 0,
       "diff_mean": 10.722767,
       "diff_ci95": [
-        10.612547,
+        10.611812,
         10.836095
       ],
       "cliffs_delta": 1,
@@ -60,8 +71,8 @@
       "ctrl_sd": 0,
       "diff_mean": 145.1,
       "diff_ci95": [
-        141.4,
-        148.6
+        141.45,
+        148.55
       ],
       "cliffs_delta": 1,
       "hedges_g": 23.6528,
@@ -81,7 +92,7 @@
       "ctrl_sd": 0.021153,
       "diff_mean": 0.295897,
       "diff_ci95": [
-        0.250964,
+        0.250185,
         0.343586
       ],
       "cliffs_delta": 1,
@@ -103,8 +114,8 @@
     "batch_b_sd": 0.008037,
     "diff_mean": -0.002943,
     "diff_ci95": [
-      -0.006831,
-      0.00118
+      -0.006847,
+      0.001152
     ],
     "cliffs_delta": -0.245,
     "hedges_g": -0.3671,
