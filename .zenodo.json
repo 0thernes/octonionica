@@ -1,0 +1,42 @@
+{
+  "title": "OCTONIONICA: A Zero-Mathlib Lean 4.35 Formalization of Classical Identities for Integer Octonions, g2/S6, the 27D Albert Algebra, 2E8/Golay/Leech Lambda_24, Ramanujan Tau, Fibonacci Anyons, and Markov Triples",
+  "description": "Formalizes classical results (no new mathematics) on six topics across 147 explicitly audited zero-Mathlib Lean 4.35.0 declarations and an exhaustive 973-declaration Lean.collectAxioms sweep checked by the Lean kernel (both lake comparator --paranoid across all 8 strengthened Palomar targets and lake check --paranoid across every default target passed all 6 independent kernels inside bubblewrap plus 4/4 live negative tamper tests on CI 46056805462, Release SLSA #73251381 / Rekor 4150927089, CI PDF SLSA #73251862 / Rekor 4150932940, CI Lean axioms SLSA #73260828 / Rekor 4150996517): (I) Fano-plane integer octonions O(Z) (Degen-Graves 8-square composition, universal left/right/middle Moufang laws via Teichmuller identity, strict non-associativity [e1,e2,e3]=-2e6, plus perturbed-Fano refutation) and 16D Cayley-Dickson sedenions S(Z) (explicit zero divisor (e1+e10)(e3+e14)=0, nonzero integer rescalings, refutation of 16-square law, and exact unimodular rank-4 Z-basis bijection ker(L_{e1+e10}) ~= Z^4 via sedenion_annihilator_iff_unique_basis4 in T1; QM-020); (II) 7D cross product, Lagrange norm, Harvey-Lawson algebraic G2 calibration identity 4 det G(u,v,w) = 4 phi(u,v,w)^2 + ||Im[u,v,w]||^2 & comass-1 associative equality criterion (phi3_harvey_lawson_calibration_identity, phi3_comass_one_calibration), Malcev-Jacobi associator defect 2J=-3Im[u,v,w], full unimodular rank-14 Z-basis g2(Z) = Der(O(Z)) with Lie bracket closure, universal Jacobi identity, explicit rank-2 commuting Cartan pair (0 axioms), strict negative-definite trace Killing form Tr(L^2) <= 0, and universal infinitesimal phi-invariance (in T2), nearly Kahler identity (nabla_X J)X=0, and cleared-denominator integer S6 Nijenhuis norm identity strictly > 0 for nonzero complex-orthogonal pairs (smooth S6 manifold and differential calibration d(phi)=0 unformalized; non-integrability classical since 1951; XGEOM-031/GR-057); (III) 27D Albert Jordan algebra J3(O(Z)) commutativity, Freudenthal adjoint X o2 X# = 2...",
+  "upload_type": "software",
+  "license": "apache-2.0",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, WA, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "keywords": [
+    "Exceptional Algebra",
+    "Differential Geometry",
+    "Modular Forms",
+    "Topological Quantum Computation",
+    "Number Theory",
+    "Formal Verification",
+    "Lean 4",
+    "Palomar Registry",
+    "open research"
+  ],
+  "notes": "Code and Lean 4.35.0 proofs are licensed under Apache-2.0; manuscripts and figures are licensed under CC-BY-4.0. Independent research preprint (v1.3.0); not externally peer-reviewed. AI tools (Antigravity / Google DeepMind) assisted under human direction and audit. Software Heritage snapshot: swh:1:snp:9ff0d3d02f71abe1108d23cc5ea17caf43a517af.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/0thernes/octonionica",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://0thernes.github.io/octonionica/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://archive.softwareheritage.org/swh:1:snp:9ff0d3d02f71abe1108d23cc5ea17caf43a517af",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    }
+  ]
+}
