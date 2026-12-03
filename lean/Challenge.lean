@@ -64,10 +64,10 @@ def T2_G2AndS6Nijenhuis : Prop :=
     LinOct.add (LinOct.add (LinOct.bracket A (LinOct.bracket B C))
                            (LinOct.bracket B (LinOct.bracket C A)))
                (LinOct.bracket C (LinOct.bracket A B)) = LinOct.zero) ∧
-  (LinOct.bracket (g2Basis ⟨0, by decide⟩) (g2Basis ⟨10, by decide⟩) = LinOct.zero ∧
-    g2Basis ⟨0, by decide⟩ ≠ LinOct.zero ∧
-    g2Basis ⟨10, by decide⟩ ≠ LinOct.zero ∧
-    g2Basis ⟨0, by decide⟩ ≠ g2Basis ⟨10, by decide⟩) ∧
+  (LinOct.bracket (g2Basis (0 : Fin 14)) (g2Basis (10 : Fin 14)) = LinOct.zero ∧
+    g2Basis (0 : Fin 14) ≠ LinOct.zero ∧
+    g2Basis (10 : Fin 14) ≠ LinOct.zero ∧
+    g2Basis (0 : Fin 14) ≠ g2Basis (10 : Fin 14)) ∧
   (∀ L : LinOct, IsOctDeriv L →
     LinOct.trace (LinOct.comp L L) ≤ 0 ∧
     (LinOct.trace (LinOct.comp L L) = 0 ↔ L = LinOct.zero))
@@ -110,7 +110,7 @@ def T4_E8GolayLeechRamanujan : Prop :=
    twoE8MinimalShell.Nodup ∧
    (∀ x : Oct, x ∈ twoE8MinimalShell ↔ (IsInTwoE8 x ∧ Oct.normSq x = 8))) ∧
   (golayWeightSpectrum = (1, 759, 2576, 759, 1, 0)) ∧
-  (let (_, w8, _, _, _, _) := golayWeightSpectrum
+  (let w8 := golayWeightSpectrum.2.1
    128 * w8 + 24 * 4096 + 4 * (24 * 23 / 2) = 196560 ∧ 196560 + 324 = 196884) ∧
   (let d := delta1728Series 21
    let t := ramanujanTauSeries 21

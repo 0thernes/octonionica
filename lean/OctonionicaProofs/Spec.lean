@@ -623,7 +623,7 @@ def fin24Fold {α : Type} (f : α → Fin 24 → α) (init : α) : α :=
   let rec go (k : Nat) (hk : k ≤ 24) (acc : α) : α :=
     match k with
     | 0 => acc
-    | n + 1 => go n (by omega) (f acc ⟨n, by omega⟩)
+    | n + 1 => go n (Nat.le_of_succ_le hk) (f acc ⟨n, Nat.lt_of_succ_le hk⟩)
   go 24 (Nat.le_refl 24) init
 
 def vec24Sum (x : Vec24) : Int := fin24Fold (fun acc i => acc + x i) 0

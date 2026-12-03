@@ -185,4 +185,4 @@
  Quot.sound]
 'Octonionica.Palomar.t7_non_vacuity_sanity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Octonionica.Palomar.prove_all_octonionica_theorems' depends on axioms: [propext, Classical.choice, Quot.sound]
-EXHAUSTIVE_AXIOM_SWEEP_PASS: 973 Octonionica declarations checked; 0 forbidden axioms.
+EXHAUSTIVE_AXIOM_SWEEP_PASS: 971 Octonionica declarations checked; 0 forbidden axioms.
