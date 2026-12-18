@@ -7,6 +7,7 @@ default:
 verify:
     cd lean && lake build --wfail && lake env lean VerifyAxioms.lean > ../results/lean_axioms.txt
     python3 scripts/test_negative_kernel.py
+    python3 test/lattice_shells.py
     cd native && cargo check --all-targets && cargo clippy --all-targets -- -D warnings && cargo test --release && cargo run --release -- audit && cargo run --release -- fuzz 512
     REQUIRE_RUST_ORACLE=1 npm run verify:all
     npm run examples
@@ -23,6 +24,7 @@ reproduce:
     python3 scripts/stamp_timestamps.py --verify
     cd lean && lake clean && lake build --wfail && lake env lean VerifyAxioms.lean
     python3 scripts/test_negative_kernel.py
+    python3 test/lattice_shells.py
     cd native && cargo test --release && cargo run --release -- audit && cargo run --release -- fuzz 512
     REQUIRE_RUST_ORACLE=1 npm run verify:all && npm run examples && node scripts/stats_eval.mjs --check && npm run bench && npm run build:pages
     python3 scripts/package_dist.py
